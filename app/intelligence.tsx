@@ -112,7 +112,7 @@ export default function IntelligenceScreen() {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#080D18" },
-  content: { padding: 20, paddingTop: 38, paddingBottom: 45 },
+  content: { padding: 20, paddingTop: 38, paddingBottom: 45, width: "100%", maxWidth: 1180, alignSelf: "center" },
   back: { color: "#D5AD62", fontSize: 10, fontWeight: "800", letterSpacing: 1.2, marginBottom: 25 },
   eyebrow: { color: "#D5AD62", fontSize: 9, fontWeight: "800", letterSpacing: 2 },
   title: { color: "#F4F1E9", fontSize: 29, fontWeight: "700", marginTop: 9 },
