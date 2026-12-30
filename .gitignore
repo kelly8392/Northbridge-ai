@@ -10,3 +10,7 @@ expo-env.d.ts
 android/
 ios/
 .DS_Store
+
+desktop/node_modules/
+desktop/out/
+desktop/release/
