@@ -146,6 +146,7 @@ export default function SourceScreen() {
         <Pressable onPress={signOut}><Text style={styles.signOut}>SIGN OUT</Text></Pressable>
       </View>
       <Text style={styles.subtitle}>Licence administration · Private owner access</Text>
+      <Pressable onPress={() => router.push("/admin")} style={[styles.primary, { marginTop: 16 }]}><Text style={styles.primaryText}>OPEN ADMIN WORKSPACE</Text></Pressable>
       <View style={styles.statsRow}>
         <View style={styles.stat}><Text style={styles.statValue}>{licenses.length}</Text><Text style={styles.statLabel}>TOTAL LICENCES</Text></View>
         <View style={styles.stat}><Text style={styles.statValue}>{licenses.filter(x => x.status === "active").length}</Text><Text style={styles.statLabel}>ACTIVE</Text></View>
