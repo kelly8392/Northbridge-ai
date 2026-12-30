@@ -47,6 +47,10 @@ Every action writes an audit event. This endpoint is owner-only; member clients 
 
 Returns published, non-expired records for the domains allowed by the activated licence, including source attribution, evidence, uncertainty, limitations, quality rationale and invalidation conditions.
 
+### Signal-to-Research linkage
+
+Published signals may carry a nullable `research_record_id`. The owner publishing endpoint verifies that the referenced record is published, current and in a trade-relevant domain; if the research record names an instrument, it must match the signal instrument. The member signal feed returns the linked Research summary, which is displayed with the signal.
+
 ### `get-market-overview` (Northbridge device session required)
 
 The Market Intelligence endpoint now includes published Research outputs alongside its instrument watchlist. Full-ecosystem licences can see all six research domains; Market Intelligence-only licences receive technical, market-intelligence and risk outputs. The Market Intelligence client displays these outputs with methodology, evidence, sources and invalidation context.
