@@ -8,11 +8,30 @@ on:
       - "app/**"
       - "lib/**"
       - "desktop/**"
+      - "owner-console/**"
       - "package.json"
       - "app.json"
       - ".github/workflows/build-clients.yml"
 
 jobs:
+  owner-console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: owner-console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: northbridge-source-console
+          path: owner-console/dist/**
+          if-no-files-found: error
+
   windows:
     runs-on: windows-latest
     defaults:
