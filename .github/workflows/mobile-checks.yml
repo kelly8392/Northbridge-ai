@@ -21,6 +21,6 @@ jobs:
       - name: TypeScript check
         run: npm run typecheck
       - name: Backtest engine tests
-        run: npm run test:backtest
+        run: npm run test:engines
       - name: Export desktop web build
         run: npm run build:web
