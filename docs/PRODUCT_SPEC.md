@@ -39,6 +39,7 @@ Every signal includes:
 - Stop-loss.
 - Take-profit 1 and take-profit 2.
 - Risk/reward.
+- Active BUY/SELL signals require a complete entry zone, correctly positioned stop-loss and targets, and conservative TP1 risk/reward of at least 1:2.
 - Timeframe.
 - Confirmation and explanation.
 - Creation timestamp and validity.
