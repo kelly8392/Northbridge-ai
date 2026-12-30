@@ -39,7 +39,7 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
   if(!["all","signals","news"].includes(section))return Response.json({error:"Unknown content section."},{status:400});
   const out:Record<string,unknown>={};
   if((section==="all"||section==="signals")&&canSignals){
-   const {data,error}=await ctx.supabaseAdmin.from("market_signals").select("id,symbol,direction,timeframe,entry_min,entry_max,stop_loss,take_profit_1,take_profit_2,risk_reward,rationale,methodology,status,valid_until,published_at,research_record_id,research:research_records(id,domain,methodology_id,methodology_version,thesis,quality_label,observed_at,status,published_at)").in("status",["active","triggered"]).order("published_at",{ascending:false}).limit(100);
+   const {data,error}=await ctx.supabaseAdmin.from("market_signals").select("id,symbol,direction,timeframe,entry_min,entry_max,stop_loss,take_profit_1,take_profit_2,risk_reward,rationale,methodology,status,valid_until,published_at,research_record_id,research:research_records(id,domain,methodology_id,methodology_version,thesis,quality_label,observed_at,expires_at,status,published_at)").in("status",["active","triggered"]).order("published_at",{ascending:false}).limit(100);
    if(error)return Response.json({error:"Could not load market signals."},{status:500});out.signals=data??[];
   }
   if((section==="all"||section==="news")&&canResearch){
