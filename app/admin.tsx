@@ -67,6 +67,7 @@ export default function AdminWorkspace() {
   const [researchTimeframe, setResearchTimeframe] = useState("4H");
   const [researchThesis, setResearchThesis] = useState("");
   const [researchEvidence, setResearchEvidence] = useState(JSON.stringify([{ id: "evidence-1", kind: "observation", statement: "Replace with a specific, verifiable observation.", sourceIds: ["source-1"] }], null, 2));
+  const [researchCounterEvidence, setResearchCounterEvidence] = useState("[]");
   const [researchSources, setResearchSources] = useState(JSON.stringify([{ source_key: "source-1", publisher: "Northbridge research dataset", retrieved_at: new Date().toISOString(), dataset_version: "dataset-v1" }], null, 2));
   const [researchUncertainty, setResearchUncertainty] = useState("Data coverage is limited.");
   const [researchLimitations, setResearchLimitations] = useState("Replace with known limitations.");
@@ -123,8 +124,9 @@ export default function AdminWorkspace() {
       } else {
         if (!researchSubject.trim() || !researchThesis.trim()) throw new Error("Enter a research subject and thesis.");
         const evidence = JSON.parse(researchEvidence);
+        const counterEvidence = JSON.parse(researchCounterEvidence);
         const sources = JSON.parse(researchSources);
-        if (!Array.isArray(evidence) || !Array.isArray(sources)) throw new Error("Evidence and sources must each be valid JSON arrays.");
+        if (!Array.isArray(evidence) || !Array.isArray(counterEvidence) || !Array.isArray(sources)) throw new Error("Supporting evidence, counter-evidence and sources must each be valid JSON arrays.");
         const method = researchMethodOptions[researchDomain].find(item => item.id === researchMethodId) ?? researchMethodOptions[researchDomain][0];
         const result = await ownerRequest<{ id: string; status: string }>("manage-research", {
           action: "create",
@@ -132,7 +134,7 @@ export default function AdminWorkspace() {
             domain: researchDomain, subject_type: researchSubjectType.trim(), subject_name: researchSubject.trim(),
             symbol: ["technical", "quantitative", "market_intelligence", "strategy", "risk"].includes(researchDomain) ? researchSubject.trim().toUpperCase() : null, timeframe: researchTimeframe.trim() || null,
             methodology_id: method.id, methodology_version: method.version, observed_at: new Date().toISOString(),
-            thesis: researchThesis, evidence, counter_evidence: [], sources,
+            thesis: researchThesis, evidence, counter_evidence: counterEvidence, sources,
             uncertainty: researchUncertainty.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
             limitations: researchLimitations.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
             invalidation_conditions: researchInvalidation.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
@@ -219,7 +221,8 @@ export default function AdminWorkspace() {
         <Field label="TIMEFRAME (OPTIONAL)" value={researchTimeframe} onChangeText={setResearchTimeframe} placeholder="4H / Daily / Event" />
         <Text style={s.helper}>Methodology: {researchMethodId} · {researchMethodOptions[researchDomain].find(item => item.id === researchMethodId)?.version}. Draft templates are not validated strategies or automatic detectors.</Text>
         <Field label="RESEARCH THESIS / FINDING" value={researchThesis} onChangeText={setResearchThesis} placeholder="State the finding or hypothesis clearly..." multiline />
-        <Field label="EVIDENCE JSON" value={researchEvidence} onChangeText={setResearchEvidence} placeholder="Evidence array with sourceIds" multiline />
+        <Field label="SUPPORTING EVIDENCE JSON" value={researchEvidence} onChangeText={setResearchEvidence} placeholder="Evidence array with sourceIds" multiline />
+        <Field label="CONTRARY / COUNTER-EVIDENCE JSON" value={researchCounterEvidence} onChangeText={setResearchCounterEvidence} placeholder="[] or evidence array with sourceIds" multiline />
         <Field label="SOURCE / DATASET JSON" value={researchSources} onChangeText={setResearchSources} placeholder="Source array with source_key, publisher, retrieved_at" multiline />
         <Field label="UNCERTAINTY (ONE ITEM PER LINE)" value={researchUncertainty} onChangeText={setResearchUncertainty} placeholder="What is unknown?" multiline />
         <Field label="LIMITATIONS (ONE ITEM PER LINE)" value={researchLimitations} onChangeText={setResearchLimitations} placeholder="Known data or method limitations" multiline />
