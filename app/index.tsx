@@ -1,24 +1,33 @@
 import { useState } from "react";
 import {
-  Alert, Keyboard, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Alert, Keyboard, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View,
 } from "react-native";
+import { useRouter } from "expo-router";
+import { activateWithCode } from "../lib/activation";
 
 const GOLD = "#D5AD62";
 const MUTED = "#8792A6";
 
 export default function ActivationScreen() {
   const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
-  function handleActivate() {
+  async function handleActivate() {
     Keyboard.dismiss();
     if (!code.trim()) {
       Alert.alert("Activation code required", "Enter the code issued by Northbridge Source.");
       return;
     }
-    Alert.alert(
-      "Activation service not connected",
-      "This is the first mobile interface build. Secure server-side code validation will be added in the activation milestone. No code has been accepted or stored."
-    );
+    setLoading(true);
+    try {
+      await activateWithCode(code);
+      router.replace("/dashboard");
+    } catch (error) {
+      Alert.alert("Activation unsuccessful", error instanceof Error ? error.message : "Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -41,18 +50,19 @@ export default function ActivationScreen() {
         <TextInput
           value={code}
           onChangeText={setCode}
-          placeholder="NB-XXXX-XXXX-XXXX"
+          placeholder="NB-XXXXXXXX-XXXXXXXX-XXXXXXXX"
           placeholderTextColor="#657086"
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={32}
+          editable={!loading}
           returnKeyType="done"
           onSubmitEditing={handleActivate}
           style={styles.input}
         />
-        <Pressable accessibilityRole="button" onPress={handleActivate}
-          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
-          <Text style={styles.buttonText}>VERIFY ACTIVATION</Text>
+        <Pressable accessibilityRole="button" onPress={handleActivate} disabled={loading}
+          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, loading && styles.buttonDisabled]}>
+          {loading ? <ActivityIndicator color="#111722" /> : <Text style={styles.buttonText}>VERIFY ACTIVATION</Text>}
         </Pressable>
         <View style={styles.footer}>
           <View style={styles.statusDot} />
@@ -81,6 +91,7 @@ const styles = StyleSheet.create({
   input: { height: 56, borderWidth: 1, borderColor: "#354157", borderRadius: 5, color: "#F4F1E9", paddingHorizontal: 16, fontSize: 14, letterSpacing: 1.2, backgroundColor: "#0D1422" },
   button: { height: 54, backgroundColor: GOLD, borderRadius: 5, alignItems: "center", justifyContent: "center", marginTop: 16 },
   buttonPressed: { opacity: 0.82 },
+  buttonDisabled: { opacity: 0.65 },
   buttonText: { color: "#111722", fontSize: 11, fontWeight: "800", letterSpacing: 1.8 },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: 42 },
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: GOLD, marginRight: 9 },
