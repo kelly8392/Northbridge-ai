@@ -124,12 +124,12 @@ export default function AdminWorkspace() {
           action: "create",
           record: {
             domain: researchDomain, subject_type: "instrument", subject_name: researchSubject.trim(),
-            symbol: researchSubject.trim().toUpperCase(), timeframe: researchTimeframe.trim() || null,
+            symbol: ["technical", "quantitative", "market_intelligence", "strategy", "risk"].includes(researchDomain) ? researchSubject.trim().toUpperCase() : null, timeframe: researchTimeframe.trim() || null,
             methodology_id: method.id, methodology_version: method.version, observed_at: new Date().toISOString(),
             thesis: researchThesis, evidence, counter_evidence: [], sources,
-            uncertainty: researchUncertainty.split("\\n").map(x => x.trim()).filter(Boolean),
-            limitations: researchLimitations.split("\\n").map(x => x.trim()).filter(Boolean),
-            invalidation_conditions: researchInvalidation.split("\\n").map(x => x.trim()).filter(Boolean),
+            uncertainty: researchUncertainty.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean),
+            limitations: researchLimitations.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean),
+            invalidation_conditions: researchInvalidation.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean),
             quality_label: researchQuality, quality_rationale: researchQualityRationale,
           },
         });
@@ -221,7 +221,7 @@ export default function AdminWorkspace() {
         <Pressable onPress={()=>advanceResearch("publish")} disabled={busy||researchStage!=="approved"} style={[s.workflowButton,(researchStage!=="approved")&&s.disabled]}><Text style={s.workflowText}>PUBLISH APPROVED RESEARCH</Text></Pressable>
       </>}
       {!!message && <Text style={s.message}>{message}</Text>}
-      <Pressable onPress={save} disabled={busy||module==="research"} style={[s.save,module==="research"&&s.disabled]}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>SAVE {module === "signals" ? "SIGNAL" : module === "news" ? "NEWS ITEM" : module === "education" ? "RESOURCE" : "RESEARCH DRAFT"}</Text>}</Pressable>
+      <Pressable onPress={save} disabled={busy||(module==="research"&&!!researchRecordId)} style={[s.save,(module==="research"&&!!researchRecordId)&&s.disabled]}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>SAVE {module === "signals" ? "SIGNAL" : module === "news" ? "NEWS ITEM" : module === "education" ? "RESOURCE" : "RESEARCH DRAFT"}</Text>}</Pressable>
     </View>
     <Text style={s.footer}>MARKETS. INTELLIGENCE. DISCIPLINE.</Text>
   </ScrollView>;
