@@ -8,6 +8,8 @@
 - [x] Add four-department dashboard scaffold.
 - [ ] Install dependencies and run Expo Doctor.
 - [ ] Verify the application on an Android device.
+- [x] Add desktop Metro web export; automated export passed on commit `daee057`.
+- [ ] Verify the latest Vercel deployment and desktop UI end to end.
 
 ## Milestone 2 — Northbridge Source
 - [ ] Create a separate private owner console.
@@ -25,6 +27,8 @@
 - [ ] Evaluate market-data providers and licensing.
 - [ ] Implement instrument catalogue.
 - [ ] Implement live and historical data adapters.
+- [x] Deploy instrument, provider mapping, OHLCV candle and feed-health schema plus a licence-gated market overview endpoint.
+- [ ] Configure a licensed market-data provider and verify ingestion.
 - [ ] Build scanner and chart views.
 - [ ] Implement technical analysis services.
 - [ ] Add Alchemist/MSNR analysis framework.
