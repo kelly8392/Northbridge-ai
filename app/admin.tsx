@@ -147,12 +147,13 @@ export default function AdminWorkspace() {
     } finally { setBusy(false); }
   }
 
-  async function advanceResearch(action: "submit_for_review" | "review" | "publish") {
+  async function advanceResearch(action: "submit_for_review" | "review" | "publish" | "reject" | "invalidate") {
     if (!researchRecordId) { setMessage("Save a research draft first."); return; }
     setBusy(true); setMessage("");
     try {
-      const payload: Record<string, unknown> = { action, id: researchRecordId };
-      if (action === "review") payload.decision = "approved";
+      const payload: Record<string, unknown> = { action: action === "reject" ? "review" : action, id: researchRecordId };
+      if (action === "review" || action === "reject") payload.decision = action === "reject" ? "rejected" : "approved";
+      if (action === "invalidate") payload.reason = researchInvalidation;
       const result = await ownerRequest<{ id: string; status: string }>("manage-research", payload);
       setResearchStage(result.status);
       setMessage("Research record " + result.status.replaceAll("_", " ") + ".");
@@ -228,7 +229,9 @@ export default function AdminWorkspace() {
         {!!researchRecordId&&<View style={s.researchState}><Text style={s.helper}>RECORD: {researchRecordId}</Text><Text style={s.helper}>STATUS: {researchStage.toUpperCase()}</Text></View>}
         <Pressable onPress={()=>advanceResearch("submit_for_review")} disabled={busy||researchStage!=="draft"||!researchRecordId} style={[s.workflowButton,(researchStage!=="draft"||!researchRecordId)&&s.disabled]}><Text style={s.workflowText}>SUBMIT FOR REVIEW</Text></Pressable>
         <Pressable onPress={()=>advanceResearch("review")} disabled={busy||researchStage!=="in_review"} style={[s.workflowButton,(researchStage!=="in_review")&&s.disabled]}><Text style={s.workflowText}>APPROVE RESEARCH</Text></Pressable>
+        <Pressable onPress={()=>advanceResearch("reject")} disabled={busy||researchStage!=="in_review"} style={[s.workflowButton,(researchStage!=="in_review")&&s.disabled]}><Text style={s.workflowText}>REJECT RESEARCH</Text></Pressable>
         <Pressable onPress={()=>advanceResearch("publish")} disabled={busy||researchStage!=="approved"} style={[s.workflowButton,(researchStage!=="approved")&&s.disabled]}><Text style={s.workflowText}>PUBLISH APPROVED RESEARCH</Text></Pressable>
+        <Pressable onPress={()=>advanceResearch("invalidate")} disabled={busy||researchStage!=="published"} style={[s.workflowButton,(researchStage!=="published")&&s.disabled]}><Text style={s.workflowText}>INVALIDATE PUBLISHED RESEARCH</Text></Pressable>
       </>}
       {!!message && <Text style={s.message}>{message}</Text>}
       <Pressable onPress={save} disabled={busy||(module==="research"&&!!researchRecordId)} style={[s.save,(module==="research"&&!!researchRecordId)&&s.disabled]}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>SAVE {module === "signals" ? "SIGNAL" : module === "news" ? "NEWS ITEM" : module === "education" ? "RESOURCE" : "RESEARCH DRAFT"}</Text>}</Pressable>
