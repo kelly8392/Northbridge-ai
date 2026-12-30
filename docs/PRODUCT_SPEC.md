@@ -86,17 +86,28 @@ Reports must distinguish verified facts from AI interpretation and speculation. 
 
 ### Quantitative Research Lab
 
-- Historical market-data collection.
-- Strategy development and versioning.
+The primary Northbridge methodology is the Alchemist framework using MSNR (Market Structure and Support & Resistance). Generic indicator strategies must not replace or silently override this methodology.
+
+MSNR research records must preserve:
+- The higher-timeframe storyline and the timeframe sequence used for the analysis.
+- Open-Close Levels (OCL).
+- A-shaped resistance and V-shaped support.
+- Fresh and unfresh level classification.
+- SBR and RBS observations.
+- Market-structure evidence and the analyst's stated confirmation.
+- Entry zone, invalidation/stop-loss and targets, including conservative TP1 reward-to-risk of at least 1:2.
+
+The system may validate and backtest explicitly annotated MSNR setups. It must not claim to automatically detect OCL, A/V formations, freshness, SBR/RBS or the complete Alchemist model until those definitions have been specified, implemented and validated against labelled examples.
+
+- Historical market-data collection and dataset quality checks.
+- MSNR setup annotation, validation, strategy versioning and outcome tracking.
 - Historical backtesting and forward testing.
-- Strategy optimisation and statistical modelling.
-- Monte Carlo simulation.
-- Win rate, profit factor, expectancy and drawdown.
-- Risk/reward and performance measurement.
-- Strategy comparison and market-regime identification.
+- Spread, commission, slippage, entry-zone and execution assumptions.
+- Win rate, profit factor, expectancy, average R and drawdown.
+- Strategy comparison, robustness checks and market-regime analysis.
 - Scenario analysis, documentation and reports.
 
-Backtests must model spread, commission, slippage, execution assumptions and data quality. Test for overfitting. Historical results are not promises of future performance.
+Backtests must disclose assumptions, skipped setups and data limitations. Test for overfitting. Historical results are not promises of future performance.
 
 ## Department 4 — Administrator-controlled Education Centre
 
