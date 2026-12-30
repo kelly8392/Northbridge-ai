@@ -173,6 +173,22 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
       return reply({ id: data.id, status: "published", published_at: now });
     }
 
+    if (body.action === "invalidate") {
+      if (!nonEmpty(body.id) || !nonEmpty(body.reason)) return reply({ error: "Research record ID and invalidation reason are required." }, 400);
+      const { data: record, error: readError } = await ctx.supabaseAdmin.from("research_records")
+        .select("id,status,invalidation_conditions").eq("id", body.id).maybeSingle();
+      if (readError) throw readError;
+      if (!record || record.status !== "published") return reply({ error: "Only published research records can be invalidated." }, 409);
+      const conditions = [...(record.invalidation_conditions ?? []), "Owner invalidation: " + body.reason.trim().slice(0, 1000)].slice(0, 100);
+      const { data, error } = await ctx.supabaseAdmin.from("research_records")
+        .update({ status: "invalidated", invalidation_conditions: conditions, updated_at: now })
+        .eq("id", body.id).eq("status", "published").select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) return reply({ error: "Research record could not be invalidated." }, 409);
+      await ctx.supabaseAdmin.from("audit_events").insert({ actor_user_id: actor, event_type: "research_record_invalidated", details: { record_id: data.id, reason: body.reason.trim().slice(0, 1000) } });
+      return reply({ id: data.id, status: "invalidated" });
+    }
+
     return reply({ error: "Unsupported research action." }, 400);
   } catch (error) {
     console.error("manage research error", error);
