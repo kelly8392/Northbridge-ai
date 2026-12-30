@@ -68,10 +68,10 @@ npx expo-doctor
 
 ## Current limitations
 
-- The app has not yet been built and tested on a physical Android device. The GitHub Actions typecheck workflow has been added, but no completed run has yet been verified.
-- Live market prices, chart scanning, AI analysis and news ingestion are not yet connected to external data providers.
+- The app has not yet been installed and tested on a physical Android device. A cloud APK build is in progress; a successful cloud build still requires physical-phone verification.
+- Live market prices, chart scanning, AI analysis and news ingestion are not yet connected to external data providers. Market overview currently reads only validated candles already ingested into Supabase.
 - Signals are published by administrators and are view-only. Broker linking and automated execution are not implemented.
-- The Quantitative Research Lab is currently a workspace placeholder; historical data import, backtesting and performance analytics remain to be built.
+- The Quantitative Research Lab UI and historical data import remain to be built. A generic backtest calculation core exists but is not yet integrated into the app or fed by historical datasets.
 - Education currently accepts hosted resource links. Direct PDF/video uploads require Supabase Storage integration.
 - The owner console and admin workspace have not yet been tested through a successful physical-device owner login. EAS profiles are configured, but an Android APK/AAB has not yet been built.
 - Activation-code rate limiting and transactional enforcement of simultaneous device limits must be completed before public distribution.
