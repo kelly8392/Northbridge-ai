@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ownerRequest } from "../lib/owner";
+import { validateSignalDraft } from "../lib/signal-risk";
 
 const BG = "#080D18";
 const PANEL = "#0D1422";
@@ -56,10 +57,19 @@ export default function AdminWorkspace() {
         const numeric = (v: string) => v.trim() ? Number(v) : null;
         const values = [entryMin, entryMax, sl, tp1, tp2, rr].filter(v => v.trim()).map(Number);
         if (values.some(v => !Number.isFinite(v))) throw new Error("Price and risk/reward fields must be valid numbers.");
-        if (entryMin && entryMax && Number(entryMin) > Number(entryMax)) throw new Error("Entry minimum cannot exceed entry maximum.");
+        const signalCheck = validateSignalDraft({
+          direction,
+          entryMin: numeric(entryMin),
+          entryMax: numeric(entryMax),
+          stopLoss: numeric(sl),
+          takeProfit1: numeric(tp1),
+          takeProfit2: numeric(tp2),
+        }, signalStatus === "active");
+        if (!signalCheck.valid) throw new Error(signalCheck.errors.join(" "));
         await ownerRequest("manage-market-content", {
           action: "signal", symbol, direction, timeframe, entry_min: numeric(entryMin), entry_max: numeric(entryMax),
-          stop_loss: numeric(sl), take_profit_1: numeric(tp1), take_profit_2: numeric(tp2), risk_reward: numeric(rr),
+          stop_loss: numeric(sl), take_profit_1: numeric(tp1), take_profit_2: numeric(tp2),
+          risk_reward: signalCheck.calculatedRiskReward ?? numeric(rr),
           rationale, methodology: "Northbridge", status: signalStatus,
         });
         setMessage("Signal saved successfully.");
