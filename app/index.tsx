@@ -69,6 +69,9 @@ export default function ActivationScreen() {
           <Text style={styles.footerText}>PRIVATE DISTRIBUTION · OWNER AUTHORISED</Text>
         </View>
         <Text style={styles.version}>NORTHBRIDGE · BUILD 0.1.0</Text>
+        <Pressable onPress={() => router.push("/source")} style={styles.ownerLink}>
+          <Text style={styles.ownerLinkText}>NORTHBRIDGE SOURCE · OWNER ACCESS</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -97,4 +100,6 @@ const styles = StyleSheet.create({
   statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: GOLD, marginRight: 9 },
   footerText: { color: "#8993A4", fontSize: 9, letterSpacing: 1.1 },
   version: { color: "#566174", fontSize: 9, textAlign: "center", letterSpacing: 1.4, marginTop: 24 },
+  ownerLink: { alignSelf: "center", padding: 12, marginTop: 4 },
+  ownerLinkText: { color: "#8792A6", fontSize: 8, fontWeight: "700", letterSpacing: 1.2 },
 });
