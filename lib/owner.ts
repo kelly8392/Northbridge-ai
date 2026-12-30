@@ -24,6 +24,20 @@ export async function clearOwnerSession() {
   ]);
 }
 
+export async function ownerSignOut() {
+  const access = await SecureStore.getItemAsync(ACCESS_KEY);
+  try {
+    if (access) {
+      await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${access}` },
+      });
+    }
+  } finally {
+    await clearOwnerSession();
+  }
+}
+
 async function refreshOwnerSession(): Promise<string> {
   const refresh_token = await SecureStore.getItemAsync(REFRESH_KEY);
   if (!refresh_token) throw new Error("Your owner session has expired. Sign in again.");
