@@ -15,7 +15,9 @@ Access is controlled through owner-issued activation licences. There is no publi
 
 **Milestone 1: Repository and mobile foundation — scaffold committed; device verification pending.**
 
-**Milestone 2: Backend foundation — Supabase project, core database tables, row-level security, device activation/session validation functions, and licence-management function are deployed.** The owner allowlist still requires the owner's Supabase Auth user UUID, and the private owner-console interface is not yet built.
+**Milestone 2: Backend foundation — Supabase project, core database tables, row-level security, device activation/session validation functions, and licence-management functions are deployed.**
+
+**Milestone 3: Northbridge Source owner console — initial mobile console committed.** The console supports owner authentication, licence issuance, licence listing, scope selection, device limits, optional expiry, suspension, reactivation and permanent revocation. The owner allowlist currently has no authorised user, so owner bootstrap is still required before the console can perform management actions.
 
 This repository is the source of truth for the project. Live market data, AI agents, news providers, quantitative execution engines and broker integrations remain future milestones.
 
@@ -42,11 +44,11 @@ The mobile application targets the stable Expo SDK 58 line. Expo SDK 59 is in be
 
 ## Repository layout
 
-- `app/` — Expo Router screens
+- `app/` — Expo Router screens, including the private `/source` owner console
 - `docs/` — product, architecture and delivery documentation
 - `assets/` — application artwork and static assets (to be added)
 - `services/` — future backend service contracts and integration notes
-- `lib/` — mobile activation and backend client logic
+- `lib/` — mobile activation, owner authentication and backend client logic
 
 ## Getting started
 
@@ -66,7 +68,9 @@ npx expo-doctor
 
 ## Current limitations
 
-- Mobile activation now calls the deployed activation endpoint and stores the returned session token using Expo SecureStore. This has not yet been tested on a physical Android device.
-- The owner-management Edge Function is deployed, but owner access is deny-by-default until an authorised owner Auth user is added to `public.owner_admins`.
-- A private owner-console UI, market feeds, AI analysis, news ingestion, quantitative backtesting and broker execution are not yet implemented.
+- Mobile activation calls the deployed activation endpoint and stores the returned session token using Expo SecureStore. This has not yet been tested on a physical Android device.
+- The owner-management Edge Functions are deployed, but owner access is deny-by-default until an authorised owner Auth user is added to `public.owner_admins`.
+- The owner console UI is available at `/source`; it has not yet been tested on a physical device or through a successful owner login.
+- Live market feeds, AI analysis, news ingestion, quantitative backtesting and broker execution are not yet implemented.
+- Activation-code rate limiting and transactional enforcement of simultaneous device limits must be completed before public distribution.
 - Never add a Supabase secret key to this repository or the mobile app. The publishable key is intentionally public; database access remains locked behind server-side functions and RLS.
