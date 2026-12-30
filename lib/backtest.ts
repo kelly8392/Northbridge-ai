@@ -192,13 +192,13 @@ export function runBacktest(
       }
 
       // Signals are evaluated after a completed bar and filled at the next bar's open.
-      // An explicit entry zone is a hard filter: no fill is invented outside it.
-      if (signal.entryZone && (candle.open < signal.entryZone.low || candle.open > signal.entryZone.high)) {
+      const direction = signal.side === "long" ? 1 : -1;
+      const entryPrice = candle.open + direction * (config.spread / 2 + config.slippage);
+      // An explicit entry zone is a hard filter on the actual simulated fill.
+      if (signal.entryZone && (entryPrice < signal.entryZone.low || entryPrice > signal.entryZone.high)) {
         skippedSignals += 1;
         continue;
       }
-      const direction = signal.side === "long" ? 1 : -1;
-      const entryPrice = candle.open + direction * (config.spread / 2 + config.slippage);
       const stopDistance = Math.abs(entryPrice - signal.stopLoss);
       const targetIsValid = signal.side === "long"
         ? signal.takeProfit > entryPrice
