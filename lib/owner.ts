@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "./secure-storage";
 
 const SUPABASE_URL = "https://mjvtlknqesdwcuhyqxte.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FBYyFBJZcjtkQLyIXFQDFA_NgX97Ezt";
