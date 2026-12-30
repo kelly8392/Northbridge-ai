@@ -1,2 +1,66 @@
-# Northbridge-ai
-AI-powered multi-agent trading intelligence platform with risk controls, backtesting and paper trading.
+# NORTHBRIDGE AI MARKET ECOSYSTEM
+
+**Markets. Intelligence. Discipline.**
+
+A private, Android-first financial market intelligence application with four integrated departments:
+
+1. Market Intelligence
+2. Automated Trading & Signals
+3. Fundamental News & Quantitative Research
+4. Administrator-controlled Education Centre
+
+Access is controlled through owner-issued activation licences. There is no public registration or ordinary end-user login.
+
+## Project status
+
+**Milestone 1: Repository and mobile application foundation**
+
+This repository is the source of truth for the project. The first implementation target is the mobile application shell and activation experience. Backend services, licence validation, live market data, AI agents and broker execution will be integrated in later milestones.
+
+## Operating principles
+
+- Signal access works without connecting a broker.
+- Broker connection is optional.
+- Connecting an account does not authorise trades.
+- Automated execution requires explicit user enablement and risk limits.
+- Education content can only be published by authorised administrators.
+- The owner controls activation-code issuance and revocation.
+- Never commit API keys, broker credentials, service-role keys or other secrets.
+- Never present placeholder data as live market data or simulated performance as real results.
+
+## Planned technology
+
+- Mobile: React Native + Expo + TypeScript
+- Backend: Python + FastAPI
+- Database and storage: Supabase
+- Source control: GitHub
+- Market data, AI and broker integrations: selected and validated provider by provider
+
+The mobile application targets the stable Expo SDK 58 line. Expo SDK 59 is in beta as of the project start date and is not selected for the initial production foundation.
+
+## Repository layout
+
+- `app/` — Expo Router screens
+- `docs/` — product, architecture and delivery documentation
+- `assets/` — application artwork and static assets (to be added)
+- `services/` — future backend service contracts and integration notes
+
+## Getting started
+
+Use Node.js 22.13 or later.
+
+```bash
+npm install
+npx expo start
+```
+
+If the local Expo environment reports package alignment issues, run:
+
+```bash
+npx expo install --fix
+npx expo-doctor
+```
+
+## Current limitation
+
+The activation screen is an interface scaffold only. It does not yet issue or validate real activation codes. Real activation must be implemented through a secure backend before distribution.
