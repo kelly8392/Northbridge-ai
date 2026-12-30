@@ -2,6 +2,11 @@ name: Northbridge Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/android-apk.yml"
 
 jobs:
   build-android-apk:
@@ -38,7 +43,7 @@ jobs:
       - name: Verify TypeScript
         run: npm run typecheck
 
-      - name: Test quantitative backtest core
+      - name: Test quantitative and signal-risk engines
         run: npm run test:engines
 
       - name: Verify desktop web export
