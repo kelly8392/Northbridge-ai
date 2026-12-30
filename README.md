@@ -13,11 +13,13 @@ Access is controlled through owner-issued activation licences. There is no publi
 
 ## Project status
 
-**Mobile and desktop foundation:** Expo SDK 58 app scaffold and platform-specific session storage are committed. GitHub Actions run [#39](https://github.com/kelly8392/Northbridge-ai/actions/runs/52857919186) passed TypeScript, all six backtest tests and the desktop web export. The initial Vercel deployment reached READY and remains protected by team SSO; the latest source commit is rebuilding. The Android APK workflow now runs automatically when app or engine code changes.
+**Mobile and desktop foundation:** Expo SDK 58 app scaffold and platform-specific session storage are committed. GitHub Actions run [#54](https://github.com/kelly8392/Northbridge-ai/actions/runs/52858689193) passed TypeScript, all 11 engine tests and the desktop web export. The first Vercel deployment reached READY and remains protected by team SSO. Android APK builds are manually controlled through GitHub Actions.
 
 **Market data foundation:** Supabase instrument registry, provider mapping, OHLCV candle storage and feed-health tables are deployed with RLS. The licence-gated `get-market-overview` endpoint is deployed. No live provider is configured yet, so the app correctly shows no fabricated prices.
 
-**Quantitative Research:** An initial deterministic OHLCV backtest calculation core has been added with explicit spread, slippage, commission, position sizing, conservative same-candle handling and metrics. Six automated tests pass. The engine is not yet connected to a historical-data importer or Quant Lab screen.
+**Quantitative Research:** A deterministic OHLCV backtest core now models next-bar entries, stop/target exits, position sizing, spread, slippage, commission and key performance metrics. Six backtest tests pass. The engine is not yet connected to historical-data import or a finished Quant Lab screen.
+
+**Signal risk controls:** Active BUY/SELL signals are validated against the full entry zone, stop-loss, TP1/TP2 and a conservative minimum 1:2 TP1 risk/reward. The admin workspace calculates the ratio and rejects invalid active signals; the member screen flags invalid legacy signals.
 
 **Owner and member foundation:** Northbridge Source licensing, member dashboard, department routes, signals/news readers and administrator publishing workspace are committed. Physical-device activation and owner-login testing remain pending.
 
