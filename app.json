@@ -8,11 +8,14 @@
     "userInterfaceStyle": "dark",
     "scheme": "northbridge",
     "newArchEnabled": true,
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router"
+    ],
     "android": {
       "package": "com.northbridge.marketecosystem",
-      "adaptiveIcon": { "backgroundColor": "#080D18" },
-      "edgeToEdgeEnabled": true
+      "adaptiveIcon": {
+        "backgroundColor": "#080D18"
+      }
     },
     "extra": {
       "eas": {
