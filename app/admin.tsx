@@ -45,6 +45,7 @@ export default function AdminWorkspace() {
   const [tp2, setTp2] = useState("");
   const [rr, setRr] = useState("");
   const [rationale, setRationale] = useState("");
+  const [researchRecordLink, setResearchRecordLink] = useState("");
   const [signalStatus, setSignalStatus] = useState("draft");
   const [headline, setHeadline] = useState("");
   const [summary, setSummary] = useState("");
@@ -96,10 +97,10 @@ export default function AdminWorkspace() {
           action: "signal", symbol, direction, timeframe, entry_min: numeric(entryMin), entry_max: numeric(entryMax),
           stop_loss: numeric(sl), take_profit_1: numeric(tp1), take_profit_2: numeric(tp2),
           risk_reward: signalCheck.calculatedRiskReward ?? numeric(rr),
-          rationale, methodology: "Northbridge", status: signalStatus,
+          rationale, research_record_id: researchRecordLink.trim() || null, methodology: "Northbridge", status: signalStatus,
         });
         setMessage("Signal saved successfully.");
-        setRationale("");
+        setRationale(""); setResearchRecordLink("");
       } else if (module === "news") {
         if (!headline.trim()) throw new Error("Enter a news headline.");
         if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) throw new Error("Source URL must begin with https:// or http://.");
@@ -185,6 +186,7 @@ export default function AdminWorkspace() {
         <Field label="RISK / REWARD (DRAFT ONLY)" value={rr} onChangeText={setRr} placeholder="Auto-calculated for active signals" keyboardType="decimal-pad" />
         <Text style={s.helper}>Active BUY/SELL signals are checked against the full entry zone and must achieve at least 1:2 at TP1. The displayed ratio is calculated by Northbridge.</Text>
         <Field label="ANALYST RATIONALE" value={rationale} onChangeText={setRationale} placeholder="Structure, confirmation, invalidation and risk notes..." multiline />
+        <Field label="PUBLISHED RESEARCH RECORD ID (OPTIONAL)" value={researchRecordLink} onChangeText={setResearchRecordLink} placeholder="Paste a published Research record ID from Research Desk" />
         <Text style={s.label}>PUBLICATION STATE</Text><Choice values={["draft", "active"]} selected={signalStatus} onSelect={setSignalStatus} />
       </> : module === "news" ? <>
         <Text style={s.section}>ADD FUNDAMENTAL NEWS</Text>
