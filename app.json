@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Northbridge",
+    "slug": "northbridge-ai-market-ecosystem",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "northbridge",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "android": {
+      "package": "com.northbridge.marketecosystem",
+      "adaptiveIcon": { "backgroundColor": "#080D18" },
+      "edgeToEdgeEnabled": true
+    }
+  }
+}
