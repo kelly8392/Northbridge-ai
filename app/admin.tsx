@@ -149,6 +149,16 @@ export default function AdminWorkspace() {
     } finally { setBusy(false); }
   }
 
+  function resetResearchDraft() {
+    setResearchRecordId("");
+    setResearchStage("draft");
+    setResearchThesis("");
+    setResearchEvidence(JSON.stringify([{ id: "evidence-1", kind: "observation", statement: "Replace with a specific, verifiable observation.", sourceIds: ["source-1"] }], null, 2));
+    setResearchCounterEvidence("[]");
+    setResearchSources(JSON.stringify([{ source_key: "source-1", publisher: "Northbridge research dataset", retrieved_at: new Date().toISOString(), dataset_version: "dataset-v1" }], null, 2));
+    setMessage("New Research draft ready.");
+  }
+
   async function advanceResearch(action: "submit_for_review" | "review" | "publish" | "reject" | "invalidate") {
     if (!researchRecordId) { setMessage("Save a research draft first."); return; }
     setBusy(true); setMessage("");
@@ -235,6 +245,7 @@ export default function AdminWorkspace() {
         <Pressable onPress={()=>advanceResearch("reject")} disabled={busy||researchStage!=="in_review"} style={[s.workflowButton,(researchStage!=="in_review")&&s.disabled]}><Text style={s.workflowText}>REJECT RESEARCH</Text></Pressable>
         <Pressable onPress={()=>advanceResearch("publish")} disabled={busy||researchStage!=="approved"} style={[s.workflowButton,(researchStage!=="approved")&&s.disabled]}><Text style={s.workflowText}>PUBLISH APPROVED RESEARCH</Text></Pressable>
         <Pressable onPress={()=>advanceResearch("invalidate")} disabled={busy||researchStage!=="published"} style={[s.workflowButton,(researchStage!=="published")&&s.disabled]}><Text style={s.workflowText}>INVALIDATE PUBLISHED RESEARCH</Text></Pressable>
+        {["published", "rejected", "invalidated"].includes(researchStage)&&<Pressable onPress={resetResearchDraft} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>START ANOTHER RESEARCH RECORD</Text></Pressable>}
       </>}
       {!!message && <Text style={s.message}>{message}</Text>}
       <Pressable onPress={save} disabled={busy||(module==="research"&&!!researchRecordId)} style={[s.save,(module==="research"&&!!researchRecordId)&&s.disabled]}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>SAVE {module === "signals" ? "SIGNAL" : module === "news" ? "NEWS ITEM" : module === "education" ? "RESOURCE" : "RESEARCH DRAFT"}</Text>}</Pressable>
