@@ -9,8 +9,16 @@ const PANEL = "#0D1422";
 const GOLD = "#D5AD62";
 const MUTED = "#8792A6";
 
-type Module = "signals" | "news" | "education";
+type Module = "signals" | "news" | "education" | "research";
 const types = ["video", "pdf", "article", "audio", "image", "course", "quiz", "assignment", "announcement"];
+const researchMethods: Record<string, { id: string; version: string }> = {
+  technical: { id: "alchemist-msnr", version: "annotated-v1" },
+  fundamental: { id: "fundamental-event-analysis", version: "template-v1" },
+  quantitative: { id: "quantitative-study", version: "template-v1" },
+  market_intelligence: { id: "market-regime-review", version: "template-v1" },
+  strategy: { id: "strategy-evaluation", version: "template-v1" },
+  risk: { id: "risk-scenario-review", version: "template-v1" },
+};
 
 function Field({ label, value, onChangeText, placeholder, multiline = false, keyboardType }: any) {
   return <View style={s.field}><Text style={s.label}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#657086" multiline={multiline} keyboardType={keyboardType} style={[s.input, multiline && s.multiline]} /></View>;
@@ -48,6 +56,19 @@ export default function AdminWorkspace() {
   const [eduType, setEduType] = useState("video");
   const [eduUrl, setEduUrl] = useState("");
   const [publishEducation, setPublishEducation] = useState(false);
+  const [researchDomain, setResearchDomain] = useState("technical");
+  const [researchSubject, setResearchSubject] = useState("XAUUSD");
+  const [researchTimeframe, setResearchTimeframe] = useState("4H");
+  const [researchThesis, setResearchThesis] = useState("");
+  const [researchEvidence, setResearchEvidence] = useState(JSON.stringify([{ id: "evidence-1", kind: "observation", statement: "Replace with a specific, verifiable observation.", sourceIds: ["source-1"] }], null, 2));
+  const [researchSources, setResearchSources] = useState(JSON.stringify([{ source_key: "source-1", publisher: "Northbridge research dataset", retrieved_at: new Date().toISOString(), dataset_version: "dataset-v1" }], null, 2));
+  const [researchUncertainty, setResearchUncertainty] = useState("Data coverage is limited.");
+  const [researchLimitations, setResearchLimitations] = useState("Replace with known limitations.");
+  const [researchInvalidation, setResearchInvalidation] = useState("Reassess when new evidence contradicts this finding.");
+  const [researchQuality, setResearchQuality] = useState("low");
+  const [researchQualityRationale, setResearchQualityRationale] = useState("Initial analyst draft; not independently reviewed.");
+  const [researchRecordId, setResearchRecordId] = useState("");
+  const [researchStage, setResearchStage] = useState("draft");
 
   async function save() {
     setBusy(true); setMessage("");
@@ -83,7 +104,7 @@ export default function AdminWorkspace() {
         });
         setMessage(publishNews ? "News saved and published." : "News saved as a draft.");
         setHeadline(""); setSummary("");
-      } else {
+      } else if (module === "education") {
         if (!eduTitle.trim()) throw new Error("Enter a content title.");
         if (!eduUrl.trim()) throw new Error("Add a public content URL for now. Direct file uploads will be added with storage integration.");
         if (!/^https?:\/\//i.test(eduUrl)) throw new Error("Content URL must begin with https:// or http://.");
@@ -93,9 +114,44 @@ export default function AdminWorkspace() {
         });
         setMessage(publishEducation ? "Education resource published." : "Education resource saved as a draft.");
         setEduTitle(""); setEduDescription(""); setEduUrl("");
+      } else {
+        if (!researchSubject.trim() || !researchThesis.trim()) throw new Error("Enter a research subject and thesis.");
+        const evidence = JSON.parse(researchEvidence);
+        const sources = JSON.parse(researchSources);
+        if (!Array.isArray(evidence) || !Array.isArray(sources)) throw new Error("Evidence and sources must each be valid JSON arrays.");
+        const method = researchMethods[researchDomain];
+        const result = await ownerRequest<{ id: string; status: string }>("manage-research", {
+          action: "create",
+          record: {
+            domain: researchDomain, subject_type: "instrument", subject_name: researchSubject.trim(),
+            symbol: researchSubject.trim().toUpperCase(), timeframe: researchTimeframe.trim() || null,
+            methodology_id: method.id, methodology_version: method.version, observed_at: new Date().toISOString(),
+            thesis: researchThesis, evidence, counter_evidence: [], sources,
+            uncertainty: researchUncertainty.split("\\n").map(x => x.trim()).filter(Boolean),
+            limitations: researchLimitations.split("\\n").map(x => x.trim()).filter(Boolean),
+            invalidation_conditions: researchInvalidation.split("\\n").map(x => x.trim()).filter(Boolean),
+            quality_label: researchQuality, quality_rationale: researchQualityRationale,
+          },
+        });
+        setResearchRecordId(result.id); setResearchStage(result.status);
+        setMessage("Research draft saved. Record ID: " + result.id);
       }
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "The content could not be saved.");
+    } finally { setBusy(false); }
+  }
+
+  async function advanceResearch(action: "submit_for_review" | "review" | "publish") {
+    if (!researchRecordId) { setMessage("Save a research draft first."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const payload: Record<string, unknown> = { action, id: researchRecordId };
+      if (action === "review") payload.decision = "approved";
+      const result = await ownerRequest<{ id: string; status: string }>("manage-research", payload);
+      setResearchStage(result.status);
+      setMessage("Research record " + result.status.replaceAll("_", " ") + ".");
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Research workflow action failed.");
     } finally { setBusy(false); }
   }
 
@@ -103,6 +159,7 @@ export default function AdminWorkspace() {
     { key: "signals", title: "Signals", sub: "Create structured trade ideas" },
     { key: "news", title: "Fundamental news", sub: "Publish market developments" },
     { key: "education", title: "Education", sub: "Admin-only learning content" },
+    { key: "research", title: "Research authority", sub: "Create, review and publish evidence-led research" },
   ];
 
   return <ScrollView style={s.screen} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
@@ -134,7 +191,7 @@ export default function AdminWorkspace() {
         <Field label="ASSET TAGS (COMMA SEPARATED)" value={assetTags} onChangeText={setAssetTags} placeholder="Forex, Gold, BTC" />
         <Text style={s.label}>EXPECTED IMPACT</Text><Choice values={["low", "medium", "high"]} selected={impact} onSelect={setImpact} />
         <Text style={s.label}>PUBLISH NOW?</Text><Choice values={["draft", "publish"]} selected={publishNews ? "publish" : "draft"} onSelect={v => setPublishNews(v === "publish")} />
-      </> : <>
+      </> : module === "education" ? <>
         <Text style={s.section}>PUBLISH EDUCATION RESOURCE</Text>
         <Field label="RESOURCE TITLE" value={eduTitle} onChangeText={setEduTitle} placeholder="e.g. Understanding Market Structure" />
         <Field label="DESCRIPTION" value={eduDescription} onChangeText={setEduDescription} placeholder="What members will learn..." multiline />
@@ -142,9 +199,29 @@ export default function AdminWorkspace() {
         <Field label="CONTENT URL" value={eduUrl} onChangeText={setEduUrl} placeholder="https://... (video, PDF or article link)" />
         <Text style={s.helper}>This first version accepts hosted links. Secure in-app PDF/video uploads require a separate storage integration.</Text>
         <Text style={s.label}>PUBLISH NOW?</Text><Choice values={["draft", "publish"]} selected={publishEducation ? "publish" : "draft"} onSelect={v => setPublishEducation(v === "publish")} />
+      </> : <>
+        <Text style={s.section}>CENTRAL RESEARCH RECORD</Text>
+        <Text style={s.helper}>Research can cover every domain. Each record starts as a private draft, must pass review, and only then can be published to eligible departments.</Text>
+        <Text style={s.label}>RESEARCH DOMAIN</Text>
+        <Choice values={["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk"]} selected={researchDomain} onSelect={setResearchDomain} />
+        <Field label="SUBJECT / INSTRUMENT" value={researchSubject} onChangeText={setResearchSubject} placeholder="XAUUSD / US inflation / BTC market regime" />
+        <Field label="TIMEFRAME (OPTIONAL)" value={researchTimeframe} onChangeText={setResearchTimeframe} placeholder="4H / Daily / Event" />
+        <Text style={s.helper}>Methodology: {researchMethods[researchDomain].id} · {researchMethods[researchDomain].version}. Draft templates are not validated strategies.</Text>
+        <Field label="RESEARCH THESIS / FINDING" value={researchThesis} onChangeText={setResearchThesis} placeholder="State the finding or hypothesis clearly..." multiline />
+        <Field label="EVIDENCE JSON" value={researchEvidence} onChangeText={setResearchEvidence} placeholder="Evidence array with sourceIds" multiline />
+        <Field label="SOURCE / DATASET JSON" value={researchSources} onChangeText={setResearchSources} placeholder="Source array with source_key, publisher, retrieved_at" multiline />
+        <Field label="UNCERTAINTY (ONE ITEM PER LINE)" value={researchUncertainty} onChangeText={setResearchUncertainty} placeholder="What is unknown?" multiline />
+        <Field label="LIMITATIONS (ONE ITEM PER LINE)" value={researchLimitations} onChangeText={setResearchLimitations} placeholder="Known data or method limitations" multiline />
+        <Field label="INVALIDATION / REVIEW CONDITIONS (ONE PER LINE)" value={researchInvalidation} onChangeText={setResearchInvalidation} placeholder="What would invalidate this finding?" multiline />
+        <Text style={s.label}>QUALITY LABEL</Text><Choice values={["low", "moderate", "high"]} selected={researchQuality} onSelect={setResearchQuality} />
+        <Field label="QUALITY RATIONALE" value={researchQualityRationale} onChangeText={setResearchQualityRationale} placeholder="Why this quality label?" multiline />
+        {!!researchRecordId&&<View style={s.researchState}><Text style={s.helper}>RECORD: {researchRecordId}</Text><Text style={s.helper}>STATUS: {researchStage.toUpperCase()}</Text></View>}
+        <Pressable onPress={()=>advanceResearch("submit_for_review")} disabled={busy||researchStage!=="draft"||!researchRecordId} style={[s.workflowButton,(researchStage!=="draft"||!researchRecordId)&&s.disabled]}><Text style={s.workflowText}>SUBMIT FOR REVIEW</Text></Pressable>
+        <Pressable onPress={()=>advanceResearch("review")} disabled={busy||researchStage!=="in_review"} style={[s.workflowButton,(researchStage!=="in_review")&&s.disabled]}><Text style={s.workflowText}>APPROVE RESEARCH</Text></Pressable>
+        <Pressable onPress={()=>advanceResearch("publish")} disabled={busy||researchStage!=="approved"} style={[s.workflowButton,(researchStage!=="approved")&&s.disabled]}><Text style={s.workflowText}>PUBLISH APPROVED RESEARCH</Text></Pressable>
       </>}
       {!!message && <Text style={s.message}>{message}</Text>}
-      <Pressable onPress={save} disabled={busy} style={s.save}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>SAVE {module === "signals" ? "SIGNAL" : module === "news" ? "NEWS ITEM" : "RESOURCE"}</Text>}</Pressable>
+      <Pressable onPress={save} disabled={busy||module==="research"} style={[s.save,module==="research"&&s.disabled]}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>SAVE {module === "signals" ? "SIGNAL" : module === "news" ? "NEWS ITEM" : module === "education" ? "RESOURCE" : "RESEARCH DRAFT"}</Text>}</Pressable>
     </View>
     <Text style={s.footer}>MARKETS. INTELLIGENCE. DISCIPLINE.</Text>
   </ScrollView>;
@@ -171,5 +248,9 @@ const s = StyleSheet.create({
   message: { color: GOLD, fontSize: 11, lineHeight: 17, marginTop: 14 },
   save: { minHeight: 49, backgroundColor: GOLD, borderRadius: 4, alignItems: "center", justifyContent: "center", marginTop: 18 },
   saveText: { color: BG, fontSize: 10, fontWeight: "900", letterSpacing: 1.2 },
+  workflowButton: { minHeight: 42, borderWidth: 1, borderColor: GOLD, borderRadius: 4, alignItems: "center", justifyContent: "center", marginTop: 9, padding: 10 },
+  workflowText: { color: GOLD, fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  researchState: { backgroundColor: BG, borderWidth: 1, borderColor: "#354157", padding: 10, marginTop: 12 },
+  disabled: { opacity: 0.35 },
   footer: { color: "#657086", fontSize: 9, textAlign: "center", letterSpacing: 1.4, marginTop: 28 },
 });
