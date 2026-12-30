@@ -37,6 +37,8 @@
 - [ ] Implement source-aware ingestion and evidence provenance.
 - [ ] Implement specialist research engines for technical, fundamental, quantitative, market intelligence, strategy and risk domains.
 - [x] Add methodology registry and versioning; keep Alchemist/MSNR as one technical methodology.
+- [x] Add owner Research Desk for drafting, review and publication across all six domains.
+- [x] Add licence-scoped member Research outputs view for approved, published records.
 - [x] Add the initial analyst-annotated MSNR evaluator and validation rules.
 - [x] Add deterministic OHLCV backtesting and CSV parsing foundations.
 - [ ] Add out-of-sample, forward, walk-forward and robustness evaluation.
