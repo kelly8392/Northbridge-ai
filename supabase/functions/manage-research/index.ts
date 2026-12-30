@@ -61,7 +61,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
       const evidenceKinds = ["verified_fact", "observation", "interpretation", "hypothesis", "test_result"];
       const allEvidence = [...record.evidence, ...(Array.isArray(record.counter_evidence) ? record.counter_evidence : [])];
       for (const evidence of allEvidence) {
-        if (!nonEmpty(evidence.id) || !nonEmpty(evidence.statement) || !Array.isArray(evidence.sourceIds)
+        if (!evidence || !nonEmpty(evidence.id) || !nonEmpty(evidence.statement) || !Array.isArray(evidence.sourceIds)
           || !evidenceKinds.includes(evidence.kind)) {
           return reply({ error: "Every evidence item requires a unique ID, supported kind, statement and source ID list." }, 400);
         }
@@ -161,7 +161,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
       const sourceKeys = new Set((sources ?? []).map((source: any) => source.source_key));
       const allEvidence = [...(Array.isArray(record.evidence) ? record.evidence : []), ...(Array.isArray(record.counter_evidence) ? record.counter_evidence : [])];
       if (!sourceKeys.size || !Array.isArray(record.evidence) || !record.evidence.length
-        || allEvidence.some((item: any) => !Array.isArray(item.sourceIds) || item.sourceIds.length === 0 || item.sourceIds.some((key: string) => !sourceKeys.has(key)))) {
+        || allEvidence.some((item: any) => !item || !Array.isArray(item.sourceIds) || item.sourceIds.length === 0 || item.sourceIds.some((key: string) => !sourceKeys.has(key)))) {
         return reply({ error: "Published research requires source-attributed supporting and counter-evidence." }, 400);
       }
       const { data, error } = await ctx.supabaseAdmin.from("research_records")
