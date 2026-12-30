@@ -56,7 +56,7 @@
 ## Milestone 6 — Signals and optional execution
 - [ ] Implement structured signal model and lifecycle.
 - [ ] Display entry, stop-loss, TP1 and TP2 with evidence and invalidation.
-- [ ] Connect approved research outputs to signal validation.
+- [x] Allow published signals to reference a current, instrument-matched Research record and display its basis to members.
 - [ ] Add optional broker/exchange connections.
 - [ ] Implement paper execution and independent risk gateway.
 - [ ] Validate execution, duplicate-order prevention and emergency shutdown.
