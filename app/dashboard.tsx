@@ -6,7 +6,7 @@ import { validateStoredSession } from "../lib/activation";
 const departments = [
   { number:"01", title:"Market Intelligence", detail:"Market structure, technical analysis, watchlists and AI-assisted research framework.", tag:"ANALYSIS", route:"/intelligence", scope:"market_intelligence" },
   { number:"02", title:"Signals & Automation", detail:"Published entries, stop loss, take-profit levels and future broker execution tools.", tag:"EXECUTION", route:"/signals", scope:"signals" },
-  { number:"03", title:"Fundamental News & Quant Lab", detail:"Market-moving developments, research notes and quantitative strategy testing.", tag:"RESEARCH", route:"/research", scope:"quant_lab" },
+  { number:"03", title:"Research & Fundamental Intelligence", detail:"Central research outputs, fundamental news, Alchemist/MSNR and quantitative testing.", tag:"RESEARCH", route:"/research", scope:"quant_lab" },
   { number:"04", title:"Education Centre", detail:"Administrator-published videos, PDFs, courses and learning resources.", tag:"LEARNING", route:"/education", scope:"education" },
 ];
 
