@@ -23,6 +23,7 @@ export default function ResearchScreen(){
  const load=useCallback(async()=>{setError("");try{const r=await getPublicContent<Result>("list-market-content?section=news");setItems(r.news??[]);}catch(e){setError(e instanceof Error?e.message:"Research feed unavailable.");}finally{setBusy(false);}},[]);
  useEffect(()=>{load();},[load]);
  const metric=(value:number)=>Number.isFinite(value)?value.toFixed(2):"—";
+ const configFields=[{label:"Initial capital",value:initialCapital,set:setInitialCapital},{label:"Risk per trade (%)",value:riskPercent,set:setRiskPercent},{label:"Spread (price)",value:spread,set:setSpread},{label:"Slippage (price)",value:slippage,set:setSlippage},{label:"Commission per unit",value:commission,set:setCommission}];
  return <ScrollView style={s.screen} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor="#D5AD62"/>}>
  <Pressable onPress={()=>router.back()}><Text style={s.back}>‹ DASHBOARD</Text></Pressable><Text style={s.eyebrow}>NORTHBRIDGE · RESEARCH DIVISION</Text><Text style={s.title}>Fundamental news</Text><Text style={s.sub}>Curated market developments and their potential implications for currencies, commodities and digital assets.</Text>
  <Text style={s.section}>MARKET NEWS</Text>
@@ -46,7 +47,7 @@ export default function ResearchScreen(){
  </View>
  <View style={s.card}><Text style={s.cardTitle}>3 · Backtest assumptions</Text><Text style={s.note}>Edit the values before running. Spread, slippage and commission use the same price/unit convention as the imported instrument data.</Text>
  <View style={s.configGrid}>
- {[[ "Initial capital",initialCapital,setInitialCapital],["Risk per trade (%)",riskPercent,setRiskPercent],["Spread (price)",spread,setSpread],["Slippage (price)",slippage,setSlippage],["Commission per unit",commission,setCommission]].map(([label,value,setter])=><View key={String(label)} style={s.configField}><Text style={s.fieldLabel}>{String(label)}</Text><TextInput value={String(value)} onChangeText={setter as (v:string)=>void} keyboardType="decimal-pad" style={s.configInput}/></View>)}
+ {configFields.map(field=><View key={field.label} style={s.configField}><Text style={s.fieldLabel}>{field.label}</Text><TextInput value={field.value} onChangeText={field.set} keyboardType="decimal-pad" style={s.configInput}/></View>)}
  </View>
  <Pressable style={[s.importButton,!dataset&&{opacity:0.45}]} onPress={runMsnrBacktest}><Text style={s.importButtonText}>RUN MSNR BACKTEST</Text></Pressable>
  {!!backtestError&&<Text style={s.error}>{backtestError}</Text>}
