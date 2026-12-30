@@ -11,12 +11,15 @@
 
 ## Milestone 2 — Northbridge Source
 - [ ] Create a separate private owner console.
-- [ ] Implement owner authentication.
-- [ ] Generate one-time activation codes.
-- [ ] Issue single-module and full-ecosystem licences.
-- [ ] Bind licences to devices.
-- [ ] Implement expiry, suspension and revocation.
-- [ ] Add audit logs and rate limits.
+- [ ] Create the owner's Supabase Auth account and add its UUID to the owner allowlist.
+- [ ] Complete owner authentication UI.
+- [x] Deploy server-side activation-code issuance logic.
+- [x] Create full-ecosystem and single-module licence data model.
+- [x] Deploy device binding and server-side session validation.
+- [x] Implement licence expiry, suspension and revocation endpoints.
+- [x] Add activation and licence audit-event storage.
+- [ ] Add rate limiting and automated abuse monitoring.
+- [ ] Verify the complete issue/activate/revoke flow end to end.
 
 ## Milestone 3 — Market Intelligence
 - [ ] Evaluate market-data providers and licensing.
