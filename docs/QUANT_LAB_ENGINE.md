@@ -1,45 +1,72 @@
 # Quantitative Research Engine — Initial Core
 
-## Implemented
+## Implemented foundations
 
-The repository contains a deterministic OHLCV backtest core in `lib/backtest.ts`.
+The repository contains a deterministic OHLCV backtest core in `lib/backtest.ts`, historical CSV validation in `lib/historical-data.ts`, and an analyst-annotated Alchemist/MSNR evaluator in `lib/msnr.ts`.
 
-It accepts:
+The current Quant Lab screen in `app/research.tsx` supports:
+- Pasting and parsing historical OHLCV CSV data in the current screen session.
+- Reviewing candle count, date range and price summary.
+- Annotating MSNR setups with level type, timeframe, freshness, higher-timeframe storyline, market structure and confirmation.
+- Configuring initial capital, risk percentage, spread, slippage and commission.
+- Running the deterministic backtest and inspecting summary metrics and individual trade outcomes.
+
+Imported data is not yet persisted as a reusable dataset. This is a research prototype, not a complete Quant Lab.
+
+## Backtest inputs and outputs
+
+Inputs:
 - Chronologically ordered OHLCV candles.
 - A strategy evaluator that emits a long/short signal, stop-loss and take-profit after a completed candle.
+- Optional entry zone; the adjusted simulated fill must fall inside it.
 - Initial capital, risk percentage, spread, slippage and per-unit commission assumptions.
 
-The engine returns:
+Outputs:
 - Closed trade records and exit reasons.
-- Net P/L, return, win rate, profit factor, expectancy and average R.
+- Net P/L, return, ending equity, win rate, profit factor, expectancy and average R.
 - Maximum closed-equity drawdown.
-- Invalid-signal counts.
+- Invalid-signal and skipped-signal counts.
 - An explicit list of modelling assumptions.
 
 ## Execution rules
 
 - A signal is evaluated after the signal candle closes.
 - Entry is filled at the next candle open, adjusted for half-spread and slippage.
+- If an entry zone is supplied, the adjusted fill must be inside that zone or the setup is skipped.
 - Position size is based on the configured percentage of current equity divided by the entry-to-stop distance.
 - One position is open at a time.
 - If stop-loss and take-profit are both touched within one candle, stop-loss is assumed first.
 - The entry candle is checked for stop/target hits after the next-open fill.
 - Commission is charged on entry and exit.
 
+## MSNR boundary
+
+The evaluator accepts explicitly annotated MSNR setups. It preserves:
+- Open-Close Level (OCL), A-shaped resistance, V-shaped support, SBR, RBS or other analyst-selected level type.
+- Fresh/unfresh classification and the level's timeframe.
+- Higher-timeframe storyline, market-structure observation and entry confirmation.
+- Entry zone, stop-loss and TP1, with conservative TP1 reward-to-risk of at least 1:2.
+
+It does **not** automatically detect OCL, A/V formations, freshness, SBR/RBS or the complete Alchemist methodology from raw candles. Those rules must be explicitly defined and validated against labelled examples before automation is claimed.
+
+## Historical CSV validation
+
+The CSV parser supports common time/date and OHLCV column aliases, quoted fields, Unix seconds/milliseconds and ISO timestamps. It validates positive prices, non-negative volume, chronological ordering, duplicate timestamps, OHLC consistency and configurable row limits. It returns parsed candles and warnings; it does not fetch market data from a provider.
+
 ## Not modelled yet
 
-This is a calculation core, not a finished Quant Lab product. It does not yet include:
-- CSV upload, dataset management or historical data ingestion.
-- A visual strategy builder or user-facing backtest interface.
-- The user's full Alchemist/MSNR rule set. The strategy evaluator is deliberately injectable; no unconfirmed OCL, SBR/RBS or structure rules are invented.
+- Persistent dataset storage, ingestion workers or licensed live/historical market-data adapters.
+- A visual strategy builder or general multi-method strategy registry.
 - Partial exits, pyramiding, multi-position portfolios, swaps/funding, margin, leverage liquidation, variable spreads or broker-specific fill logic.
-- Walk-forward testing, Monte Carlo, optimisation, regime analysis or overfitting diagnostics.
-- Persistent storage of runs and reports.
+- Walk-forward testing, Monte Carlo, optimisation, regime analysis or comprehensive overfitting diagnostics.
+- Persisted research jobs, runs, reports, review workflows or outcome tracking.
+- Automatic full-Alchemist/MSNR pattern detection.
+- Broker integration or live order execution.
 
 ## Validation
 
-Tests are maintained in `lib/backtest.test.mjs` and run with `npm run test:backtest`. The CI pipeline runs these tests before web export and Android APK build.
+Backtest, historical-data, MSNR and shared research-contract tests live in `lib/*.test.mjs` and run with `npm run test:engines`. CI also runs TypeScript validation and the desktop web export.
 
-## Safety
+## Safety and interpretation
 
-A backtest is only as reliable as its data and execution assumptions. Results must be labelled historical simulations, not forecasts or guarantees. Live order execution is outside this module and remains disabled.
+A backtest is only as reliable as its data and execution assumptions. Results must be labelled historical simulations, not forecasts or guarantees. Disclose skipped setups, missing data, fees and modelling assumptions. Live order execution is outside this module and remains disabled.
