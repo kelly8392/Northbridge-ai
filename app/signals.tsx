@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { getPublicContent } from "../lib/market";
+import { validateSignalDraft } from "../lib/signal-risk";
 
 type Signal = { id:string; symbol:string; direction:string; timeframe:string; entry_min:number|null; entry_max:number|null; stop_loss:number|null; take_profit_1:number|null; take_profit_2:number|null; risk_reward:number|null; rationale:string|null; methodology:string|null; status:string; valid_until:string|null; published_at:string|null };
 type Result = { signals:Signal[] };
@@ -28,8 +29,17 @@ export default function SignalsScreen(){
    {!!x.risk_reward&&<Text style={s.meta}>Risk / Reward: 1:{x.risk_reward}</Text>}
    {!!x.rationale&&<Text style={s.rationale}>{x.rationale}</Text>}
    {!!x.valid_until&&<Text style={s.meta}>Valid until: {new Date(x.valid_until).toLocaleString()}</Text>}
+   {x.status === "active" ? (() => {
+    const check = validateSignalDraft({
+     direction: x.direction, entryMin: x.entry_min, entryMax: x.entry_max,
+     stopLoss: x.stop_loss, takeProfit1: x.take_profit_1, takeProfit2: x.take_profit_2,
+    }, true);
+    return check.valid
+     ? <Text style={s.meta}>Validated TP1 risk / reward: 1:{check.calculatedRiskReward?.toFixed(2)}</Text>
+     : <Text style={s.riskWarning}>RISK REVIEW REQUIRED · {check.errors.join(" ")}</Text>;
+   })() : null}
   </View>)}
   <Text style={s.footer}>MARKETS. INTELLIGENCE. DISCIPLINE.</Text>
  </ScrollView>;
 }
-const s=StyleSheet.create({screen:{flex:1,backgroundColor:"#080D18"},content:{padding:20,paddingTop:38,paddingBottom:45},back:{color:"#D5AD62",fontSize:10,fontWeight:"800",letterSpacing:1.2,marginBottom:25},eyebrow:{color:"#D5AD62",fontSize:9,fontWeight:"800",letterSpacing:2},title:{color:"#F4F1E9",fontSize:29,fontWeight:"700",marginTop:9},sub:{color:"#929DB0",fontSize:12,lineHeight:19,marginTop:8},notice:{backgroundColor:"#171A20",borderWidth:1,borderColor:"#80683B",padding:14,marginTop:20,borderRadius:5},noticeTitle:{color:"#D5AD62",fontSize:9,fontWeight:"900",letterSpacing:1},note:{color:"#929DB0",fontSize:11,lineHeight:17,marginTop:7},row:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},section:{color:"#E8E5DD",fontSize:10,fontWeight:"800",letterSpacing:1.3,marginTop:25,marginBottom:10},count:{color:"#8792A6",fontSize:9,marginTop:14},card:{backgroundColor:"#0D1422",borderWidth:1,borderColor:"#263247",borderRadius:6,padding:15,marginTop:10},symbol:{color:"#F4F1E9",fontSize:19,fontWeight:"800"},direction:{fontSize:10,fontWeight:"900",letterSpacing:1},meta:{color:"#8792A6",fontSize:9,marginTop:7},grid:{flexDirection:"row",flexWrap:"wrap",marginTop:13},cell:{width:"50%",paddingVertical:8},label:{color:"#8792A6",fontSize:8,letterSpacing:1},value:{color:"#F4F1E9",fontSize:13,fontWeight:"700",marginTop:5},rationale:{color:"#C3CAD5",fontSize:11,lineHeight:18,marginTop:10},error:{color:"#E58D8D",fontSize:12,marginTop:20},cardTitle:{color:"#F4F1E9",fontSize:14,fontWeight:"700"},footer:{color:"#657086",fontSize:9,textAlign:"center",letterSpacing:1.4,marginTop:30}});
+const s=StyleSheet.create({screen:{flex:1,backgroundColor:"#080D18"},content:{padding:20,paddingTop:38,paddingBottom:45},back:{color:"#D5AD62",fontSize:10,fontWeight:"800",letterSpacing:1.2,marginBottom:25},eyebrow:{color:"#D5AD62",fontSize:9,fontWeight:"800",letterSpacing:2},title:{color:"#F4F1E9",fontSize:29,fontWeight:"700",marginTop:9},sub:{color:"#929DB0",fontSize:12,lineHeight:19,marginTop:8},notice:{backgroundColor:"#171A20",borderWidth:1,borderColor:"#80683B",padding:14,marginTop:20,borderRadius:5},noticeTitle:{color:"#D5AD62",fontSize:9,fontWeight:"900",letterSpacing:1},note:{color:"#929DB0",fontSize:11,lineHeight:17,marginTop:7},row:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},section:{color:"#E8E5DD",fontSize:10,fontWeight:"800",letterSpacing:1.3,marginTop:25,marginBottom:10},count:{color:"#8792A6",fontSize:9,marginTop:14},card:{backgroundColor:"#0D1422",borderWidth:1,borderColor:"#263247",borderRadius:6,padding:15,marginTop:10},symbol:{color:"#F4F1E9",fontSize:19,fontWeight:"800"},direction:{fontSize:10,fontWeight:"900",letterSpacing:1},meta:{color:"#8792A6",fontSize:9,marginTop:7},grid:{flexDirection:"row",flexWrap:"wrap",marginTop:13},cell:{width:"50%",paddingVertical:8},label:{color:"#8792A6",fontSize:8,letterSpacing:1},value:{color:"#F4F1E9",fontSize:13,fontWeight:"700",marginTop:5},rationale:{color:"#C3CAD5",fontSize:11,lineHeight:18,marginTop:10},error:{color:"#E58D8D",fontSize:12,marginTop:20},cardTitle:{color:"#F4F1E9",fontSize:14,fontWeight:"700"},riskWarning:{color:"#E5A06F",fontSize:10,lineHeight:16,marginTop:10},footer:{color:"#657086",fontSize:9,textAlign:"center",letterSpacing:1.4,marginTop:30}});
