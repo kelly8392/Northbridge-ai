@@ -19,7 +19,7 @@ Access is controlled through owner-issued activation licences. There is no publi
 
 **Milestone 3: Northbridge Source owner console — initial mobile console committed.** Owner authentication, licence issuance, licence listing, scope selection, device limits, optional expiry, suspension, reactivation and revocation are implemented. The owner UID has been added to the owner allowlist; successful sign-in still needs physical app verification.
 
-**Milestone 4: Member department screens — committed.** The dashboard routes to Market Intelligence, Signals & Automation, Fundamental News & Quantitative Research, and Education Centre. Signals, news and published education resources read from deployed Supabase Edge Functions. Draft content is not shown to members.
+**Milestone 4: Member department screens — committed.** The dashboard routes to Market Intelligence, Signals & Automation, Fundamental News & Quantitative Research, and Education Centre. Signals, news and published education resources read from deployed Supabase Edge Functions. Member content endpoints now validate the device activation session and enforce licence scope server-side; draft content is not shown to members.\n\n**Milestone 5: Build preparation — committed.** Added EAS Android APK preview and production AAB profiles, plus a GitHub Actions TypeScript-check workflow. The workflow result and EAS build are still pending.
 
 ## Operating principles
 
@@ -68,11 +68,11 @@ npx expo-doctor
 
 ## Current limitations
 
-- The app has not yet been built and tested on a physical Android device.
+- The app has not yet been built and tested on a physical Android device. The GitHub Actions typecheck workflow has been added, but no completed run has yet been verified.
 - Live market prices, chart scanning, AI analysis and news ingestion are not yet connected to external data providers.
 - Signals are published by administrators and are view-only. Broker linking and automated execution are not implemented.
 - The Quantitative Research Lab is currently a workspace placeholder; historical data import, backtesting and performance analytics remain to be built.
 - Education currently accepts hosted resource links. Direct PDF/video uploads require Supabase Storage integration.
-- The owner console and admin workspace have not yet been tested through a successful physical-device owner login.
+- The owner console and admin workspace have not yet been tested through a successful physical-device owner login. EAS profiles are configured, but an Android APK/AAB has not yet been built.
 - Activation-code rate limiting and transactional enforcement of simultaneous device limits must be completed before public distribution.
 - Never add a Supabase secret key to this repository or the mobile app. The publishable key is intentionally public; privileged access remains server-side.
