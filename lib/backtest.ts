@@ -15,6 +15,7 @@ export type BacktestSignal = {
   stopLoss: number;
   takeProfit: number;
   rationale?: string;
+  entryZone?: { low: number; high: number };
 };
 
 export type BacktestConfig = {
@@ -191,6 +192,11 @@ export function runBacktest(
       }
 
       // Signals are evaluated after a completed bar and filled at the next bar's open.
+      // An explicit entry zone is a hard filter: no fill is invented outside it.
+      if (signal.entryZone && (candle.open < signal.entryZone.low || candle.open > signal.entryZone.high)) {
+        skippedSignals += 1;
+        continue;
+      }
       const direction = signal.side === "long" ? 1 : -1;
       const entryPrice = candle.open + direction * (config.spread / 2 + config.slippage);
       const stopDistance = Math.abs(entryPrice - signal.stopLoss);
@@ -258,7 +264,7 @@ export function runBacktest(
     trades,
     skippedSignals,
     assumptions: [
-      "Signals are evaluated on completed candles and entered at the next candle open.",
+      "Signals are evaluated on completed candles and entered at the next candle open; when an entry zone is supplied, the next open must be inside that zone or the setup is skipped.",
       "Only one position is held at a time; pyramiding and partial exits are not modelled.",
       "If stop-loss and take-profit are both touched in one candle, stop-loss is assumed first.",
       "Spread and slippage are modelled as fixed price adjustments; commission is charged per unit on entry and exit.",
