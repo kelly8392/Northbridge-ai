@@ -57,7 +57,7 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
     if (!domains.length) return reply({ error: "Your licence does not include Research access." }, 403);
 
     const { data, error } = await ctx.supabaseAdmin.from("research_records")
-      .select("id,domain,status,subject_type,subject_name,symbol,timeframe,methodology_id,methodology_version,observed_at,expires_at,thesis,evidence,counter_evidence,uncertainty,limitations,invalidation_conditions,quality_label,quality_rationale,review,published_at,created_at,sources:research_sources(id,source_key,publisher,url,published_at,retrieved_at,dataset_version)")
+      .select("id,domain,status,subject_type,subject_name,symbol,timeframe,methodology_id,methodology_version,observed_at,expires_at,thesis,evidence,counter_evidence,uncertainty,limitations,invalidation_conditions,quality_label,quality_rationale,published_at,created_at,sources:research_sources(id,source_key,publisher,url,published_at,retrieved_at,dataset_version)")
       .eq("status", "published")
       .in("domain", domains)
       .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
