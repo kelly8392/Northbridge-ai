@@ -158,26 +158,28 @@ export function runBacktest(
     openTrade = null;
   };
 
+  const checkExit = (candle: Candle) => {
+    if (!openTrade) return null;
+    const stopTouched = openTrade.side === "long"
+      ? candle.low <= openTrade.stopLoss
+      : candle.high >= openTrade.stopLoss;
+    const targetTouched = openTrade.side === "long"
+      ? candle.high >= openTrade.takeProfit
+      : candle.low <= openTrade.takeProfit;
+
+    // Conservative same-candle rule: when both levels are touched, assume the stop is hit first.
+    if (stopTouched) return { price: openTrade.stopLoss, reason: "stop_loss" as const };
+    if (targetTouched) return { price: openTrade.takeProfit, reason: "take_profit" as const };
+    return null;
+  };
+
   for (let i = 1; i < candles.length; i += 1) {
     const candle = candles[i];
 
-    if (openTrade) {
-      const stopTouched = openTrade.side === "long"
-        ? candle.low <= openTrade.stopLoss
-        : candle.high >= openTrade.stopLoss;
-      const targetTouched = openTrade.side === "long"
-        ? candle.high >= openTrade.takeProfit
-        : candle.low <= openTrade.takeProfit;
-
-      // Conservative same-candle rule: when both levels are touched, assume the stop is hit first.
-      if (stopTouched) {
-        closeTrade(candle.time, openTrade.stopLoss, "stop_loss");
-        continue;
-      }
-      if (targetTouched) {
-        closeTrade(candle.time, openTrade.takeProfit, "take_profit");
-        continue;
-      }
+    const existingExit = checkExit(candle);
+    if (existingExit) {
+      closeTrade(candle.time, existingExit.price, existingExit.reason);
+      continue;
     }
 
     if (!openTrade) {
@@ -220,6 +222,10 @@ export function runBacktest(
         units,
         rationale: signal.rationale,
       };
+
+      // The entry candle can hit a protective level after the next-open fill.
+      const entryCandleExit = checkExit(candle);
+      if (entryCandleExit) closeTrade(candle.time, entryCandleExit.price, entryCandleExit.reason);
     }
   }
 
