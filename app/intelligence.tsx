@@ -1,12 +1,136 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-export default function IntelligenceScreen(){
- const router=useRouter();
- const tools=[["MULTI-TIMEFRAME STRUCTURE","Framework for trend, swing structure, key levels and directional context."],["PRICE ACTION & LEVELS","Workspace for support/resistance, open-close levels and market reaction."],["SESSION CONTEXT","London and New York session notes and market preparation."],["WATCHLIST","Your selected instruments and analysis notes."]];
- return <ScrollView style={s.screen} contentContainerStyle={s.content}><Pressable onPress={()=>router.back()}><Text style={s.back}>‹ DASHBOARD</Text></Pressable><Text style={s.eyebrow}>NORTHBRIDGE · MARKET INTELLIGENCE</Text><Text style={s.title}>Market intelligence</Text><Text style={s.sub}>A structured workspace for analysing market context before making a decision.</Text>
- <View style={s.status}><Text style={s.statusTitle}>LIVE DATA CONNECTION · NOT YET ENABLED</Text><Text style={s.note}>This is the analysis framework. Real-time prices, chart scanning, alerts and AI-generated analysis require data-provider integration and validation before they can be displayed.</Text></View>
- <Text style={s.section}>ANALYSIS WORKSPACE</Text>{tools.map(([a,b],i)=><View key={a} style={s.card}><Text style={s.num}>0{i+1}</Text><Text style={s.cardTitle}>{a}</Text><Text style={s.note}>{b}</Text></View>)}
- <View style={s.card}><Text style={s.cardTitle}>Analysis discipline</Text><Text style={s.note}>Every published view should state the instrument, timeframe, directional bias, supporting structure, invalidation level and risk context. No unverified price or entry will be invented.</Text></View>
- <Text style={s.footer}>MARKETS. INTELLIGENCE. DISCIPLINE.</Text></ScrollView>;
+import { getMarketOverview, MarketOverview } from "../lib/market";
+
+function price(value: number | string) {
+  return Number(value).toLocaleString(undefined, { maximumFractionDigits: 8 });
 }
-const s=StyleSheet.create({screen:{flex:1,backgroundColor:"#080D18"},content:{padding:20,paddingTop:38,paddingBottom:45},back:{color:"#D5AD62",fontSize:10,fontWeight:"800",letterSpacing:1.2,marginBottom:25},eyebrow:{color:"#D5AD62",fontSize:9,fontWeight:"800",letterSpacing:2},title:{color:"#F4F1E9",fontSize:29,fontWeight:"700",marginTop:9},sub:{color:"#929DB0",fontSize:12,lineHeight:19,marginTop:8},status:{backgroundColor:"#171A20",borderWidth:1,borderColor:"#80683B",padding:14,marginTop:20,borderRadius:5},statusTitle:{color:"#D5AD62",fontSize:9,fontWeight:"900",letterSpacing:1},note:{color:"#929DB0",fontSize:11,lineHeight:18,marginTop:7},section:{color:"#E8E5DD",fontSize:10,fontWeight:"800",letterSpacing:1.3,marginTop:25,marginBottom:4},card:{backgroundColor:"#0D1422",borderWidth:1,borderColor:"#263247",borderRadius:6,padding:15,marginTop:10},num:{color:"#D5AD62",fontSize:20,fontWeight:"300"},cardTitle:{color:"#F4F1E9",fontSize:13,fontWeight:"700",marginTop:7},footer:{color:"#657086",fontSize:9,textAlign:"center",letterSpacing:1.4,marginTop:30}});
+
+export default function IntelligenceScreen() {
+  const router = useRouter();
+  const [data, setData] = useState<MarketOverview | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await getMarketOverview();
+      setData(result);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Market intelligence is unavailable.");
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const statusTitle = data?.data_status === "available"
+    ? "MARKET DATA AVAILABLE"
+    : data?.data_status === "awaiting_market_data"
+      ? "PROVIDER ENABLED · WAITING FOR CANDLES"
+      : "DATA PROVIDER NOT CONFIGURED";
+
+  return (
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={s.content}
+      refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor="#D5AD62" />}
+    >
+      <Pressable onPress={() => router.back()}><Text style={s.back}>‹ DASHBOARD</Text></Pressable>
+      <Text style={s.eyebrow}>NORTHBRIDGE · MARKET INTELLIGENCE</Text>
+      <Text style={s.title}>Market intelligence</Text>
+      <Text style={s.sub}>A structured workspace for analysing market context before making a decision.</Text>
+
+      <View style={s.status}>
+        <Text style={s.statusTitle}>{statusTitle}</Text>
+        <Text style={s.note}>
+          {data?.data_status === "available"
+            ? "Latest stored one-hour candles are available. Prices are timestamped and tied to their data source."
+            : data?.data_status === "awaiting_market_data"
+              ? "A data source is enabled, but no validated one-hour candles have reached the database yet."
+              : "The secure data pipeline is ready. A market-data provider still needs to be configured before live prices can appear."}
+        </Text>
+      </View>
+
+      <View style={s.row}>
+        <Text style={s.section}>CORE WATCHLIST</Text>
+        <Text style={s.count}>{data?.instruments.length ?? 0} INSTRUMENTS</Text>
+      </View>
+
+      {busy && !data ? <ActivityIndicator color="#D5AD62" style={{ marginTop: 24 }} /> : null}
+      {error ? <View style={s.card}><Text style={s.error}>{error}</Text><Text style={s.note}>Pull down to retry. No placeholder prices are shown.</Text></View> : null}
+
+      {(data?.instruments ?? []).map((instrument) => (
+        <View key={instrument.id} style={s.card}>
+          <View style={s.row}>
+            <Text style={s.symbol}>{instrument.symbol}</Text>
+            <Text style={s.asset}>{instrument.asset_class.toUpperCase()}</Text>
+          </View>
+          {instrument.latest_1h ? (
+            <>
+              <Text style={s.price}>{price(instrument.latest_1h.close)}</Text>
+              <Text style={s.meta}>LAST 1H CLOSE · {new Date(instrument.latest_1h.candle_open).toLocaleString()}</Text>
+              <View style={s.ohlc}>
+                <Text style={s.ohlcText}>O {price(instrument.latest_1h.open)}</Text>
+                <Text style={s.ohlcText}>H {price(instrument.latest_1h.high)}</Text>
+                <Text style={s.ohlcText}>L {price(instrument.latest_1h.low)}</Text>
+                <Text style={s.ohlcText}>C {price(instrument.latest_1h.close)}</Text>
+              </View>
+              <Text style={s.meta}>{instrument.latest_1h.is_final ? "CLOSED CANDLE" : "FORMING CANDLE"}</Text>
+            </>
+          ) : (
+            <Text style={s.note}>Awaiting the first validated market-data candle.</Text>
+          )}
+        </View>
+      ))}
+
+      <Text style={s.section}>ANALYSIS WORKSPACE</Text>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>Multi-timeframe structure</Text>
+        <Text style={s.note}>Trend, swing structure, key levels and directional context across the selected timeframes.</Text>
+      </View>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>Price action & levels</Text>
+        <Text style={s.note}>Support and resistance, Open-Close Levels, market reaction and invalidation context.</Text>
+      </View>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>Session context</Text>
+        <Text style={s.note}>London and New York session preparation, volatility and session range behaviour.</Text>
+      </View>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>Analysis discipline</Text>
+        <Text style={s.note}>Every published view must state its instrument, timeframe, directional bias, evidence, invalidation level and risk context. No unverified price or entry will be invented.</Text>
+      </View>
+      <Text style={s.footer}>MARKETS. INTELLIGENCE. DISCIPLINE.</Text>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#080D18" },
+  content: { padding: 20, paddingTop: 38, paddingBottom: 45 },
+  back: { color: "#D5AD62", fontSize: 10, fontWeight: "800", letterSpacing: 1.2, marginBottom: 25 },
+  eyebrow: { color: "#D5AD62", fontSize: 9, fontWeight: "800", letterSpacing: 2 },
+  title: { color: "#F4F1E9", fontSize: 29, fontWeight: "700", marginTop: 9 },
+  sub: { color: "#929DB0", fontSize: 12, lineHeight: 19, marginTop: 8 },
+  status: { backgroundColor: "#171A20", borderWidth: 1, borderColor: "#80683B", padding: 14, marginTop: 20, borderRadius: 5 },
+  statusTitle: { color: "#D5AD62", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  note: { color: "#929DB0", fontSize: 11, lineHeight: 18, marginTop: 7 },
+  section: { color: "#E8E5DD", fontSize: 10, fontWeight: "800", letterSpacing: 1.3, marginTop: 25, marginBottom: 4 },
+  count: { color: "#8792A6", fontSize: 9, marginTop: 19 },
+  card: { backgroundColor: "#0D1422", borderWidth: 1, borderColor: "#263247", borderRadius: 6, padding: 15, marginTop: 10 },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  symbol: { color: "#F4F1E9", fontSize: 17, fontWeight: "800" },
+  asset: { color: "#D5AD62", fontSize: 8, fontWeight: "800", letterSpacing: 1 },
+  price: { color: "#F4F1E9", fontSize: 23, fontWeight: "700", marginTop: 13 },
+  meta: { color: "#8792A6", fontSize: 9, marginTop: 7 },
+  ohlc: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginTop: 12 },
+  ohlcText: { color: "#C3CAD5", fontSize: 10, width: "48%", marginTop: 5 },
+  cardTitle: { color: "#F4F1E9", fontSize: 13, fontWeight: "700" },
+  error: { color: "#E58D8D", fontSize: 12, lineHeight: 18 },
+  footer: { color: "#657086", fontSize: 9, textAlign: "center", letterSpacing: 1.4, marginTop: 30 },
+});
