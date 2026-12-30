@@ -5,9 +5,25 @@
 - Product: NORTHBRIDGE AI MARKET ECOSYSTEM
 - Brand: NORTHBRIDGE
 - Slogan: Markets. Intelligence. Discipline.
-- Platform: private, Android-first mobile application
-- Distribution: owner-issued activation codes
-- Product structure: one application, four integrated departments
+- Platforms: Android application and desktop web application, sharing one backend and data model.
+- Distribution: private, owner-issued activation codes.
+- Product structure: one ecosystem, four integrated user-facing departments, and a central Research authority.
+
+## Central Research authority
+
+Northbridge Research is the ecosystem-wide intelligence authority. It is not limited to the Quantitative Research Lab and is not synonymous with MSNR. Research discovers, tests, validates, records and publishes intelligence that can be consumed by Market Intelligence, Signals & Trading, Fundamental News and Education.
+
+Research domains:
+- Technical Research: price action, market structure, support/resistance, trend, momentum, volatility, liquidity and multiple explicitly specified methodologies. Alchemist/MSNR is one first-class methodology in this domain.
+- Fundamental Research: macroeconomics, central banks, economic releases, geopolitical developments, company/sector events and source-attributed news.
+- Quantitative Research: datasets, statistical analysis, hypothesis testing, backtesting, forward testing, robustness, optimisation and performance attribution.
+- Market Intelligence Research: multi-asset scanning, cross-market relationships, correlations, regimes, sessions, volatility and opportunity discovery.
+- Strategy Research: hypotheses, rule specifications, versioning, comparison, validation and deployment recommendations.
+- Risk Research: exposure, position sizing, drawdown, tail scenarios, liquidity and execution-risk modelling.
+
+Research outputs must preserve source provenance, timestamps, freshness, evidence, contradictory evidence, uncertainty, limitations and invalidation conditions. Verified facts must be distinguished from AI interpretation and speculation. Missing data must remain explicitly missing; no invented prices, sources or test results.
+
+Research is a shared platform capability, not a fifth user-facing department. Its specialist services publish structured, permission-checked outputs. The other departments consume these outputs; they do not independently fabricate or silently override research evidence. Research cannot bypass the independent risk gateway or authorise live trading.
 
 ## Department 1 — Market Intelligence
 
@@ -51,7 +67,7 @@ Signal lifecycle:
 - Signal history and performance.
 - Notifications and explanations.
 
-Signals are opportunities, not guarantees. Use source data and explicit timestamps.
+Signals are opportunities, not guarantees. Use source data and explicit timestamps. Trade setups derived from research must retain a link to their originating research output and methodology version.
 
 ### Optional connected-account mode
 
@@ -70,8 +86,9 @@ Connecting an account must never itself authorise trading. Broker secrets must r
 
 ## Department 3 — Fundamental News and Quantitative Research Lab
 
-### Fundamental News Intelligence
+This department exposes specialist research tools and workflows that sit within the wider Northbridge Research authority. It is not the full scope of Research.
 
+### Fundamental News Intelligence
 - Financial news monitoring.
 - Economic calendar.
 - Central-bank announcements and interest-rate decisions.
@@ -85,8 +102,15 @@ Connecting an account must never itself authorise trading. Broker secrets must r
 Reports must distinguish verified facts from AI interpretation and speculation. Preserve source attribution.
 
 ### Quantitative Research Lab
+- Historical market-data collection and dataset quality checks.
+- MSNR setup annotation, validation, strategy versioning and outcome tracking.
+- Historical backtesting and forward testing.
+- Spread, commission, slippage, entry-zone and execution assumptions.
+- Win rate, profit factor, expectancy, average R and drawdown.
+- Strategy comparison, robustness checks and market-regime analysis.
+- Scenario analysis, documentation and reports.
 
-The primary Northbridge methodology is the Alchemist framework using MSNR (Market Structure and Support & Resistance). Generic indicator strategies must not replace or silently override this methodology.
+The primary Northbridge methodology is the Alchemist framework using MSNR (Market Structure and Support & Resistance). MSNR is one methodology in Technical Research; it must not be treated as the limit of all Northbridge research. Generic indicator strategies must not replace or silently override MSNR.
 
 MSNR research records must preserve:
 - The higher-timeframe storyline and the timeframe sequence used for the analysis.
@@ -97,15 +121,7 @@ MSNR research records must preserve:
 - Market-structure evidence and the analyst's stated confirmation.
 - Entry zone, invalidation/stop-loss and targets, including conservative TP1 reward-to-risk of at least 1:2.
 
-The system may validate and backtest explicitly annotated MSNR setups. It must not claim to automatically detect OCL, A/V formations, freshness, SBR/RBS or the complete Alchemist model until those definitions have been specified, implemented and validated against labelled examples.
-
-- Historical market-data collection and dataset quality checks.
-- MSNR setup annotation, validation, strategy versioning and outcome tracking.
-- Historical backtesting and forward testing.
-- Spread, commission, slippage, entry-zone and execution assumptions.
-- Win rate, profit factor, expectancy, average R and drawdown.
-- Strategy comparison, robustness checks and market-regime analysis.
-- Scenario analysis, documentation and reports.
+The system may validate and backtest explicitly annotated MSNR setups. It must not claim to automatically detect OCL, A/V formations, freshness, SBR/RBS or the complete Alchemist model until those definitions have been specified, implemented and validated against labelled examples. Other methodologies also require explicit specifications, versioning and validation.
 
 Backtests must disclose assumptions, skipped setups and data limitations. Test for overfitting. Historical results are not promises of future performance.
 
@@ -124,24 +140,24 @@ Recipient capabilities:
 - Track learning progress.
 - Receive publication notifications.
 
-No ordinary recipient can publish or modify educational content.
+No ordinary recipient can publish or modify educational content. Educational content derived from Research must be reviewed and approved before publication.
 
 ## AI workforce
 
 Create twelve specialised agents with explicit inputs, outputs and permissions:
 
-1. Chief Intelligence Agent — coordinates the ecosystem.
+1. Chief Intelligence Agent — coordinates the ecosystem-wide research and intelligence workflow.
 2. Market Scanner Agent — scans instruments and opportunities.
 3. Technical Analysis Agent — analyses price action and technical conditions.
 4. Fundamental Analysis Agent — analyses news and economic events.
 5. Market Structure Agent — applies market structure and Alchemist/MSNR concepts.
 6. Quantitative Research Agent — develops and evaluates strategies.
 7. Backtesting Agent — runs simulations and reports.
-8. Risk Manager Agent — enforces independent risk limits.
+8. Risk Manager Agent — independently enforces risk limits.
 9. Execution Agent — handles explicitly approved execution instructions.
 10. Portfolio Agent — monitors connected-account exposure and performance.
 11. Education Agent — organises and explains published educational materials.
-12. Memory Agent — records setups, research and outcomes.
+12. Memory Agent — records setups, research, sources and outcomes.
 
 Agents communicate through controlled interfaces. Important decisions are logged. Critical outputs are validated. Agents cannot override independent risk controls or fabricate market information.
 
@@ -165,7 +181,7 @@ Module identifiers:
 
 Identifiers are labels, not credentials. Use high-entropy codes, server-side validation, cryptographically signed licences, device binding, rate limits, expiry and revocation. Support limited offline use through locally verifiable signed licences.
 
-## Mobile application pages
+## Mobile and desktop application pages
 
 - Splash and activation.
 - Main dashboard and department navigation.
@@ -182,7 +198,8 @@ Identifiers are labels, not credentials. Use high-entropy codes, server-side val
 ## Technology direction
 
 - Android client: React Native, Expo and TypeScript.
-- API/backend: Python and FastAPI.
+- Desktop web client: Expo web / React Native Web with responsive desktop layouts.
+- Shared API/backend: Python and FastAPI, with existing Supabase Edge Functions where appropriate.
 - Database: Supabase PostgreSQL.
 - File storage: private object storage/Supabase Storage.
 - AI: server-side model APIs and controlled agent orchestration.
@@ -191,20 +208,20 @@ Identifiers are labels, not credentials. Use high-entropy codes, server-side val
 - Source control: GitHub.
 - Hosting: suitable mobile backend and worker hosting; Vercel where appropriate.
 
-Use free tiers and open-source tools where practical, but verify quotas, commercial rights and live-data terms. Never expose service-role keys, broker secrets or other privileged credentials in the mobile app.
+Use free tiers and open-source tools where practical, but verify quotas, commercial rights and live-data terms. Never expose service-role keys, broker secrets or other privileged credentials in the mobile or web client.
 
 ## Data domains
 
-Activation/licences/devices; owner and administrator permissions; instruments and market-data references; historical prices; technical observations; AI reports; signals and lifecycle; broker connections and encrypted credential references; positions/orders/executions; risk settings; news and sources; economic events; strategies and versions; datasets and backtests; courses, lessons and media; assessments and progress; notifications; agent activity; system events and audit logs.
+Activation/licences/devices; owner and administrator permissions; instruments and market-data references; historical prices; technical observations; AI reports; research hypotheses, jobs, sources, outputs and outcomes; signals and lifecycle; broker connections and encrypted credential references; positions/orders/executions; risk settings; news and sources; economic events; strategies and versions; datasets and backtests; courses, lessons and media; assessments and progress; notifications; agent activity; system events and audit logs.
 
 ## Security and operations
 
 Implement secure owner/admin authentication, device-bound signed licences, encrypted API communication, database access policies, private storage, rate limiting, input validation, backups, recovery, audit logging, data freshness checks, AI-output validation and independent trading risk controls.
 
-Background processing is required for market scanning, signal monitoring, news/calendar updates, research jobs, backtesting, optional execution monitoring, licence checks and education notifications.
+Background processing is required for market scanning, ingestion, research jobs, news/calendar updates, signal monitoring, backtesting, optional execution monitoring, licence checks and education notifications.
 
 ## Release and quality requirements
 
-Test navigation, activation, device binding, expiry and revocation; market-data accuracy and staleness; analysis and signal outputs; backtest calculations and transaction costs; paper execution, duplicate-order prevention, rejected/partial orders, network failure and emergency shutdown; education uploads and publishing permissions.
+Test navigation, activation, device binding, expiry and revocation; market-data accuracy and staleness; analysis and signal outputs; research provenance and reproducibility; backtest calculations and transaction costs; paper execution, duplicate-order prevention, rejected/partial orders, network failure and emergency shutdown; education uploads and publishing permissions.
 
 A screen is not a completed feature. Each milestone must be implemented, tested and verified. Clearly label placeholders. Never claim live data, real activation, AI analysis or trading execution is operational until it is connected and tested.
