@@ -20,5 +20,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: TypeScript check
         run: npm run typecheck
+      - name: Backtest engine tests
+        run: npm run test:backtest
       - name: Export desktop web build
         run: npm run build:web
