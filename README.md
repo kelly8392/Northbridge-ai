@@ -13,13 +13,13 @@ Access is controlled through owner-issued activation licences. There is no publi
 
 ## Project status
 
-**Milestone 1: Repository and mobile foundation — scaffold committed; device verification pending.**
+**Mobile and desktop foundation:** Expo SDK 58 app scaffold and platform-specific session storage are committed. GitHub Actions run [#39](https://github.com/kelly8392/Northbridge-ai/actions/runs/52857919186) passed TypeScript, all six backtest tests and the desktop web export. The initial Vercel deployment reached READY and remains protected by team SSO; the latest source commit is rebuilding. The Android APK workflow now runs automatically when app or engine code changes.
 
-**Milestone 2: Backend foundation — Supabase project, core database tables, row-level security, device activation/session validation functions, and licence-management functions are deployed.**
+**Market data foundation:** Supabase instrument registry, provider mapping, OHLCV candle storage and feed-health tables are deployed with RLS. The licence-gated `get-market-overview` endpoint is deployed. No live provider is configured yet, so the app correctly shows no fabricated prices.
 
-**Milestone 3: Northbridge Source owner console — initial mobile console committed.** Owner authentication, licence issuance, licence listing, scope selection, device limits, optional expiry, suspension, reactivation and revocation are implemented. The owner UID has been added to the owner allowlist; successful sign-in still needs physical app verification.
+**Quantitative Research:** An initial deterministic OHLCV backtest calculation core has been added with explicit spread, slippage, commission, position sizing, conservative same-candle handling and metrics. Six automated tests pass. The engine is not yet connected to a historical-data importer or Quant Lab screen.
 
-**Milestone 4: Member department screens — committed.** The dashboard routes to Market Intelligence, Signals & Automation, Fundamental News & Quantitative Research, and Education Centre. Signals, news and published education resources read from deployed Supabase Edge Functions. Member content endpoints now validate the device activation session and enforce licence scope server-side; draft content is not shown to members.\n\n**Milestone 5: Build preparation — committed.** Added EAS Android APK preview and production AAB profiles, plus a GitHub Actions TypeScript-check workflow. The workflow result and EAS build are still pending.
+**Owner and member foundation:** Northbridge Source licensing, member dashboard, department routes, signals/news readers and administrator publishing workspace are committed. Physical-device activation and owner-login testing remain pending.
 
 ## Operating principles
 
