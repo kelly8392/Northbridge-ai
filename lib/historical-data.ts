@@ -34,11 +34,11 @@ function parseTime(value: string, row: number): string {
   const raw = value.trim();
   if (!raw) throw new Error(`CSV row ${row}: timestamp is missing.`);
   // Support ISO timestamps and common Unix seconds/milliseconds exports.
-  if (/^\\d{10}$/.test(raw)) {
+  if (/^\d{10}$/.test(raw)) {
     const date = new Date(Number(raw) * 1000);
     if (Number.isFinite(date.getTime())) return date.toISOString();
   }
-  if (/^\\d{13}$/.test(raw)) {
+  if (/^\d{13}$/.test(raw)) {
     const date = new Date(Number(raw));
     if (Number.isFinite(date.getTime())) return date.toISOString();
   }
@@ -62,7 +62,7 @@ export function parseHistoricalCsv(csv: string, maxCandles = 100_000): CsvImport
     throw new Error("maxCandles must be an integer between 2 and 1,000,000.");
   }
 
-  const lines = csv.replace(/^\\uFEFF/, "").split(/\\r?\\n/).filter((line) => line.trim().length > 0);
+  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim().length > 0);
   if (lines.length < 3) throw new Error("CSV must contain a header and at least two candle rows.");
   const headers = splitCsvLine(lines[0]).map((header) => header.toLowerCase().replace(/[ _-]/g, ""));
   const findColumn = (names: string[]) => headers.findIndex((header) => names.includes(header));
