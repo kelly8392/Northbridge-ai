@@ -1,5 +1,6 @@
 import * as Crypto from "expo-crypto";
-import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
+import * as SecureStore from "./secure-storage";
 
 export const SUPABASE_URL = "https://mjvtlknqesdwcuhyqxte.supabase.co";
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FBYyFBJZcjtkQLyIXFQDFA_NgX97Ezt";
@@ -37,7 +38,7 @@ export async function activateWithCode(code: string) {
   const result = await callFunction("activate-device", {
     code: code.trim().toUpperCase(),
     device_id: deviceId,
-    device_label: "Android device",
+    device_label: Platform.OS === "web" ? "Web browser" : "Android device",
   });
   if (!result.activated || !result.access_token) throw new Error("Activation was not completed.");
   await SecureStore.setItemAsync(SESSION_KEY, result.access_token);
