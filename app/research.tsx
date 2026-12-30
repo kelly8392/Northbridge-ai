@@ -8,6 +8,14 @@ import { useRouter } from "expo-router";
 import { getPublicContent } from "../lib/market";
 type News={id:string;headline:string;summary:string|null;source_name:string|null;source_url:string|null;region:string|null;asset_tags:string[];impact:string|null;published_at:string|null};
 type Result={news:News[]};
+type PublishedResearch={
+ id:string;domain:string;subject_type:string;subject_name:string;symbol:string|null;timeframe:string|null;
+ methodology_id:string;methodology_version:string;observed_at:string;expires_at:string|null;thesis:string;
+ evidence:{id:string;kind:string;statement:string;sourceIds:string[]}[];
+ uncertainty:string[];limitations:string[];invalidation_conditions:string[];quality_label:string;quality_rationale:string;
+ published_at:string|null;sources:{id:string;source_key:string;publisher:string;url:string|null;published_at:string|null;retrieved_at:string;dataset_version:string|null}[];
+};
+type ResearchResult={records:PublishedResearch[]};
 const researchDomains=[
  {title:"Technical research",scope:"MSNR / Alchemist, price action, structure",status:"ANNOTATED MSNR PROTOTYPE"},
  {title:"Fundamental research",scope:"News, macro events, central-bank policy",status:"CURATED NEWS FEED"},
@@ -22,13 +30,13 @@ const setupExample = JSON.stringify([{
  context:{higherTimeframeStoryline:"4H bullish storyline",marketStructure:"Bullish structure confirmed",confirmation:"Lower-timeframe rejection at the level"}
 }],null,2);
 export default function ResearchScreen(){
- const router=useRouter();const [items,setItems]=useState<News[]>([]);const [busy,setBusy]=useState(true);const [error,setError]=useState("");
+ const router=useRouter();const [items,setItems]=useState<News[]>([]);const [records,setRecords]=useState<PublishedResearch[]>([]);const [busy,setBusy]=useState(true);const [error,setError]=useState("");const [researchError,setResearchError]=useState("");
  const [csv,setCsv]=useState("");const [dataset,setDataset]=useState<Candle[]|null>(null);const [importError,setImportError]=useState("");const [importWarnings,setImportWarnings]=useState<string[]>([]);
  const [setupJson,setSetupJson]=useState(setupExample);const [initialCapital,setInitialCapital]=useState("1000");const [riskPercent,setRiskPercent]=useState("1");const [spread,setSpread]=useState("0");const [slippage,setSlippage]=useState("0");const [commission,setCommission]=useState("0");
  const [backtest,setBacktest]=useState<BacktestResult|null>(null);const [backtestError,setBacktestError]=useState("");
  const importDataset=()=>{setImportError("");setImportWarnings([]);setBacktest(null);try{const result=parseHistoricalCsv(csv);setDataset(result.candles);setImportWarnings(result.warnings);}catch(e){setDataset(null);setImportError(e instanceof Error?e.message:"CSV import failed.");}};
  const runMsnrBacktest=()=>{setBacktestError("");setBacktest(null);try{if(!dataset)throw new Error("Import and validate a historical dataset first.");const setups=JSON.parse(setupJson) as MsnrSetup[];if(!Array.isArray(setups))throw new Error("MSNR setups must be a JSON array.");const values=[initialCapital,riskPercent,spread,slippage,commission].map(Number);if(values.some(v=>!Number.isFinite(v)))throw new Error("All backtest configuration fields must be valid numbers.");const config:BacktestConfig={initialCapital:values[0],riskPercent:values[1],spread:values[2],slippage:values[3],commissionPerUnit:values[4]};const evaluator=createMsnrEvaluator(setups);setBacktest(runBacktest(dataset,evaluator,config));}catch(e){setBacktestError(e instanceof Error?e.message:"MSNR backtest failed.");}};
- const load=useCallback(async()=>{setError("");try{const r=await getPublicContent<Result>("list-market-content?section=news");setItems(r.news??[]);}catch(e){setError(e instanceof Error?e.message:"Research feed unavailable.");}finally{setBusy(false);}},[]);
+ const load=useCallback(async()=>{setError("");setResearchError("");const [newsResult,researchResult]=await Promise.allSettled([getPublicContent<Result>("list-market-content?section=news"),getPublicContent<ResearchResult>("list-research")]);if(newsResult.status==="fulfilled")setItems(newsResult.value.news??[]);else setError(newsResult.reason instanceof Error?newsResult.reason.message:"Research feed unavailable.");if(researchResult.status==="fulfilled")setRecords(researchResult.value.records??[]);else setResearchError(researchResult.reason instanceof Error?researchResult.reason.message:"Published research is unavailable.");setBusy(false);},[]);
  useEffect(()=>{load();},[load]);
  const metric=(value:number)=>Number.isFinite(value)?value.toFixed(2):"—";
  const configFields=[{label:"Initial capital",value:initialCapital,set:setInitialCapital},{label:"Risk per trade (%)",value:riskPercent,set:setRiskPercent},{label:"Spread (price)",value:spread,set:setSpread},{label:"Slippage (price)",value:slippage,set:setSlippage},{label:"Commission per unit",value:commission,set:setCommission}];
@@ -43,6 +51,18 @@ export default function ResearchScreen(){
  <Text style={s.headline}>{x.headline}</Text><Text style={s.note}>{x.summary||"No summary supplied."}</Text>
  <Text style={s.meta}>{x.source_name||"Source not specified"}{x.published_at?" · "+new Date(x.published_at).toLocaleString():""}</Text>
  {!!x.asset_tags?.length&&<Text style={s.tags}>{x.asset_tags.join("  ·  ")}</Text>}
+ </View>)}
+ <Text style={s.section}>PUBLISHED RESEARCH OUTPUTS</Text>
+ {researchError?<Text style={s.error}>{researchError}</Text>:records.length===0?<View style={s.card}><Text style={s.cardTitle}>No approved research published</Text><Text style={s.note}>Research records will appear here after source attribution, review and publication. Drafts remain private to the owner workspace.</Text></View>:records.map(record=><View key={record.id} style={s.card}>
+ <View style={s.row}><Text style={s.tag}>{record.domain.replaceAll("_"," ").toUpperCase()}</Text><Text style={s.meta}>{record.quality_label.toUpperCase()} QUALITY</Text></View>
+ <Text style={s.headline}>{record.subject_name}{record.symbol?" · "+record.symbol:""}{record.timeframe?" · "+record.timeframe:""}</Text>
+ <Text style={s.note}>{record.thesis}</Text>
+ <Text style={s.meta}>{record.methodology_id} · {record.methodology_version} · Observed {new Date(record.observed_at).toLocaleString()}</Text>
+ {record.evidence.slice(0,3).map(item=><Text key={item.id} style={s.note}>• {item.statement}</Text>)}
+ {!!record.sources.length&&<Text style={s.meta}>Sources: {record.sources.map(source=>source.publisher).join(" · ")}</Text>}
+ {!!record.uncertainty.length&&<Text style={s.meta}>Uncertainty: {record.uncertainty.join(" · ")}</Text>}
+ {!!record.invalidation_conditions.length&&<Text style={s.meta}>Review / invalidation: {record.invalidation_conditions.join(" · ")}</Text>}
+ <Text style={s.meta}>{record.quality_rationale}</Text>
  </View>)}
  <View style={s.divider}/><Text style={s.eyebrow}>SPECIALIST WORKSPACE · TECHNICAL + QUANTITATIVE</Text><Text style={s.titleSmall}>Alchemist / MSNR Quant Lab</Text><Text style={s.sub}>One specialised methodology inside Northbridge Research. Test analyst-annotated MSNR setups against historical OHLCV data. This validates supplied observations; it does not fabricate OCL, structure or entry signals from candles.</Text>
  <View style={s.card}><Text style={s.cardTitle}>1 · Historical data import</Text><Text style={s.note}>Paste OHLCV CSV. Required: time/date, open, high, low, close. Volume is optional. Timestamps must be ascending. Maximum 100,000 candles per import.</Text>
