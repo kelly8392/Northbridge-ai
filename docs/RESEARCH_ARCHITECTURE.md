@@ -81,7 +81,7 @@ All agent decisions, source references, prompts/configuration versions, tool cal
 
 ## Current implementation boundary
 
-The current repository has a deterministic OHLCV backtest core, historical CSV parsing and an analyst-annotated MSNR evaluator. These are foundations, not a complete central research authority.
+The repository now includes a methodology-neutral research record contract and validator, a six-domain Research command view, an owner draft/review/publish workflow, a member published-research view, and Supabase tables/endpoints for methodologies, records, sources and research jobs. A deterministic OHLCV backtest core, historical CSV parsing and an analyst-annotated MSNR evaluator remain specialist foundations. These pieces are foundations, not a complete central research authority.
 
 Not yet established by those foundations: live provider ingestion, automatic full-Alchemist/MSNR detection, multi-agent orchestration, broad fundamental/news ingestion, cross-asset scanning, strategy optimisation, persisted research jobs or live execution.
 
