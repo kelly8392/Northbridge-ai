@@ -11,7 +11,7 @@ type Result={news:News[]};
 type PublishedResearch={
  id:string;domain:string;subject_type:string;subject_name:string;symbol:string|null;timeframe:string|null;
  methodology_id:string;methodology_version:string;observed_at:string;expires_at:string|null;thesis:string;
- evidence:{id:string;kind:string;statement:string;sourceIds:string[]}[];
+ evidence:{id:string;kind:string;statement:string;sourceIds:string[]}[];counter_evidence:{id:string;kind:string;statement:string;sourceIds:string[]}[];
  uncertainty:string[];limitations:string[];invalidation_conditions:string[];quality_label:string;quality_rationale:string;
  published_at:string|null;sources:{id:string;source_key:string;publisher:string;url:string|null;published_at:string|null;retrieved_at:string;dataset_version:string|null}[];
 };
@@ -59,6 +59,7 @@ export default function ResearchScreen(){
  <Text style={s.note}>{record.thesis}</Text>
  <Text style={s.meta}>{record.methodology_id} · {record.methodology_version} · Observed {new Date(record.observed_at).toLocaleString()}</Text>
  {record.evidence.slice(0,3).map(item=><Text key={item.id} style={s.note}>• {item.statement}</Text>)}
+ {!!record.counter_evidence.length&&<Text style={s.meta}>Contrary evidence: {record.counter_evidence.map(item=>item.statement).join(" · ")}</Text>}
  {!!record.sources.length&&<Text style={s.meta}>Sources: {record.sources.map(source=>source.publisher).join(" · ")}</Text>}
  {!!record.uncertainty.length&&<Text style={s.meta}>Uncertainty: {record.uncertainty.join(" · ")}</Text>}
  {!!record.invalidation_conditions.length&&<Text style={s.meta}>Review / invalidation: {record.invalidation_conditions.join(" · ")}</Text>}
