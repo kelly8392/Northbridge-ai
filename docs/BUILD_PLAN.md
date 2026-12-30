@@ -1,13 +1,18 @@
 # Development Plan
 
-## Milestone 1 — Repository and mobile foundation
+## Milestone 1 — Repository and cross-platform client foundation
 - [x] Confirm private GitHub repository.
 - [x] Add project overview.
 - [x] Add Expo / React Native foundation.
 - [x] Add activation entry screen scaffold.
 - [x] Add four-department dashboard scaffold.
+- [x] Add Windows Electron desktop client foundation.
+- [x] Configure Windows installer and portable executable targets.
+- [x] Add GitHub Actions workflow for Windows packaging and Android debug APK build.
 - [ ] Install dependencies and run Expo Doctor.
 - [ ] Verify the application on an Android device.
+- [ ] Run Windows CI build and test installer/portable package on a PC.
+- [ ] Produce signed Android release APK and Windows signing/release process.
 
 ## Milestone 2 — Northbridge Source
 - [ ] Create a separate private owner console.
