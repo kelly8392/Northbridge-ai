@@ -43,6 +43,9 @@ jobs:
       - name: Verify TypeScript
         run: npm run typecheck
 
+      - name: Test quantitative backtest core
+        run: npm run test:backtest
+
       - name: Verify desktop web export
         run: npm run build:web
 
