@@ -140,7 +140,7 @@ export default function AdminWorkspace() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: BG }, content: { padding: 20, paddingTop: 40, paddingBottom: 50 },
+  screen: { flex: 1, backgroundColor: BG }, content: { padding: 20, paddingTop: 40, paddingBottom: 50, width: "100%", maxWidth: 1080, alignSelf: "center" },
   back: { color: GOLD, fontSize: 10, fontWeight: "800", letterSpacing: 1.3, marginBottom: 26 },
   eyebrow: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 2 },
   title: { color: "#F4F1E9", fontSize: 29, fontWeight: "700", marginTop: 8 },
