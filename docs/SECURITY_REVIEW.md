@@ -36,3 +36,5 @@ Do not remove Vercel SSO protection or distribute the web client broadly until t
 - The security advisor now reports 18 RLS-enabled/no-policy informational findings. This is consistent with the existing server-mediated pattern only because client table grants are absent. Do not add broad policies or client grants to clear this informational finding.
 - The leaked-password protection warning remains unresolved.
 - The research endpoints have been deployed, but real owner/member end-to-end requests remain to be tested with active sessions.
+
+- Published signals can reference a Research record only after the owner endpoint verifies publication status, expiry and relevant domain; instrument-specific research must match the signal symbol. The member signal feed returns the linked thesis, evidence, counter-evidence and sources, and flags expired/invalidated research.
