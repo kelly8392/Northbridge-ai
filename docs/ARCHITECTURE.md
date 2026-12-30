@@ -6,7 +6,7 @@ Northbridge is one private market-intelligence ecosystem with four user-facing d
 
 1. Market Intelligence
 2. Signals & optional Automated Trading
-3. Fundamental News & Quantitative Research
+3. Research & Fundamental Intelligence
 4. Administrator-controlled Education Centre
 
 **Northbridge Research is the central intelligence authority across all four departments.** It is a shared platform capability, not a fifth user-facing department and not merely an MSNR backtesting screen. Its remit includes technical, fundamental, quantitative, market-intelligence, strategy and risk research. See [Research Architecture](RESEARCH_ARCHITECTURE.md).
@@ -40,7 +40,7 @@ The owner authenticates to the private Northbridge Source console. The owner iss
 Module identifiers:
 - NB-APP-001 — Market Intelligence.
 - NB-APP-002 — Signals & Automated Trading.
-- NB-APP-003 — Fundamental News & Quantitative Research.
+- NB-APP-003 — Research & Fundamental Intelligence.
 - NB-APP-004 — Education Centre.
 
 The identifiers are labels, not secrets. Security depends on high-entropy codes, server-side validation, signed licences, device binding, rate limits and revocation.
