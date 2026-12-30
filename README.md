@@ -17,9 +17,9 @@ Access is controlled through owner-issued activation licences. There is no publi
 
 **Milestone 2: Backend foundation — Supabase project, core database tables, row-level security, device activation/session validation functions, and licence-management functions are deployed.**
 
-**Milestone 3: Northbridge Source owner console — initial mobile console committed.** The console supports owner authentication, licence issuance, licence listing, scope selection, device limits, optional expiry, suspension, reactivation and permanent revocation. The owner allowlist currently has no authorised user, so owner bootstrap is still required before the console can perform management actions.
+**Milestone 3: Northbridge Source owner console — initial mobile console committed.** Owner authentication, licence issuance, licence listing, scope selection, device limits, optional expiry, suspension, reactivation and revocation are implemented. The owner UID has been added to the owner allowlist; successful sign-in still needs physical app verification.
 
-This repository is the source of truth for the project. Live market data, AI agents, news providers, quantitative execution engines and broker integrations remain future milestones.
+**Milestone 4: Member department screens — committed.** The dashboard routes to Market Intelligence, Signals & Automation, Fundamental News & Quantitative Research, and Education Centre. Signals, news and published education resources read from deployed Supabase Edge Functions. Draft content is not shown to members.
 
 ## Operating principles
 
@@ -44,11 +44,11 @@ The mobile application targets the stable Expo SDK 58 line. Expo SDK 59 is in be
 
 ## Repository layout
 
-- `app/` — Expo Router screens, including the private `/source` owner console
+- `app/` — Expo Router screens, including the member departments, private `/source` owner console and `/admin` workspace
 - `docs/` — product, architecture and delivery documentation
 - `assets/` — application artwork and static assets (to be added)
 - `services/` — future backend service contracts and integration notes
-- `lib/` — mobile activation, owner authentication and backend client logic
+- `lib/` — mobile activation, owner authentication and public market-content client
 
 ## Getting started
 
@@ -68,9 +68,11 @@ npx expo-doctor
 
 ## Current limitations
 
-- Mobile activation calls the deployed activation endpoint and stores the returned session token using Expo SecureStore. This has not yet been tested on a physical Android device.
-- The owner-management Edge Functions are deployed, but owner access is deny-by-default until an authorised owner Auth user is added to `public.owner_admins`.
-- The owner console UI is available at `/source`; it has not yet been tested on a physical device or through a successful owner login.
-- Live market feeds, AI analysis, news ingestion, quantitative backtesting and broker execution are not yet implemented.
+- The app has not yet been built and tested on a physical Android device.
+- Live market prices, chart scanning, AI analysis and news ingestion are not yet connected to external data providers.
+- Signals are published by administrators and are view-only. Broker linking and automated execution are not implemented.
+- The Quantitative Research Lab is currently a workspace placeholder; historical data import, backtesting and performance analytics remain to be built.
+- Education currently accepts hosted resource links. Direct PDF/video uploads require Supabase Storage integration.
+- The owner console and admin workspace have not yet been tested through a successful physical-device owner login.
 - Activation-code rate limiting and transactional enforcement of simultaneous device limits must be completed before public distribution.
-- Never add a Supabase secret key to this repository or the mobile app. The publishable key is intentionally public; database access remains locked behind server-side functions and RLS.
+- Never add a Supabase secret key to this repository or the mobile app. The publishable key is intentionally public; privileged access remains server-side.
