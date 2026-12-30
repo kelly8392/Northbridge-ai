@@ -49,7 +49,8 @@
 ## Milestone 5 — Market Intelligence integration
 - [ ] Build scanner and chart views for Android and desktop.
 - [ ] Implement multi-timeframe market analysis services.
-- [ ] Add technical and cross-market research outputs.
+- [x] Consume approved central Research outputs in the Market Intelligence view.
+- [ ] Generate technical and cross-market research outputs from live market data.
 - [ ] Add source-aware AI market reports, freshness indicators and alerts.
 
 ## Milestone 6 — Signals and optional execution
