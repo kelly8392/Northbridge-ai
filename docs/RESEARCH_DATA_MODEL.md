@@ -2,7 +2,7 @@
 
 ## Database objects
 
-The initial Research authority schema is deployed in Supabase project `mjvtlknqesdwcuhyqxte`.
+The initial Research authority schema is deployed in Supabase project `mjvtlknqesdwcuhyqxte`. Its exact applied migration versions are tracked under `supabase/migrations/` in the repository.
 
 | Table | Responsibility |
 |---|---|
