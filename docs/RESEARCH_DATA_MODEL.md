@@ -15,7 +15,7 @@ The initial registry includes the Alchemist/MSNR analyst-annotated methodology a
 
 ## Record lifecycle
 
-`draft → in_review → approved → published`
+`draft → in_review → approved → published → invalidated` (or rejected during review)
 
 A draft is created by the owner. The owner submits it for review, records an approval or rejection, and only an approved record can be published. Publication requires source-attributed supporting evidence. Published records may have an expiry timestamp.
 
@@ -40,6 +40,7 @@ Actions:
 - `submit_for_review`: moves a draft to review.
 - `review`: approves or rejects a record awaiting review and records reviewer identity/time.
 - `publish`: publishes an approved record only when its supporting and counter-evidence are source-attributed.
+- `invalidate`: removes a published record from member research feeds, records the owner reason and causes linked signals to display a warning.
 
 Every action writes an audit event. This endpoint is owner-only; member clients cannot create or publish research.
 
