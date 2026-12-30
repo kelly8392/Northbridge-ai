@@ -162,7 +162,7 @@ export function validateResearchRecord(record: ResearchRecord): ResearchValidati
   }
   if (record.status === "published") {
     if (sources.length === 0) errors.push("Published research requires at least one attributable source or dataset.");
-    if (allEvidence.length === 0 || allEvidence.some((item) => item.sourceIds.length === 0)) {
+    if (allEvidence.length === 0 || allEvidence.some((item) => !Array.isArray(item?.sourceIds) || item.sourceIds.length === 0)) {
       errors.push("Every evidence item in published research must cite at least one source.");
     }
   }
