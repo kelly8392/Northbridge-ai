@@ -1,0 +1,56 @@
+# Northbridge Research Data Model
+
+## Database objects
+
+The initial Research authority schema is deployed in Supabase project `mjvtlknqesdwcuhyqxte`.
+
+| Table | Responsibility |
+|---|---|
+| `research_methodologies` | Methodology identifiers, domain ownership, versions, specifications and lifecycle status. |
+| `research_records` | Shared research outputs, subject, domain, thesis, evidence, uncertainty, limitations, invalidation conditions, quality and review state. |
+| `research_sources` | Source and dataset provenance attached to each research record. |
+| `research_jobs` | Queue/lifecycle metadata for future asynchronous research tasks. |
+
+The initial registry includes the Alchemist/MSNR analyst-annotated methodology and draft templates for technical, fundamental, quantitative, market-intelligence, strategy and risk research. Draft templates are not validated strategies or automatic detectors.
+
+## Record lifecycle
+
+`draft → in_review → approved → published`
+
+A draft is created by the owner. The owner submits it for review, records an approval or rejection, and only an approved record can be published. Publication requires source-attributed supporting evidence. Published records may have an expiry timestamp.
+
+The lifecycle is intentionally conservative. Creating a record does not make it visible to members.
+
+## Access boundary
+
+- RLS is enabled on all four Research tables.
+- Direct table grants to `anon` and `authenticated` are revoked; verification returned zero client grants.
+- `service_role` is granted server-side access only.
+- `manage-research` requires a valid Supabase Auth user in the `owner_admins` allowlist.
+- `list-research` validates the Northbridge device session, device binding, licence status, expiry and module scope before returning published records.
+- Domain visibility is filtered by licence scope. The full ecosystem scope can read all six domains; narrower scopes receive only their relevant research domains.
+- Do not add broad client grants or permissive RLS policies to suppress the advisor's no-policy informational warning. The current access design is server-mediated and the zero-grant check is part of its security boundary.
+
+## Current endpoint behaviour
+
+### `manage-research` (JWT required)
+
+Actions:
+- `create`: validates domain, methodology, evidence and source references; creates a private draft and its source rows.
+- `submit_for_review`: moves a draft to review.
+- `review`: approves or rejects a record awaiting review and records reviewer identity/time.
+- `publish`: publishes an approved record only when its supporting and counter-evidence are source-attributed.
+
+Every action writes an audit event. This endpoint is owner-only; member clients cannot create or publish research.
+
+### `list-research` (Northbridge device session required)
+
+Returns published, non-expired records for the domains allowed by the activated licence, including source attribution, evidence, uncertainty, limitations, quality rationale and invalidation conditions.
+
+## Known gaps
+
+- The `research_jobs` table is a schema foundation; no worker/queue processor is connected yet.
+- No external market/news provider ingestion is connected to this Research schema.
+- The owner workspace can draft, review and publish a record, but there is not yet a full multi-user analyst review queue.
+- No outcome-tracking, forecast scoring, research version-diff or automatic methodology evaluation service exists yet.
+- The Research API has been deployed, but end-to-end calls using a real owner session and activated member device still need physical integration testing.
