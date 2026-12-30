@@ -2,6 +2,7 @@
   "expo": {
     "name": "Northbridge",
     "slug": "northbridge-ai-market-ecosystem",
+    "owner": "Caporal",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -12,6 +13,11 @@
       "package": "com.northbridge.marketecosystem",
       "adaptiveIcon": { "backgroundColor": "#080D18" },
       "edgeToEdgeEnabled": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2074e416-a7a9-4e88-952a-5af30a44769e"
+      }
     }
   }
 }
