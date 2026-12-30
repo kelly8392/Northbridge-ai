@@ -120,7 +120,8 @@ export default function AdminWorkspace() {
         <View style={s.two}><View style={s.half}><Field label="ENTRY MIN" value={entryMin} onChangeText={setEntryMin} placeholder="Optional" keyboardType="decimal-pad" /></View><View style={s.half}><Field label="ENTRY MAX" value={entryMax} onChangeText={setEntryMax} placeholder="Optional" keyboardType="decimal-pad" /></View></View>
         <Field label="STOP LOSS" value={sl} onChangeText={setSl} placeholder="Price" keyboardType="decimal-pad" />
         <View style={s.two}><View style={s.half}><Field label="TAKE PROFIT 1" value={tp1} onChangeText={setTp1} placeholder="Price" keyboardType="decimal-pad" /></View><View style={s.half}><Field label="TAKE PROFIT 2" value={tp2} onChangeText={setTp2} placeholder="Price" keyboardType="decimal-pad" /></View></View>
-        <Field label="RISK / REWARD" value={rr} onChangeText={setRr} placeholder="e.g. 2.0" keyboardType="decimal-pad" />
+        <Field label="RISK / REWARD (DRAFT ONLY)" value={rr} onChangeText={setRr} placeholder="Auto-calculated for active signals" keyboardType="decimal-pad" />
+        <Text style={s.helper}>Active BUY/SELL signals are checked against the full entry zone and must achieve at least 1:2 at TP1. The displayed ratio is calculated by Northbridge.</Text>
         <Field label="ANALYST RATIONALE" value={rationale} onChangeText={setRationale} placeholder="Structure, confirmation, invalidation and risk notes..." multiline />
         <Text style={s.label}>PUBLICATION STATE</Text><Choice values={["draft", "active"]} selected={signalStatus} onSelect={setSignalStatus} />
       </> : module === "news" ? <>
