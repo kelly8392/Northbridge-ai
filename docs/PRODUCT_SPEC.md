@@ -84,7 +84,7 @@ Required capabilities:
 
 Connecting an account must never itself authorise trading. Broker secrets must remain server-side and encrypted. Do not request withdrawal permissions. Start with paper trading. Live execution remains disabled until risk controls and execution have been validated and the user separately authorises it.
 
-## Department 3 — Fundamental News and Quantitative Research Lab
+## Department 3 — Research and Fundamental Intelligence
 
 This department exposes specialist research tools and workflows that sit within the wider Northbridge Research authority. It is not the full scope of Research.
 
@@ -176,7 +176,7 @@ The owner has a private, strongly authenticated control console to:
 Module identifiers:
 - NB-APP-001 — Market Intelligence.
 - NB-APP-002 — Signals & Automated Trading.
-- NB-APP-003 — Fundamental News & Quantitative Research.
+- NB-APP-003 — Research & Fundamental Intelligence.
 - NB-APP-004 — Education Centre.
 
 Identifiers are labels, not credentials. Use high-entropy codes, server-side validation, cryptographically signed licences, device binding, rate limits, expiry and revocation. Support limited offline use through locally verifiable signed licences.
