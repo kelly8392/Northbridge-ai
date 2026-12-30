@@ -19,11 +19,34 @@ export type MarketInstrument = {
   latest_1h: MarketCandle | null;
 };
 
+export type MarketResearchOutput = {
+  id: string;
+  domain: string;
+  subject_type: string;
+  subject_name: string;
+  symbol: string | null;
+  timeframe: string | null;
+  methodology_id: string;
+  methodology_version: string;
+  observed_at: string;
+  expires_at: string | null;
+  thesis: string;
+  evidence: { id: string; kind: string; statement: string; sourceIds: string[] }[];
+  uncertainty: string[];
+  limitations: string[];
+  invalidation_conditions: string[];
+  quality_label: string;
+  quality_rationale: string;
+  published_at: string | null;
+  sources: { source_key: string; publisher: string; url: string | null; published_at: string | null; retrieved_at: string; dataset_version: string | null }[];
+};
+
 export type MarketOverview = {
   generated_at: string;
   data_status: "available" | "awaiting_market_data" | "provider_not_configured";
   instruments: MarketInstrument[];
   sources: { id: string; source_key: string; display_name: string; is_enabled: boolean }[];
+  research: MarketResearchOutput[];
 };
 
 export async function getPublicContent<T>(path: string): Promise<T> {
