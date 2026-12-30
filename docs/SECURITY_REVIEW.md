@@ -25,3 +25,14 @@ The database advisor reports RLS enabled without policies on the 14 public table
 ## Release gate
 
 Do not remove Vercel SSO protection or distribute the web client broadly until the HttpOnly session gateway, activation rate limits, device-limit transaction, Auth leaked-password protection and end-to-end access tests are complete.
+
+
+## Research authority additions — 31 December 2026
+
+- Added `research_methodologies`, `research_records`, `research_sources` and `research_jobs`.
+- RLS is enabled on all four tables. Direct grants to `anon` and `authenticated` were revoked; a verification query returned zero client grants. `service_role` is the only application role with table privileges.
+- `manage-research` is JWT-protected and checks the `owner_admins` allowlist before allowing draft creation, review and publication.
+- `list-research` requires the existing Northbridge device-session and licence validation headers, and filters published records by module scope.
+- The security advisor now reports 18 RLS-enabled/no-policy informational findings. This is consistent with the existing server-mediated pattern only because client table grants are absent. Do not add broad policies or client grants to clear this informational finding.
+- The leaked-password protection warning remains unresolved.
+- The research endpoints have been deployed, but real owner/member end-to-end requests remain to be tested with active sessions.
