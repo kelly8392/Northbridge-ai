@@ -1,0 +1,8 @@
+insert into public.research_methodologies (id, version, domain, display_name, description, specification, status) values
+('northbridge-technical-review','template-v1','technical','Technical Research Review','Draft methodology template for analyst-documented technical observations. Not an automatic pattern detector.','{"automation":"analyst_authored","validation":"not_yet_validated"}'::jsonb,'draft'),
+('fundamental-event-analysis','template-v1','fundamental','Fundamental Event Analysis','Draft template for source-attributed macro, policy and event analysis.','{"automation":"analyst_authored","validation":"not_yet_validated"}'::jsonb,'draft'),
+('quantitative-study','template-v1','quantitative','Quantitative Study','Draft template for documented statistical hypotheses and reproducible quantitative tests.','{"automation":"analyst_authored","validation":"not_yet_validated"}'::jsonb,'draft'),
+('market-regime-review','template-v1','market_intelligence','Market Regime Review','Draft template for cross-asset conditions, regimes and market intelligence.','{"automation":"analyst_authored","validation":"not_yet_validated"}'::jsonb,'draft'),
+('strategy-evaluation','template-v1','strategy','Strategy Evaluation','Draft template for explicit strategy rules, versioning and comparative validation.','{"automation":"analyst_authored","validation":"not_yet_validated"}'::jsonb,'draft'),
+('risk-scenario-review','template-v1','risk','Risk Scenario Review','Draft template for exposure, drawdown and scenario-based risk research.','{"automation":"analyst_authored","validation":"not_yet_validated"}'::jsonb,'draft')
+on conflict (id, version) do nothing;
