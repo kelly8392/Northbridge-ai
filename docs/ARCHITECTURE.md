@@ -13,8 +13,9 @@ A single backend supports the application. Northbridge Source is a private owner
 
 ## Initial architecture
 
-- **Android client:** React Native, Expo SDK 58, TypeScript and Expo Router.
-- **API:** Python / FastAPI.
+- **Android client:** React Native, Expo, TypeScript and Expo Router.
+- **Windows desktop client:** Electron, TypeScript and a hardened preload/renderer boundary.
+- **API:** Supabase Edge Functions for activation, session validation and privileged server-side operations.
 - **Database:** Supabase PostgreSQL.
 - **File storage:** Supabase Storage or an equivalent private object store.
 - **AI orchestration:** server-side agent services with explicit tool permissions.
@@ -25,7 +26,7 @@ A single backend supports the application. Northbridge Source is a private owner
 
 There is no public end-user registration or ordinary user login.
 
-The owner authenticates to the private Northbridge Source console. The owner issues signed licences for one or more modules. A device redeems a one-time activation code, and the backend binds the resulting licence to that device.
+The owner authenticates to the private Northbridge Source console. The owner issues signed licences for one or more modules. Each client installation redeems a one-time activation code, and the backend binds the resulting licence to that installation. The owner must set a device allowance that covers the customer's intended devices, such as one phone and one PC.
 
 Module identifiers:
 - NB-APP-001 — Market Intelligence
@@ -57,4 +58,4 @@ Only an authenticated and authorised administrator can create, edit, publish or 
 
 ## Delivery approach
 
-Build the mobile shell first, then owner licensing, then market-data and signal services, then research/news, education publishing and finally optional paper/live execution after validation.
+Deliver Android and Windows clients against the same backend and activation system. Android uses platform secure storage; Windows encrypts its session token using Electron safeStorage. Then complete the owner console, market-data and signal services, research/news, education publishing and finally optional paper/live execution after validation.
