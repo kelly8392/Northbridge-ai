@@ -11,13 +11,16 @@ const MUTED = "#8792A6";
 
 type Module = "signals" | "news" | "education" | "research";
 const types = ["video", "pdf", "article", "audio", "image", "course", "quiz", "assignment", "announcement"];
-const researchMethods: Record<string, { id: string; version: string }> = {
-  technical: { id: "alchemist-msnr", version: "annotated-v1" },
-  fundamental: { id: "fundamental-event-analysis", version: "template-v1" },
-  quantitative: { id: "quantitative-study", version: "template-v1" },
-  market_intelligence: { id: "market-regime-review", version: "template-v1" },
-  strategy: { id: "strategy-evaluation", version: "template-v1" },
-  risk: { id: "risk-scenario-review", version: "template-v1" },
+const researchMethodOptions: Record<string, { id: string; version: string }[]> = {
+  technical: [
+    { id: "alchemist-msnr", version: "annotated-v1" },
+    { id: "northbridge-technical-review", version: "template-v1" },
+  ],
+  fundamental: [{ id: "fundamental-event-analysis", version: "template-v1" }],
+  quantitative: [{ id: "quantitative-study", version: "template-v1" }],
+  market_intelligence: [{ id: "market-regime-review", version: "template-v1" }],
+  strategy: [{ id: "strategy-evaluation", version: "template-v1" }],
+  risk: [{ id: "risk-scenario-review", version: "template-v1" }],
 };
 
 function Field({ label, value, onChangeText, placeholder, multiline = false, keyboardType }: any) {
@@ -57,6 +60,7 @@ export default function AdminWorkspace() {
   const [eduUrl, setEduUrl] = useState("");
   const [publishEducation, setPublishEducation] = useState(false);
   const [researchDomain, setResearchDomain] = useState("technical");
+  const [researchMethodId, setResearchMethodId] = useState("alchemist-msnr");
   const [researchSubject, setResearchSubject] = useState("XAUUSD");
   const [researchTimeframe, setResearchTimeframe] = useState("4H");
   const [researchThesis, setResearchThesis] = useState("");
@@ -119,7 +123,7 @@ export default function AdminWorkspace() {
         const evidence = JSON.parse(researchEvidence);
         const sources = JSON.parse(researchSources);
         if (!Array.isArray(evidence) || !Array.isArray(sources)) throw new Error("Evidence and sources must each be valid JSON arrays.");
-        const method = researchMethods[researchDomain];
+        const method = researchMethodOptions[researchDomain].find(item => item.id === researchMethodId) ?? researchMethodOptions[researchDomain][0];
         const result = await ownerRequest<{ id: string; status: string }>("manage-research", {
           action: "create",
           record: {
@@ -203,10 +207,12 @@ export default function AdminWorkspace() {
         <Text style={s.section}>CENTRAL RESEARCH RECORD</Text>
         <Text style={s.helper}>Research can cover every domain. Each record starts as a private draft, must pass review, and only then can be published to eligible departments.</Text>
         <Text style={s.label}>RESEARCH DOMAIN</Text>
-        <Choice values={["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk"]} selected={researchDomain} onSelect={setResearchDomain} />
+        <Choice values={["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk"]} selected={researchDomain} onSelect={v => { setResearchDomain(v); setResearchMethodId(researchMethodOptions[v][0].id); }} />
+        <Text style={s.label}>METHODOLOGY</Text>
+        <Choice values={researchMethodOptions[researchDomain].map(item => item.id)} selected={researchMethodId} onSelect={setResearchMethodId} />
         <Field label="SUBJECT / INSTRUMENT" value={researchSubject} onChangeText={setResearchSubject} placeholder="XAUUSD / US inflation / BTC market regime" />
         <Field label="TIMEFRAME (OPTIONAL)" value={researchTimeframe} onChangeText={setResearchTimeframe} placeholder="4H / Daily / Event" />
-        <Text style={s.helper}>Methodology: {researchMethods[researchDomain].id} · {researchMethods[researchDomain].version}. Draft templates are not validated strategies.</Text>
+        <Text style={s.helper}>Methodology: {researchMethodId} · {researchMethodOptions[researchDomain].find(item => item.id === researchMethodId)?.version}. Draft templates are not validated strategies or automatic detectors.</Text>
         <Field label="RESEARCH THESIS / FINDING" value={researchThesis} onChangeText={setResearchThesis} placeholder="State the finding or hypothesis clearly..." multiline />
         <Field label="EVIDENCE JSON" value={researchEvidence} onChangeText={setResearchEvidence} placeholder="Evidence array with sourceIds" multiline />
         <Field label="SOURCE / DATASET JSON" value={researchSources} onChangeText={setResearchSources} placeholder="Source array with source_key, publisher, retrieved_at" multiline />
