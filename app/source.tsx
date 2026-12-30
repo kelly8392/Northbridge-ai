@@ -4,7 +4,7 @@ import {
   StyleSheet, Text, TextInput, View,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { clearOwnerSession, ownerRequest, ownerSignIn } from "../lib/owner";
+import { ownerRequest, ownerSignIn, ownerSignOut } from "../lib/owner";
 
 const GOLD = "#D5AD62";
 const BG = "#080D18";
@@ -117,7 +117,7 @@ export default function SourceScreen() {
   }
 
   async function signOut() {
-    await clearOwnerSession();
+    await ownerSignOut();
     setSignedIn(false); setLicenses([]); setNewCode(""); setPassword("");
   }
 
