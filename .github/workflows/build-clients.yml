@@ -1,0 +1,76 @@
+name: Build Northbridge clients
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "platforms/**"]
+    paths:
+      - "app/**"
+      - "lib/**"
+      - "desktop/**"
+      - "owner-console/**"
+      - "package.json"
+      - "app.json"
+      - ".github/workflows/build-clients.yml"
+
+jobs:
+  owner-console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: owner-console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: northbridge-source-console
+          path: owner-console/dist/**
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run package:windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: northbridge-windows
+          path: desktop/release/*
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - run: npm install
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform android --non-interactive --no-install
+      - name: Build installable debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: northbridge-android-apk-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

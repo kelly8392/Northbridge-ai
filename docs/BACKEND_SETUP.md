@@ -52,7 +52,7 @@ POST body:
 
 Checks token, device binding, session expiry, licence status and licence expiry. A revoked or expired licence no longer validates.
 
-### `manage-licenses`
+### `list-licenses`\n\nRequires an authenticated allowlisted owner. Returns the latest 100 licence records for the owner console.\n\n### `manage-licenses`
 
 Requires an authenticated Supabase Auth user who is present in `public.owner_admins`.
 
@@ -82,7 +82,7 @@ Allowed statuses: `active`, `suspended`, `revoked`.
 
 The raw activation code is returned only in the successful issue response. Store it securely and give it to the intended recipient. It cannot be recovered from the database.
 
-## Owner bootstrap (one-time)
+### `manage-education` and `list-education`\n\n`manage-education` requires an authenticated allowlisted owner and supports listing, creating, publishing, updating and deleting Education Centre content metadata. Supported types: video, PDF, article, audio, image, course, quiz, assignment and announcement. `list-education` returns published Education Centre items only. Media file upload/storage policies and the complete owner publishing UI are still pending.\n\n## Owner bootstrap (one-time)
 
 1. In Supabase Dashboard, open Authentication and create the private owner account. This is separate from the no-registration experience offered to normal app users.
 2. Copy the new owner's Auth user UUID.
@@ -97,7 +97,7 @@ on conflict (user_id) do nothing;
 4. The owner can then call `manage-licenses` with their Supabase Auth access token.
 5. Never add an owner account to the public mobile app's ordinary activation flow.
 
-The private owner-console interface and a more complete audit/abuse-control layer remain to be built.
+The private owner-console interface exists as a development foundation. Owner Auth bootstrap, MFA, media upload/storage, rate limiting and a more complete audit/abuse-control layer remain.
 
 ## Security and release notes
 
@@ -105,5 +105,5 @@ The private owner-console interface and a more complete audit/abuse-control laye
 - Do not treat possession of the publishable key as a user identity.
 - Device identifiers are installation identifiers, not hardware-unique fingerprints.
 - Session tokens are stored with Expo SecureStore on the device.
-- The first implementation has not yet undergone physical-device, penetration, concurrency or full end-to-end testing.
-- Activation-code rate limiting and transactional enforcement of simultaneous device limits must be completed before public distribution.
+- The implementation has not yet undergone physical-device, penetration or full end-to-end testing.
+- Activation device-cap enforcement now uses a database transaction with a per-licence row lock to prevent simultaneous activations exceeding the device limit. Activation-code rate limiting and broader abuse prevention remain required before public distribution.

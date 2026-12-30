@@ -10,3 +10,11 @@ expo-env.d.ts
 android/
 ios/
 .DS_Store
+
+desktop/node_modules/
+desktop/out/
+desktop/release/
+
+owner-console/node_modules/
+owner-console/dist/
+owner-console/.env.local

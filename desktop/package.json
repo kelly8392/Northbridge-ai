@@ -1,0 +1,31 @@
+{
+  "name": "northbridge-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Northbridge AI Market Ecosystem for Windows",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "package:windows": "npm run build && electron-builder --win nsis portable",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^4.0.0",
+    "typescript": "~5.9.0",
+    "vite": "^6.3.0"
+  },
+  "build": {
+    "appId": "com.northbridge.marketecosystem",
+    "productName": "Northbridge",
+    "directories": { "output": "release" },
+    "files": ["out/**/*", "package.json"],
+    "win": { "target": ["nsis", "portable"], "artifactName": "Northbridge-${version}-${target}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true },
+    "portable": { "artifactName": "Northbridge-${version}-Portable.${ext}" }
+  }
+}
