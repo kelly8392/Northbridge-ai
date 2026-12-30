@@ -184,8 +184,8 @@ export default function SourceScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BG },
-  loginWrap: { flexGrow: 1, justifyContent: "center", padding: 26, paddingTop: 42, paddingBottom: 48 },
-  content: { padding: 20, paddingTop: 42, paddingBottom: 50 },
+  loginWrap: { flexGrow: 1, justifyContent: "center", padding: 26, paddingTop: 42, paddingBottom: 48, width: "100%", maxWidth: 560, alignSelf: "center" },
+  content: { padding: 20, paddingTop: 42, paddingBottom: 50, width: "100%", maxWidth: 1120, alignSelf: "center" },
   back: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 1.4, marginBottom: 35 },
   mark: { width: 54, height: 54, borderWidth: 1, borderColor: GOLD, alignItems: "center", justifyContent: "center", marginBottom: 20 },
   markN: { color: GOLD, fontSize: 32, fontWeight: "300" },
