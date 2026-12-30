@@ -32,6 +32,7 @@ export type MarketResearchOutput = {
   expires_at: string | null;
   thesis: string;
   evidence: { id: string; kind: string; statement: string; sourceIds: string[] }[];
+  counter_evidence: { id: string; kind: string; statement: string; sourceIds: string[] }[];
   uncertainty: string[];
   limitations: string[];
   invalidation_conditions: string[];
