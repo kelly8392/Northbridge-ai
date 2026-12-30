@@ -52,7 +52,7 @@ export function validateSignalDraft(draft: SignalDraft, requirePublish = false):
   let risk: number;
   let reward: number;
   if (draft.direction === "buy") {
-    if (stopLoss >= entryMin!) errors.push("For a BUY signal, stop-loss must be below the entire entry zone.");
+    if (stopLoss! >= entryMin!) errors.push("For a BUY signal, stop-loss must be below the entire entry zone.");
     if (takeProfit1! <= entryMax!) errors.push("For a BUY signal, TP1 must be above the entire entry zone.");
     if (takeProfit2 !== null && takeProfit2 <= takeProfit1!) errors.push("For a BUY signal, TP2 must be above TP1.");
     risk = entryMax! - stopLoss!;
