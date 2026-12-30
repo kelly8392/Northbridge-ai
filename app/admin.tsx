@@ -62,6 +62,7 @@ export default function AdminWorkspace() {
   const [researchDomain, setResearchDomain] = useState("technical");
   const [researchMethodId, setResearchMethodId] = useState("alchemist-msnr");
   const [researchSubject, setResearchSubject] = useState("XAUUSD");
+  const [researchSubjectType, setResearchSubjectType] = useState("instrument");
   const [researchTimeframe, setResearchTimeframe] = useState("4H");
   const [researchThesis, setResearchThesis] = useState("");
   const [researchEvidence, setResearchEvidence] = useState(JSON.stringify([{ id: "evidence-1", kind: "observation", statement: "Replace with a specific, verifiable observation.", sourceIds: ["source-1"] }], null, 2));
@@ -127,7 +128,7 @@ export default function AdminWorkspace() {
         const result = await ownerRequest<{ id: string; status: string }>("manage-research", {
           action: "create",
           record: {
-            domain: researchDomain, subject_type: "instrument", subject_name: researchSubject.trim(),
+            domain: researchDomain, subject_type: researchSubjectType.trim(), subject_name: researchSubject.trim(),
             symbol: ["technical", "quantitative", "market_intelligence", "strategy", "risk"].includes(researchDomain) ? researchSubject.trim().toUpperCase() : null, timeframe: researchTimeframe.trim() || null,
             methodology_id: method.id, methodology_version: method.version, observed_at: new Date().toISOString(),
             thesis: researchThesis, evidence, counter_evidence: [], sources,
@@ -210,6 +211,7 @@ export default function AdminWorkspace() {
         <Choice values={["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk"]} selected={researchDomain} onSelect={v => { setResearchDomain(v); setResearchMethodId(researchMethodOptions[v][0].id); }} />
         <Text style={s.label}>METHODOLOGY</Text>
         <Choice values={researchMethodOptions[researchDomain].map(item => item.id)} selected={researchMethodId} onSelect={setResearchMethodId} />
+        <Field label="SUBJECT TYPE" value={researchSubjectType} onChangeText={setResearchSubjectType} placeholder="instrument / event / dataset / strategy / risk_scenario" />
         <Field label="SUBJECT / INSTRUMENT" value={researchSubject} onChangeText={setResearchSubject} placeholder="XAUUSD / US inflation / BTC market regime" />
         <Field label="TIMEFRAME (OPTIONAL)" value={researchTimeframe} onChangeText={setResearchTimeframe} placeholder="4H / Daily / Event" />
         <Text style={s.helper}>Methodology: {researchMethodId} · {researchMethodOptions[researchDomain].find(item => item.id === researchMethodId)?.version}. Draft templates are not validated strategies or automatic detectors.</Text>
