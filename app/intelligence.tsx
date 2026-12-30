@@ -88,6 +88,31 @@ export default function IntelligenceScreen() {
         </View>
       ))}
 
+      <View style={s.row}>
+        <Text style={s.section}>CENTRAL RESEARCH OUTPUTS</Text>
+        <Text style={s.count}>{data?.research.length ?? 0} PUBLISHED</Text>
+      </View>
+      {(data?.research ?? []).length === 0 ? (
+        <View style={s.card}>
+          <Text style={s.cardTitle}>No approved research outputs yet</Text>
+          <Text style={s.note}>Published technical, market-intelligence and risk research will appear here after owner review. No draft or unverified research is shown.</Text>
+        </View>
+      ) : (data?.research ?? []).map((item) => (
+        <View key={item.id} style={s.card}>
+          <View style={s.row}>
+            <Text style={s.asset}>{item.domain.replace(/_/g, " ").toUpperCase()}</Text>
+            <Text style={s.count}>{item.quality_label.toUpperCase()} QUALITY</Text>
+          </View>
+          <Text style={s.cardTitle}>{item.subject_name}{item.symbol ? " · " + item.symbol : ""}{item.timeframe ? " · " + item.timeframe : ""}</Text>
+          <Text style={s.note}>{item.thesis}</Text>
+          <Text style={s.meta}>{item.methodology_id} · {item.methodology_version} · Observed {new Date(item.observed_at).toLocaleString()}</Text>
+          {item.evidence.slice(0, 2).map((evidence) => <Text key={evidence.id} style={s.note}>• {evidence.statement}</Text>)}
+          {!!item.sources.length && <Text style={s.meta}>Sources: {item.sources.map(source => source.publisher).join(" · ")}</Text>}
+          {!!item.invalidation_conditions.length && <Text style={s.meta}>Invalidation: {item.invalidation_conditions.join(" · ")}</Text>}
+          <Text style={s.meta}>{item.quality_rationale}</Text>
+        </View>
+      ))}
+
       <Text style={s.section}>ANALYSIS WORKSPACE</Text>
       <View style={s.card}>
         <Text style={s.cardTitle}>Multi-timeframe structure</Text>
