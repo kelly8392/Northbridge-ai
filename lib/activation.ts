@@ -71,7 +71,8 @@ export async function getStoredAccessCredentials() {
   if (!accessToken || !deviceId) throw new Error("Activate this device to access Northbridge content.");
   return { accessToken, deviceId };
 }
-\nexport async function clearStoredSession() {
+
+export async function clearStoredSession() {
   await SecureStore.deleteItemAsync(SESSION_KEY);
   await SecureStore.deleteItemAsync(SCOPE_KEY);
 }
