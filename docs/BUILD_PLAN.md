@@ -1,15 +1,16 @@
 # Development Plan
 
-## Milestone 1 — Repository and mobile foundation
+## Milestone 1 — Shared Android and desktop foundation
 - [x] Confirm private GitHub repository.
 - [x] Add project overview.
 - [x] Add Expo / React Native foundation.
 - [x] Add activation entry screen scaffold.
 - [x] Add four-department dashboard scaffold.
 - [ ] Install dependencies and run Expo Doctor.
-- [ ] Verify the application on an Android device.
-- [x] Add desktop Metro web export; automated export passed on commit `daee057`.
+- [ ] Verify the application on a physical Android device.
+- [x] Add desktop Metro web export; automated export passed.
 - [ ] Verify the latest Vercel deployment and desktop UI end to end.
+- [ ] Complete secure desktop session gateway before removing team SSO protection.
 
 ## Milestone 2 — Northbridge Source
 - [ ] Create a separate private owner console.
@@ -23,64 +24,64 @@
 - [ ] Add rate limiting and automated abuse monitoring.
 - [ ] Verify the complete issue/activate/revoke flow end to end.
 
-## Milestone 3 — Market Intelligence
-- [ ] Evaluate market-data providers and licensing.
-- [ ] Implement instrument catalogue.
-- [ ] Implement live and historical data adapters.
+## Milestone 3 — Shared data infrastructure
 - [x] Deploy instrument, provider mapping, OHLCV candle and feed-health schema plus a licence-gated market overview endpoint.
-- [ ] Configure a licensed market-data provider and verify ingestion.
-- [ ] Build scanner and chart views.
-- [ ] Implement technical analysis services.
-- [ ] Add Alchemist/MSNR analysis framework.
-- [ ] Add source-aware AI market reports and alerts.
+- [ ] Evaluate and select licensed live and historical market-data providers.
+- [ ] Implement provider adapters and ingestion workers.
+- [ ] Add dataset provenance, quality, freshness and anomaly checks.
+- [ ] Add persisted research jobs, datasets, outputs and audit history.
 
-## Milestone 4 — Signals and optional execution
-- [ ] Implement structured signal model.
-- [ ] Display entry, stop-loss, TP1 and TP2.
-- [ ] Track signal lifecycle and invalidation.
+## Milestone 4 — Northbridge Research authority
+- [ ] Implement shared research job and output contracts.
+- [ ] Implement source-aware ingestion and evidence provenance.
+- [ ] Implement specialist research domains: technical, fundamental, quantitative, market intelligence, strategy and risk.
+- [ ] Add methodology registry and versioning; keep Alchemist/MSNR as one technical methodology.
+- [x] Add the initial analyst-annotated MSNR evaluator and validation rules.
+- [x] Add deterministic OHLCV backtesting and CSV parsing foundations.
+- [ ] Add out-of-sample, forward, walk-forward and robustness evaluation.
+- [ ] Add research review, publication and outcome tracking.
+- [ ] Add controlled multi-agent orchestration and evaluation.
+
+## Milestone 5 — Market Intelligence integration
+- [ ] Build scanner and chart views for Android and desktop.
+- [ ] Implement multi-timeframe market analysis services.
+- [ ] Add technical and cross-market research outputs.
+- [ ] Add source-aware AI market reports, freshness indicators and alerts.
+
+## Milestone 6 — Signals and optional execution
+- [ ] Implement structured signal model and lifecycle.
+- [ ] Display entry, stop-loss, TP1 and TP2 with evidence and invalidation.
+- [ ] Connect approved research outputs to signal validation.
 - [ ] Add optional broker/exchange connections.
-- [ ] Implement paper execution.
-- [ ] Implement independent risk gateway.
-- [ ] Validate execution and emergency shutdown.
+- [ ] Implement paper execution and independent risk gateway.
+- [ ] Validate execution, duplicate-order prevention and emergency shutdown.
 - [ ] Enable live execution only after explicit user consent and validation.
 
-## Milestone 5 — Fundamental News
+## Milestone 7 — Fundamental News integration
 - [ ] Select licensed news and economic-calendar providers.
-- [ ] Implement source attribution and timestamps.
+- [ ] Implement source attribution, publication timestamps and event ingestion.
 - [ ] Add event classification and AI summaries.
-- [ ] Separate facts from analysis.
-- [ ] Add notifications.
+- [ ] Separate verified facts from analysis and speculation.
+- [ ] Add impact scenarios and notifications.
 
-## Milestone 6 — Quantitative Research
-- [ ] Build historical data pipeline.
-- [ ] Implement backtesting.
-- [ ] Include spread, commission and slippage assumptions.
-- [ ] Add strategy metrics and reports.
-- [ ] Add robustness and overfitting checks.
-
-## Milestone 7 — Education Centre
+## Milestone 8 — Education Centre
 - [ ] Implement administrator-only publishing.
 - [ ] Add video and PDF storage.
 - [ ] Add articles, audio and images.
 - [ ] Build course and lesson organisation.
 - [ ] Add learner progress and notifications.
-
-## Milestone 8 — AI workforce
-- [ ] Define agent contracts and permissions.
-- [ ] Implement specialist agents.
-- [ ] Implement controlled orchestration.
-- [ ] Add shared research memory.
-- [ ] Add monitoring and evaluation.
+- [ ] Link approved research to reviewed learning materials.
 
 ## Milestone 9 — Release readiness
-- [ ] Complete security review.
+- [ ] Complete security review and remediation.
 - [ ] Test activation and revocation.
 - [ ] Test data quality and stale-feed handling.
-- [ ] Test paper trading and risk controls.
+- [ ] Test research provenance, reproducibility and output validation.
+- [ ] Test paper trading and independent risk controls.
 - [ ] Test administrator publishing permissions.
-- [ ] Prepare Android release build.
+- [ ] Prepare Android release build and verify desktop deployment.
 - [ ] Complete operational documentation.
 
 ## Release rule
 
-A milestone is not complete merely because its screens exist. It must be implemented, tested and verified. Placeholder interfaces must be clearly labelled and must never imply that live data, activation, AI analysis or trading execution is already operational.
+A milestone is not complete merely because its screens or documents exist. It must be implemented, tested and verified. Placeholder interfaces must be clearly labelled and must never imply that live data, activation, AI analysis, research automation or trading execution is already operational.
