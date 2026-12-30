@@ -107,6 +107,7 @@ export default function IntelligenceScreen() {
           <Text style={s.note}>{item.thesis}</Text>
           <Text style={s.meta}>{item.methodology_id} · {item.methodology_version} · Observed {new Date(item.observed_at).toLocaleString()}</Text>
           {item.evidence.slice(0, 2).map((evidence) => <Text key={evidence.id} style={s.note}>• {evidence.statement}</Text>)}
+          {!!item.counter_evidence.length && <Text style={s.meta}>Contrary evidence: {item.counter_evidence.map(evidence => evidence.statement).join(" · ")}</Text>}
           {!!item.sources.length && <Text style={s.meta}>Sources: {item.sources.map(source => source.publisher).join(" · ")}</Text>}
           {!!item.invalidation_conditions.length && <Text style={s.meta}>Invalidation: {item.invalidation_conditions.join(" · ")}</Text>}
           <Text style={s.meta}>{item.quality_rationale}</Text>
