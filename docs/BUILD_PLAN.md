@@ -29,17 +29,17 @@
 - [ ] Evaluate and select licensed live and historical market-data providers.
 - [ ] Implement provider adapters and ingestion workers.
 - [ ] Add dataset provenance, quality, freshness and anomaly checks.
-- [ ] Add persisted research jobs, datasets, outputs and audit history.
+- [x] Add persisted methodology registry, research records, source provenance and research-job tables (worker not connected yet).
 
 ## Milestone 4 — Northbridge Research authority
-- [ ] Implement shared research job and output contracts.
+- [x] Implement shared research output contract and validation rules.\n- [ ] Implement asynchronous research job worker and job contracts.
 - [ ] Implement source-aware ingestion and evidence provenance.
-- [ ] Implement specialist research domains: technical, fundamental, quantitative, market intelligence, strategy and risk.
-- [ ] Add methodology registry and versioning; keep Alchemist/MSNR as one technical methodology.
+- [ ] Implement specialist research engines for technical, fundamental, quantitative, market intelligence, strategy and risk domains.
+- [x] Add methodology registry and versioning; keep Alchemist/MSNR as one technical methodology.
 - [x] Add the initial analyst-annotated MSNR evaluator and validation rules.
 - [x] Add deterministic OHLCV backtesting and CSV parsing foundations.
 - [ ] Add out-of-sample, forward, walk-forward and robustness evaluation.
-- [ ] Add research review, publication and outcome tracking.
+- [x] Add owner-only draft, review, approval and publication endpoints.\n- [ ] Add research outcome tracking and forecast scoring.
 - [ ] Add controlled multi-agent orchestration and evaluation.
 
 ## Milestone 5 — Market Intelligence integration
