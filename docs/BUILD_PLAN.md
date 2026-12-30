@@ -42,7 +42,7 @@
 - [x] Add the initial analyst-annotated MSNR evaluator and validation rules.
 - [x] Add deterministic OHLCV backtesting and CSV parsing foundations.
 - [ ] Add out-of-sample, forward, walk-forward and robustness evaluation.
-- [x] Add owner-only draft, review, approval and publication endpoints.
+- [x] Add owner-only draft, review, approval, publication and invalidation endpoints.
 - [ ] Add research outcome tracking and forecast scoring.
 - [ ] Add controlled multi-agent orchestration and evaluation.
 
