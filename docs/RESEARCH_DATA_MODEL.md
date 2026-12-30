@@ -47,6 +47,10 @@ Every action writes an audit event. This endpoint is owner-only; member clients 
 
 Returns published, non-expired records for the domains allowed by the activated licence, including source attribution, evidence, uncertainty, limitations, quality rationale and invalidation conditions.
 
+### `get-market-overview` (Northbridge device session required)
+
+The Market Intelligence endpoint now includes published Research outputs alongside its instrument watchlist. Full-ecosystem licences can see all six research domains; Market Intelligence-only licences receive technical, market-intelligence and risk outputs. The Market Intelligence client displays these outputs with methodology, evidence, sources and invalidation context.
+
 ## Known gaps
 
 - The `research_jobs` table is a schema foundation; no worker/queue processor is connected yet.
