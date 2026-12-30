@@ -127,9 +127,9 @@ export default function AdminWorkspace() {
             symbol: ["technical", "quantitative", "market_intelligence", "strategy", "risk"].includes(researchDomain) ? researchSubject.trim().toUpperCase() : null, timeframe: researchTimeframe.trim() || null,
             methodology_id: method.id, methodology_version: method.version, observed_at: new Date().toISOString(),
             thesis: researchThesis, evidence, counter_evidence: [], sources,
-            uncertainty: researchUncertainty.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean),
-            limitations: researchLimitations.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean),
-            invalidation_conditions: researchInvalidation.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean),
+            uncertainty: researchUncertainty.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
+            limitations: researchLimitations.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
+            invalidation_conditions: researchInvalidation.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
             quality_label: researchQuality, quality_rationale: researchQualityRationale,
           },
         });
