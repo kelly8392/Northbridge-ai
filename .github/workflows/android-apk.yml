@@ -49,7 +49,7 @@ jobs:
         run: npm run typecheck
 
       - name: Test quantitative backtest core
-        run: npm run test:backtest
+        run: npm run test:engines
 
       - name: Verify desktop web export
         run: npm run build:web
