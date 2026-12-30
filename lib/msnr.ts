@@ -111,6 +111,7 @@ export function createMsnrEvaluator(setups: readonly MsnrSetup[], minimumRewardR
       side: setup.side,
       stopLoss: setup.stopLoss,
       takeProfit: setup.takeProfit1,
+      entryZone: setup.entryZone,
       rationale: [
         `MSNR ${setup.level.kind.toUpperCase()} (${setup.level.freshness}) on ${setup.level.timeframe}`,
         `HTF: ${setup.context.higherTimeframeStoryline}`,
