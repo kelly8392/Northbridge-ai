@@ -148,3 +148,10 @@ A temporary Quant Lab licence/device session was created and used against the de
 ### First scheduled cron run confirmed
 
 At 02:15 UTC on 31 December 2026, Supabase Cron recorded the scheduled-ingestion job as succeeded. Its pg_net response was HTTP 200 and overall status healthy. It processed 3,000 candles, received 1,000 Spot and 1,000 perpetual aggregate trades, and scanned 85 official RSS records without creating duplicates. Post-run counts were 3,016 candles, 185 news records, 10,000 Order Flow trades and 10 book snapshots. All 30 public tables retained RLS, with no direct anon/authenticated SELECT grants.
+
+
+### Market Intelligence API end-to-end verification
+
+A temporary Market Intelligence licence/device session was used to call the deployed get-market-overview endpoint. It returned HTTP 200 with BTCUSDT candles across all six timeframes, timeframe metrics, a Binance Spot Order Flow summary and a separate USD-M perpetual Order Flow summary. EURUSD, GBPUSD and XAUUSD correctly remained without fabricated prices because no provider feeds are configured for them.
+
+The same temporary session was then used to call list-market-content for the news section. It returned HTTP 200 and published news records. The temporary licence, device, session and HTTP response records were deleted afterwards.
