@@ -32,7 +32,7 @@ export default function EducationScreen(){
   </View>)}
  </View>)}
  <Text style={s.section}>STANDALONE LEARNING LIBRARY</Text>
- {busy?<ActivityIndicator color="#D5AD62" style={{marginTop:25}}/>:error?<Text style={s.error}>{error}</Text>:items.length===0?<View style={s.card}><Text style={s.cardTitle}>The library is being prepared</Text><Text style={s.note}>Videos, PDFs, courses and articles will appear here when an administrator publishes them.</Text></View>:items.map(x=><View key={x.id} style={s.card}>
+ {busy?<ActivityIndicator color="#D5AD62" style={{marginTop:25}}/>:error?<Text style={s.error}>{error}</Text>:items.length===0&&courses.length===0?<View style={s.card}><Text style={s.cardTitle}>The library is being prepared</Text><Text style={s.note}>Videos, PDFs, courses and articles will appear here when an administrator publishes them.</Text></View>:items.map(x=><View key={x.id} style={s.card}>
  <View style={s.row}><Text style={s.type}>{x.content_type.toUpperCase()}</Text><Text style={s.meta}>{x.published_at?new Date(x.published_at).toLocaleDateString():""}</Text></View>
  <Text style={s.cardTitle}>{x.title}</Text><Text style={s.note}>{x.description||"Northbridge learning resource."}</Text>
  {x.external_url?<Pressable onPress={()=>open(x.external_url)} style={s.open}><Text style={s.openText}>OPEN RESOURCE ↗</Text></Pressable>:<Text style={s.meta}>Resource file not yet attached.</Text>}

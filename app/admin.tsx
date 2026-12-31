@@ -119,8 +119,8 @@ export default function AdminWorkspace() {
         setHeadline(""); setSummary("");
       } else if (module === "education") {
         if (!eduTitle.trim()) throw new Error("Enter a content title.");
-        if (!eduUrl.trim()) throw new Error("Add a public content URL for now. Direct file uploads will be added with storage integration.");
-        if (!/^https?:\/\//i.test(eduUrl)) throw new Error("Content URL must begin with https:// or http://.");
+        if (eduType !== "course" && !eduUrl.trim()) throw new Error("Add a hosted content URL for this lesson. Direct file uploads will be added with storage integration.");
+        if (eduUrl.trim() && !/^https?:\/\//i.test(eduUrl)) throw new Error("Content URL must begin with https:// or http://.");
         const objectives = JSON.parse(eduObjectives);
         if (!Array.isArray(objectives)) throw new Error("Learning objectives must be a JSON array.");
         const saved = await ownerRequest<{item:{id:string;content_type:string}}>("manage-education", {
