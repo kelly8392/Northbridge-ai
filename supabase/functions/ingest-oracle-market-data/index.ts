@@ -113,6 +113,18 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       limitations: ["Indicative OTC/CFD pricing; not execution quotes", "No centralised FX/CFD traded volume"] }, overall === "offline" ? 502 : 200);
   } catch (error) {
     console.error("Oracle market-data ingestion failed", error);
+    try {
+      const { data: knownSource } = await ctx.supabaseAdmin.from("market_data_sources")
+        .select("id").eq("source_key", "biquote-public-mt5").maybeSingle();
+      if (knownSource?.id) {
+        await ctx.supabaseAdmin.from("market_feed_health").upsert({
+          source_id: knownSource.id, status: "degraded", last_error: "Ingestion execution failed; inspect Edge Function logs.",
+          updated_at: new Date().toISOString()
+        }, { onConflict: "source_id" });
+      }
+    } catch (healthFailure) {
+      console.error("Oracle feed-health failure update failed", healthFailure);
+    }
     return reply({ error: "Oracle market-data ingestion could not be completed." }, 500);
   }
 }));
