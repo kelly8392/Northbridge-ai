@@ -18,6 +18,7 @@ export function buildTimeframeMetrics(candles: MetricCandle[], windowSize = 20):
     grouped.set(key, rows);
   }
   const result = new Map<string, TimeframeMetric>();
+  const round = (value: number) => Math.round(value * 1_000_000) / 1_000_000;
   for (const [key, rows] of grouped) {
     if (!rows.length) continue;
     const latest = rows[0];
@@ -35,8 +36,8 @@ export function buildTimeframeMetrics(candles: MetricCandle[], windowSize = 20):
     }, 0) / rows.length;
     result.set(key, {
       timeframe: latest.timeframe, bars: rows.length, latest_close: latestClose, observed_at: latest.candle_open,
-      change_pct: (latestClose / oldestClose - 1) * 100, window_high: high, window_low: low,
-      range_pct: (high - low) / latestClose * 100, average_range_pct: averageRangePct,
+      change_pct: round((latestClose / oldestClose - 1) * 100), window_high: high, window_low: low,
+      range_pct: round((high - low) / latestClose * 100), average_range_pct: round(averageRangePct),
       total_volume: volumes.reduce((sum, value) => sum + value, 0),
     });
   }
