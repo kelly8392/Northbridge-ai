@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "npm:@supabase/server@1";
+import { buildOrderFlowSummary } from "../_shared/order-flow.ts";
 
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -81,7 +82,6 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       .limit(50);
     if (researchError) throw researchError;
 
-    let orderFlow: any = null;
     const { data: flowTrades, error: flowTradesError } = await ctx.supabaseAdmin.from("order_flow_trades")
       .select("price,quantity,buyer_is_maker,event_time").eq("venue","binance").eq("market_type","spot").eq("symbol","BTCUSDT")
       .order("event_time",{ascending:false}).limit(1000);
@@ -90,29 +90,9 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       .select("bids,asks,event_time,sequence_id").eq("venue","binance").eq("market_type","spot").eq("symbol","BTCUSDT")
       .order("event_time",{ascending:false}).limit(1);
     if(bookError)throw bookError;
-    if((flowTrades??[]).length){
-      let buyVolume=0,sellVolume=0;
-      const footprint=new Map<number,{price:number;buy_volume:number;sell_volume:number;delta:number}>();
-      for(const trade of flowTrades){
-        const price=Number(trade.price),qty=Number(trade.quantity);
-        if(!Number.isFinite(price)||!Number.isFinite(qty)||price<=0||qty<=0)continue;
-        const buy=!trade.buyer_is_maker;
-        if(buy)buyVolume+=qty;else sellVolume+=qty;
-        const bucket=Math.round(price/10)*10;
-        const item=footprint.get(bucket)??{price:bucket,buy_volume:0,sell_volume:0,delta:0};
-        if(buy)item.buy_volume+=qty;else item.sell_volume+=qty;
-        item.delta=item.buy_volume-item.sell_volume;footprint.set(bucket,item);
-      }
-      const book=bookRows?.[0]??null,bids=(book?.bids??[]).slice(0,20),asks=(book?.asks??[]).slice(0,20);
-      const bidDepth=bids.reduce((sum:any,row:any)=>sum+Number(row[1]||0),0),askDepth=asks.reduce((sum:any,row:any)=>sum+Number(row[1]||0),0);
-      const bestBid=bids.length?Number(bids[0][0]):null,bestAsk=asks.length?Number(asks[0][0]):null;
-      orderFlow={venue:"Binance",market_type:"spot",symbol:"BTCUSDT",observed_at:book?.event_time??flowTrades[0]?.event_time??null,
-        trade_count:flowTrades.length,buy_volume:buyVolume,sell_volume:sellVolume,delta:buyVolume-sellVolume,cumulative_delta:buyVolume-sellVolume,
-        best_bid:bestBid,best_ask:bestAsk,spread:bestBid!==null&&bestAsk!==null?bestAsk-bestBid:null,
-        depth_imbalance:bidDepth+askDepth>0?(bidDepth-askDepth)/(bidDepth+askDepth):null,
-        price_footprint:Array.from(footprint.values()).sort((x,y)=>y.price-x.price).slice(0,30),
-        aggressor_side_method:"buyer_is_maker flag proxy",sample_window:"latest 1000 aggregated trades",book_sequence_id:book?.sequence_id??null};
-    }
+    const flowSummary = (flowTrades??[]).length
+      ? {venue:"Binance",market_type:"spot",symbol:"BTCUSDT",...buildOrderFlowSummary(flowTrades,bookRows?.[0]??null,10)}
+      : null;
 
     return Response.json({
       generated_at: new Date().toISOString(),
@@ -120,7 +100,7 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       instruments: watchlist,
       sources: sources ?? [],
       research: research ?? [],
-      order_flow: orderFlow,
+      order_flow: flowSummary,
     });
   } catch (error) {
     console.error("market overview error", error);

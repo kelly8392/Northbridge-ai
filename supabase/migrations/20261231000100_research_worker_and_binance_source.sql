@@ -2,6 +2,9 @@
 -- This migration mirrors the schema change applied to the project during the
 -- Research Authority worker rollout.
 
+alter table public.research_records add column if not exists source_job_id uuid references public.research_jobs(id) on delete set null;
+create unique index if not exists research_records_source_job_id_key on public.research_records(source_job_id) where source_job_id is not null;
+
 alter table public.research_jobs
   add column if not exists attempt_count integer not null default 0,
   add column if not exists max_attempts integer not null default 4,
