@@ -1,12 +1,17 @@
 import * as SecureStore from "./secure-storage";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./activation";
 
-const SUPABASE_URL = "https://mjvtlknqesdwcuhyqxte.supabase.co";
-const SUPABASE_KEY = "sb_publishable_FBYyFBJZcjtkQLyIXFQDFA_NgX97Ezt";
 const ACCESS_KEY = "northbridge_owner_access";
 const REFRESH_KEY = "northbridge_owner_refresh";
 const EXPIRY_KEY = "northbridge_owner_expiry";
 
 type OwnerSession = { access_token: string; refresh_token: string; expires_at: number };
+
+function assertSupabaseConfig() {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error("Northbridge is missing its Supabase configuration. Rebuild with the required GitHub Secrets.");
+  }
+}
 
 async function saveSession(session: OwnerSession) {
   await Promise.all([
@@ -28,9 +33,10 @@ export async function ownerSignOut() {
   const access = await SecureStore.getItemAsync(ACCESS_KEY);
   try {
     if (access) {
+      assertSupabaseConfig();
       await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
         method: "POST",
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${access}` },
+        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${access}` },
       });
     }
   } finally {
@@ -39,11 +45,12 @@ export async function ownerSignOut() {
 }
 
 async function refreshOwnerSession(): Promise<string> {
+  assertSupabaseConfig();
   const refresh_token = await SecureStore.getItemAsync(REFRESH_KEY);
   if (!refresh_token) throw new Error("Your owner session has expired. Sign in again.");
   const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
     body: JSON.stringify({ refresh_token }),
   });
   const data = await response.json().catch(() => ({}));
@@ -60,9 +67,10 @@ async function refreshOwnerSession(): Promise<string> {
 }
 
 export async function ownerSignIn(email: string, password: string) {
+  assertSupabaseConfig();
   const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_PUBLISHABLE_KEY },
     body: JSON.stringify({ email: email.trim(), password }),
   });
   const data = await response.json().catch(() => ({}));
@@ -86,12 +94,13 @@ async function getAccessToken() {
 }
 
 export async function ownerRequest<T>(functionName: string, body: Record<string, unknown>): Promise<T> {
+  assertSupabaseConfig();
   let token = await getAccessToken();
   const send = (accessToken: string) => fetch(`${SUPABASE_URL}/functions/v1/${functionName}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      apikey: SUPABASE_KEY,
+      apikey: SUPABASE_PUBLISHABLE_KEY,
       Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify(body),
