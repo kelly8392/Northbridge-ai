@@ -66,7 +66,9 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
         const {data,error}=await ctx.supabaseAdmin.from("market_candles")
           .select("instrument_id,source_id,timeframe,candle_open,open,high,low,close,volume,is_final")
           .in("timeframe",timeframes).in("source_id",enabledSourceIds)
-          .order("candle_open",{ascending:false}).range(offset,offset+pageSize-1);
+          .order("candle_open",{ascending:false}).order("instrument_id",{ascending:true})
+          .order("timeframe",{ascending:true}).order("source_id",{ascending:true})
+          .range(offset,offset+pageSize-1);
         if(error)throw error;
         const page=data??[];
         candles.push(...page);
