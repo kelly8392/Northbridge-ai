@@ -70,3 +70,10 @@ Backtest, historical-data, MSNR and shared research-contract tests live in `lib/
 ## Safety and interpretation
 
 A backtest is only as reliable as its data and execution assumptions. Results must be labelled historical simulations, not forecasts or guarantees. Disclose skipped setups, missing data, fees and modelling assumptions. Live order execution is outside this module and remains disabled.
+
+
+## Persistence verification — 31 December 2026
+
+A temporary Quant Lab test licence and device session were created, used to save 50 BTCUSDT 1-minute candles through the deployed Edge Function, and then used to reload the dataset. The API returned HTTP 200 for save and load, returned all 50 candles, and passed the stored SHA-256 content-fingerprint check. The temporary dataset, chunks, licence, device, session and HTTP response records were deleted after the test.
+
+This verifies the server-side persistence path and device/licence scoping. It does not replace a physical Android/desktop UI test with a real customer licence.
