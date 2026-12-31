@@ -69,6 +69,7 @@ export default function AdminWorkspace() {
   const [researchEvidence, setResearchEvidence] = useState(JSON.stringify([{ id: "evidence-1", kind: "observation", statement: "Replace with a specific, verifiable observation.", sourceIds: ["source-1"] }], null, 2));
   const [researchCounterEvidence, setResearchCounterEvidence] = useState("[]");
   const [researchSources, setResearchSources] = useState(JSON.stringify([{ source_key: "source-1", publisher: "Northbridge research dataset", retrieved_at: new Date().toISOString(), dataset_version: "dataset-v1" }], null, 2));
+  const [researchSourceExcerpts, setResearchSourceExcerpts] = useState("[]");
   const [researchUncertainty, setResearchUncertainty] = useState("Data coverage is limited.");
   const [researchLimitations, setResearchLimitations] = useState("Replace with known limitations.");
   const [researchInvalidation, setResearchInvalidation] = useState("Reassess when new evidence contradicts this finding.");
@@ -159,6 +160,34 @@ export default function AdminWorkspace() {
     setMessage("New Research draft ready.");
   }
 
+  async function queueResearchGeneration() {
+    setBusy(true); setMessage("");
+    try {
+      const sources = JSON.parse(researchSourceExcerpts);
+      if (!Array.isArray(sources) || !sources.length) throw new Error("Add at least one source excerpt as a JSON array.");
+      const method = researchMethodOptions[researchDomain].find(item => item.id === researchMethodId) ?? researchMethodOptions[researchDomain][0];
+      const result = await ownerRequest<{ id: string; status: string }>("manage-research", {
+        action: "enqueue_generation",
+        input: { domain: researchDomain, subject_type: researchSubjectType.trim(), subject_name: researchSubject.trim(),
+          symbol: ["technical", "quantitative", "market_intelligence", "strategy", "risk"].includes(researchDomain) ? researchSubject.trim().toUpperCase() : null,
+          timeframe: researchTimeframe.trim() || null, methodology_id: method.id, methodology_version: method.version,
+          observed_at: new Date().toISOString(), sources },
+      });
+      setMessage("Research job queued: " + result.id + ". It will create a private draft for review.");
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Research job could not be queued."); }
+    finally { setBusy(false); }
+  }
+
+  async function processResearchQueue() {
+    setBusy(true); setMessage("");
+    try {
+      const result = await ownerRequest<{ processed: number; status?: string; research_record_id?: string; message?: string; error?: string }>("process-research-jobs", {});
+      if (result.research_record_id) { setResearchRecordId(result.research_record_id); setResearchStage("draft"); }
+      setMessage(result.research_record_id ? "AI Research draft created: " + result.research_record_id : result.message || result.error || "Research worker completed.");
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Research worker could not run."); }
+    finally { setBusy(false); }
+  }
+
   async function advanceResearch(action: "submit_for_review" | "review" | "publish" | "reject" | "invalidate") {
     if (!researchRecordId) { setMessage("Save a research draft first."); return; }
     setBusy(true); setMessage("");
@@ -234,6 +263,10 @@ export default function AdminWorkspace() {
         <Field label="SUPPORTING EVIDENCE JSON" value={researchEvidence} onChangeText={setResearchEvidence} placeholder="Evidence array with sourceIds" multiline />
         <Field label="CONTRARY / COUNTER-EVIDENCE JSON" value={researchCounterEvidence} onChangeText={setResearchCounterEvidence} placeholder="[] or evidence array with sourceIds" multiline />
         <Field label="SOURCE / DATASET JSON" value={researchSources} onChangeText={setResearchSources} placeholder="Source array with source_key, publisher, retrieved_at" multiline />
+        <Field label="AI SOURCE EXCERPTS JSON" value={researchSourceExcerpts} onChangeText={setResearchSourceExcerpts} placeholder="JSON array: source_key, publisher, HTTPS url, excerpt" multiline />
+        <Text style={s.helper}>AI generation uses only the source excerpts supplied here. It creates a private draft and never publishes automatically.</Text>
+        <Pressable onPress={queueResearchGeneration} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>QUEUE AI RESEARCH DRAFT</Text></Pressable>
+        <Pressable onPress={processResearchQueue} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>PROCESS NEXT RESEARCH JOB</Text></Pressable>
         <Field label="UNCERTAINTY (ONE ITEM PER LINE)" value={researchUncertainty} onChangeText={setResearchUncertainty} placeholder="What is unknown?" multiline />
         <Field label="LIMITATIONS (ONE ITEM PER LINE)" value={researchLimitations} onChangeText={setResearchLimitations} placeholder="Known data or method limitations" multiline />
         <Field label="INVALIDATION / REVIEW CONDITIONS (ONE PER LINE)" value={researchInvalidation} onChangeText={setResearchInvalidation} placeholder="What would invalidate this finding?" multiline />

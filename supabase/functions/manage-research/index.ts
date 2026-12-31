@@ -31,6 +31,65 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
     const body = await req.json();
     const now = new Date().toISOString();
 
+    if (body.action === "enqueue_generation") {
+      const input = body.input ?? {};
+      if (!allowedDomains.includes(input.domain) || !nonEmpty(input.subject_type) || !nonEmpty(input.subject_name)
+        || !nonEmpty(input.methodology_id) || !nonEmpty(input.methodology_version) || !Array.isArray(input.sources)
+        || input.sources.length === 0 || input.sources.length > 20) {
+        return reply({ error: "A supported domain, subject, methodology and 1–20 source excerpts are required." }, 400);
+      }
+      const { data: method, error: methodError } = await ctx.supabaseAdmin.from("research_methodologies")
+        .select("id,version,domain,status").eq("id", input.methodology_id)
+        .eq("version", input.methodology_version).maybeSingle();
+      if (methodError) throw methodError;
+      if (!method || method.domain !== input.domain || method.status === "retired") {
+        return reply({ error: "The selected methodology is unavailable for this research domain." }, 400);
+      }
+      const sourceKeys = new Set<string>();
+      let totalExcerptLength = 0;
+      for (const source of input.sources) {
+        if (!source || !nonEmpty(source.source_key) || !nonEmpty(source.publisher)
+          || !nonEmpty(source.url) || !nonEmpty(source.excerpt)) {
+          return reply({ error: "Every research source requires a key, publisher, HTTPS URL and excerpt." }, 400);
+        }
+        const key = source.source_key.trim().slice(0, 200);
+        if (sourceKeys.has(key)) return reply({ error: "Research source keys must be unique." }, 400);
+        sourceKeys.add(key);
+        try {
+          const url = new URL(source.url);
+          if (url.protocol !== "https:" || url.username || url.password) throw new Error();
+        } catch {
+          return reply({ error: "Research source URLs must be credential-free HTTPS URLs." }, 400);
+        }
+        if (source.published_at != null && !validDate(source.published_at)) return reply({ error: "Research source publication dates must be valid." }, 400);
+        totalExcerptLength += source.excerpt.length;
+      }
+      if (totalExcerptLength > 40000) return reply({ error: "Combined source excerpts exceed 40,000 characters." }, 400);
+      if (input.observed_at != null && !validDate(input.observed_at)) return reply({ error: "Observation timestamp must be valid." }, 400);
+      if (input.expires_at != null && !validDate(input.expires_at)) return reply({ error: "Expiry timestamp must be valid." }, 400);
+      const jobInput = {
+        ...input,
+        subject_type: input.subject_type.trim().slice(0, 80),
+        subject_name: input.subject_name.trim().slice(0, 200),
+        sources: input.sources.map((source: any) => ({
+          source_key: source.source_key.trim().slice(0, 200), publisher: source.publisher.trim().slice(0, 200),
+          url: source.url, excerpt: source.excerpt.slice(0, 12000), published_at: source.published_at ?? null,
+          retrieved_at: validDate(source.retrieved_at) ? source.retrieved_at : now,
+          dataset_version: nonEmpty(source.dataset_version) ? source.dataset_version.slice(0, 200) : null,
+        })),
+      };
+      const { data: job, error: jobError } = await ctx.supabaseAdmin.from("research_jobs")
+        .insert({ domain: input.domain, job_type: "generate_research_draft", status: "queued",
+          requested_by: actor, input: jobInput, max_attempts: 4, priority: 10 })
+        .select("id,status").single();
+      if (jobError) throw jobError;
+      await ctx.supabaseAdmin.from("audit_events").insert({
+        actor_user_id: actor, event_type: "research_job_queued",
+        details: { job_id: job.id, domain: input.domain, methodology_id: input.methodology_id },
+      });
+      return reply({ id: job.id, status: job.status }, 201);
+    }
+
     if (body.action === "create") {
       const record = body.record ?? {};
       if (!allowedDomains.includes(record.domain)) return reply({ error: "A supported research domain is required." }, 400);
