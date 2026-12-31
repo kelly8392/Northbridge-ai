@@ -203,8 +203,8 @@ export default function AdminWorkspace() {
   async function syncGdeltNews() {
     setBusy(true); setMessage("");
     try {
-      const result = await ownerRequest<{ provider:string; articles_received:number; articles_inserted:number; status:string; attribution:string }>("ingest-gdelt-news", {});
-      setMessage(result.provider + " sync: " + result.articles_received + " headlines scanned, " + result.articles_inserted + " new headlines stored. " + result.attribution);
+      const result = await ownerRequest<{ provider:string; articles_received:number; articles_inserted:number; status:string; failed_feeds:string[] }>("ingest-official-news", {});
+      setMessage(result.provider + " sync: " + result.articles_received + " official releases scanned, " + result.articles_inserted + " new records stored. " + (result.failed_feeds.length ? "Feed warnings: " + result.failed_feeds.join("; ") : "All official feeds healthy."));
     } catch (e) { setMessage(e instanceof Error ? e.message : "News ingestion failed."); }
     finally { setBusy(false); }
   }

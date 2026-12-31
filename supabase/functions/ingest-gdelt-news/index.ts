@@ -10,11 +10,16 @@ function parseSeenDate(value:unknown):string|null{
  const iso=`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`;
  return Number.isFinite(Date.parse(iso))?new Date(iso).toISOString():null;
 }
-const topics=[
- {query:'(inflation OR "interest rate" OR "central bank" OR "Federal Reserve" OR ECB OR "Bank of England" OR GDP OR employment)',tags:["macro","central_banks","economic_data"]},
- {query:'(gold OR XAUUSD OR forex OR currency OR "US dollar" OR "exchange rate")',tags:["gold","forex","currencies"]},
- {query:'(bitcoin OR cryptocurrency OR BTC OR Ethereum OR crypto exchange)',tags:["crypto","bitcoin","ethereum"]}
-];
+const combinedNewsQuery='(inflation OR "interest rate" OR "central bank" OR "Federal Reserve" OR ECB OR "Bank of England" OR GDP OR employment OR gold OR XAUUSD OR forex OR currency OR "US dollar" OR "exchange rate" OR bitcoin OR cryptocurrency OR BTC OR Ethereum OR "crypto exchange")';
+function inferNewsTags(article:any):string[]{
+ const text=(String(article?.title??"")+" "+String(article?.domain??"")).toLowerCase();
+ const tags:string[]=[];
+ if(/inflation|interest rate|central bank|federal reserve|\bfed\b|\becb\b|bank of england|gdp|employment|cpi|jobs report/.test(text))tags.push("macro","central_banks","economic_data");
+ if(/gold|xauusd|bullion/.test(text))tags.push("gold");
+ if(/forex|currency|currencies|us dollar|exchange rate|\busd\b/.test(text))tags.push("forex","currencies");
+ if(/bitcoin|\bbtc\b|ethereum|\beth\b|crypto|cryptocurrency|blockchain/.test(text))tags.push("crypto");
+ return Array.from(new Set(tags.length?tags:["global"]));
+}
 Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return reply({error:"Method not allowed."},405);
@@ -25,18 +30,22 @@ Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
   if(ownerError)throw ownerError;if(!owner)return reply({error:"Owner-console access is not authorised."},403);
   const {data:run,error:runError}=await ctx.supabaseAdmin.from("market_news_ingestion_runs").insert({provider_key:"gdelt-doc-2",status:"offline"}).select("id").single();
   if(runError)throw runError;runId=run.id;
-  const results=await Promise.allSettled(topics.map(async topic=>{
+  const failed:{reason:string}[]=[];
+  const all:{article:any;tags:string[]}[]=[];
+  try{
    const url=new URL("https://api.gdeltproject.org/api/v2/doc/doc");
-   url.searchParams.set("query",topic.query);url.searchParams.set("mode","ArtList");url.searchParams.set("format","json");
-   url.searchParams.set("maxrecords","100");url.searchParams.set("timespan","1day");url.searchParams.set("sort","DateDesc");
+   url.searchParams.set("query",combinedNewsQuery);url.searchParams.set("mode","ArtList");url.searchParams.set("format","json");
+   url.searchParams.set("maxrecords","250");url.searchParams.set("timespan","1day");url.searchParams.set("sort","DateDesc");
    const response=await fetch(url.toString(),{headers:{Accept:"application/json","User-Agent":"NorthbridgeResearch/1.0"}});
    if(!response.ok)throw new Error("GDELT HTTP "+response.status);
-   const payload=await response.json();
+   const raw=await response.text();let payload:any;
+   try{payload=JSON.parse(raw);}catch{
+    const repaired=raw.replace(/\\(?!["\\/bfnrtu])/g,"\\\\").replace(/\\u(?![0-9a-fA-F]{4})/g,"\\\\u");
+    payload=JSON.parse(repaired);
+   }
    if(!Array.isArray(payload?.articles))throw new Error("GDELT returned an unexpected article list.");
-   return {topic,articles:payload.articles};
-  }));
-  const failed=results.filter(x=>x.status==="rejected");
-  const all=results.filter((x):x is PromiseFulfilledResult<any>=>x.status==="fulfilled").flatMap(x=>x.value.articles.map((article:any)=>({article,tags:x.value.topic.tags})));
+   for(const article of payload.articles)all.push({article,tags:inferNewsTags(article)});
+  }catch(error){failed.push({reason:error instanceof Error?error.message:String(error)});}
   const unique=new Map<string,any>();
   for(const item of all){
    const a=item.article;
@@ -55,7 +64,7 @@ Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
    if(error)throw error;inserted+=(data??[]).length;
   }
   const completed=new Date().toISOString(),status=failed.length===0?"healthy":rows.length?"degraded":"offline";
-  await ctx.supabaseAdmin.from("market_news_ingestion_runs").update({status,articles_received:all.length,articles_inserted:inserted,error_summary:failed.length?failed.map(x=>String(x.reason)).join("; ").slice(0,1000):null,completed_at:completed}).eq("id",runId);
+  await ctx.supabaseAdmin.from("market_news_ingestion_runs").update({status,articles_received:all.length,articles_inserted:inserted,error_summary:failed.length?failed.map(x=>x.reason).join("; ").slice(0,1000):null,completed_at:completed}).eq("id",runId);
   await ctx.supabaseAdmin.from("audit_events").insert({actor_user_id:actor,event_type:"market_news_ingestion",details:{provider:"gdelt-doc-2",received:all.length,unique:rows.length,inserted,failed_topics:failed.length,status}});
   return reply({provider:"GDELT DOC 2.0",status,articles_received:all.length,unique_articles:rows.length,articles_inserted:inserted,failed_topics:failed.length,
    attribution:"GDELT Project · https://www.gdeltproject.org/",note:"Only headline, publisher domain, URL, language, country, publication date and provider tone are stored. Article text and market impact are not inferred."},status==="offline"?502:200);
