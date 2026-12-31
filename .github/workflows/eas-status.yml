@@ -25,3 +25,6 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: List recent Android builds
         run: eas build:list --platform android --limit 5
+
+      - name: Inspect the failed Android build
+        run: eas build:view 327fb2ac-c772-4d69-8719-3b88226aedf5 --json

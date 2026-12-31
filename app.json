@@ -7,7 +7,6 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "northbridge",
-    "newArchEnabled": true,
     "plugins": [
       "expo-router"
     ],
