@@ -37,7 +37,6 @@ export default function AdminWorkspace() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [symbol, setSymbol] = useState("XAUUSD");
-  const [orderFlowSymbol, setOrderFlowSymbol] = useState("BTCUSDT");
   const [orderFlowMarketType, setOrderFlowMarketType] = useState("spot");
   const [direction, setDirection] = useState("buy");
   const [timeframe, setTimeframe] = useState("H1");
@@ -213,7 +212,7 @@ export default function AdminWorkspace() {
   async function syncOrderFlow() {
     setBusy(true); setMessage("");
     try {
-      const result = await ownerRequest<{ symbol:string; market_type:string; trades_received:number; trades_inserted:number; status:string; note:string }>("ingest-binance-order-flow", {symbol:orderFlowSymbol.trim().toUpperCase(),market_type:orderFlowMarketType});
+      const result = await ownerRequest<{ symbol:string; market_type:string; trades_received:number; trades_inserted:number; status:string; note:string }>("ingest-binance-order-flow", {symbol:"BTCUSDT",market_type:orderFlowMarketType});
       setMessage("Order Flow sync (" + result.market_type + "): " + result.symbol + " · " + result.trades_received + " aggregated trades received, " + result.trades_inserted + " new trades stored. " + result.note);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Order Flow sync failed."); }
     finally { setBusy(false); }
@@ -264,9 +263,8 @@ export default function AdminWorkspace() {
         <Text style={s.helper}>Gold and major FX feeds remain disabled until a provider with the correct redistribution rights is configured. No placeholder prices are used.</Text>
         <Pressable onPress={syncMarketData} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC BTCUSDT SPOT DATA</Text></Pressable>
         <Text style={s.section}>ORDER FLOW · BINANCE</Text>
-        <Field label="EXCHANGE SYMBOL" value={orderFlowSymbol} onChangeText={setOrderFlowSymbol} placeholder="BTCUSDT" />
         <Text style={s.label}>MARKET TYPE</Text><Choice values={["spot", "perpetual"]} selected={orderFlowMarketType} onSelect={setOrderFlowMarketType} />
-        <Pressable onPress={syncOrderFlow} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC {orderFlowSymbol.toUpperCase()} {orderFlowMarketType.toUpperCase()} ORDER FLOW</Text></Pressable>
+        <Pressable onPress={syncOrderFlow} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC BTCUSDT {orderFlowMarketType.toUpperCase()} ORDER FLOW</Text></Pressable>
       </> : module === "signals" ? <>
         <Text style={s.section}>PUBLISH A MARKET SIGNAL</Text>
         <Field label="INSTRUMENT" value={symbol} onChangeText={setSymbol} placeholder="XAUUSD" />
