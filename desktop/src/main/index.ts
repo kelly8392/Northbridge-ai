@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, safeStorage } from "electron";
+import { app, BrowserWindow, ipcMain, safeStorage, shell } from "electron";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -43,7 +43,7 @@ app.whenReady().then(() => {
   });
   ipcMain.handle("session:read", () => readStore());
   ipcMain.handle("session:write", (_event, value: { token: string; scope: string }) => writeStore(value));
-  ipcMain.handle("session:clear", () => {
+  ipcMain.handle("shell:openExternal", (_event, value: string) => {\n    const url = new URL(value);\n    if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Only web links can be opened.");\n    return shell.openExternal(url.toString());\n  });\n  ipcMain.handle("session:clear", () => {
     const path = STORE();
     if (existsSync(path)) writeFileSync(path, "");
   });
