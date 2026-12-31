@@ -1,19 +1,28 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "npm:@supabase/server@1";
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (body: unknown, status = 200, extraHeaders: Record<string,string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", ...extraHeaders } });
+
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 Deno.serve(withSupabase({ auth: "publishable" }, async (req, ctx) => {
-  if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405 });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   try {
     const body = await req.json();
     const token = typeof body.access_token === "string" ? body.access_token : "";
     const deviceId = typeof body.device_id === "string" ? body.device_id : "";
     if (token.length < 32 || deviceId.length < 16 || deviceId.length > 200) {
-      return Response.json({ valid: false }, { status: 400 });
+      return reply({ valid: false }, { status: 400 });
     }
     const tokenHash = await sha256(token);
     const deviceHash = await sha256(deviceId);
