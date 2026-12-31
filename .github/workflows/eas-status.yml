@@ -21,5 +21,7 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
           packager: npm
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
       - name: List recent Android builds
-        run: npx eas-cli@latest build:list --platform android --limit 5
+        run: eas build:list --platform android --limit 5
