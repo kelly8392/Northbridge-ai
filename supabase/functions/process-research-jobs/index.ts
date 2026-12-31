@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "npm:@supabase/server@1";
 const corsHeaders = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), {status,headers:{...corsHeaders,"Content-Type":"application/json"}});
-const domains = ["technical","fundamental","quantitative","market_intelligence","strategy","risk"];
+const domains = ["technical","fundamental","quantitative","market_intelligence","strategy","risk","order_flow"];
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 function responseText(payload: any): string {
   if (typeof payload?.output_text === "string") return payload.output_text;

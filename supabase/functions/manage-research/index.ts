@@ -13,7 +13,7 @@ function reply(body: unknown, status = 200) {
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 }
-const allowedDomains = ["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk"];
+const allowedDomains = ["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk", "order_flow"];
 const validDate = (value: unknown) => typeof value === "string" && Number.isFinite(Date.parse(value));
 const nonEmpty = (value: unknown) => typeof value === "string" && value.trim().length > 0;
 

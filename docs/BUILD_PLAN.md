@@ -36,6 +36,7 @@
 - [x] Implement asynchronous Research job contracts, atomic claim, worker leases, retries and owner-triggered draft worker (AI key configuration and first live run remain pending).
 - [ ] Implement source-aware ingestion and evidence provenance.
 - [ ] Implement specialist research engines for technical, fundamental, quantitative, market intelligence, strategy and risk domains.
+- [x] Add Order Flow as a first-class Research domain with venue-specific Binance Spot trade/depth storage and methodology registry.
 - [x] Add methodology registry and versioning; keep Alchemist/MSNR as one technical methodology.
 - [x] Add owner Research Desk for drafting, review and publication across all six domains.
 - [x] Add licence-scoped member Research outputs view for approved, published records.
@@ -48,6 +49,7 @@
 
 ## Milestone 5 — Market Intelligence integration
 - [ ] Build scanner and chart views for Android and desktop.
+- [x] Add member-facing venue-labelled order-flow summary to Market Intelligence (requires owner-triggered data sync).
 - [ ] Implement multi-timeframe market analysis services.
 - [x] Consume approved central Research outputs in the Market Intelligence view.
 - [ ] Generate technical and cross-market research outputs from live market data.

@@ -69,8 +69,8 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
     const enabledSources = (sources ?? []).filter((source: any) => source.is_enabled);
     const hasPrices = watchlist.some((instrument: any) => instrument.latest_1h !== null);
     const researchDomains = access.scope === "full_ecosystem"
-      ? ["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk"]
-      : ["technical", "market_intelligence", "risk"];
+      ? ["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk", "order_flow"]
+      : ["technical", "market_intelligence", "risk", "order_flow"];
     const { data: research, error: researchError } = await ctx.supabaseAdmin
       .from("research_records")
       .select("id,domain,subject_type,subject_name,symbol,timeframe,methodology_id,methodology_version,observed_at,expires_at,thesis,evidence,counter_evidence,uncertainty,limitations,invalidation_conditions,quality_label,quality_rationale,published_at,sources:research_sources(source_key,publisher,url,published_at,retrieved_at,dataset_version)")

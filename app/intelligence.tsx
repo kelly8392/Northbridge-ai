@@ -56,6 +56,18 @@ export default function IntelligenceScreen() {
         </Text>
       </View>
 
+      <View style={s.card}>
+        <Text style={s.cardTitle}>ORDER FLOW INTELLIGENCE · BINANCE SPOT</Text>
+        {data?.order_flow ? <>
+          <Text style={s.note}>Venue: {data.order_flow.venue} · {data.order_flow.symbol} · {data.order_flow.market_type.toUpperCase()}</Text>
+          <View style={s.row}><Text style={s.meta}>BUY VOLUME</Text><Text style={s.price}>{price(data.order_flow.buy_volume)}</Text></View>
+          <View style={s.row}><Text style={s.meta}>SELL VOLUME</Text><Text style={s.price}>{price(data.order_flow.sell_volume)}</Text></View>
+          <View style={s.row}><Text style={s.meta}>DELTA</Text><Text style={s.price}>{price(data.order_flow.delta)}</Text></View>
+          <View style={s.row}><Text style={s.meta}>CUMULATIVE DELTA · WINDOW</Text><Text style={s.price}>{price(data.order_flow.cumulative_delta)}</Text></View>
+          <Text style={s.note}>Trades analysed: {data.order_flow.trade_count} · Bid/ask: {data.order_flow.best_bid===null?"—":price(data.order_flow.best_bid)} / {data.order_flow.best_ask===null?"—":price(data.order_flow.best_ask)} · Spread: {data.order_flow.spread===null?"—":price(data.order_flow.spread)}</Text>
+          <Text style={s.meta}>Snapshot: {data.order_flow.observed_at ? new Date(data.order_flow.observed_at).toLocaleString() : "Not available"} · Exchange aggregated trades; buyer-maker flag used as aggressor-side proxy.</Text>
+        </> : <Text style={s.note}>Awaiting the first venue-specific order-flow sync. No global Forex or Gold order book is implied.</Text>}
+      </View>
       <View style={s.row}>
         <Text style={s.section}>CORE WATCHLIST</Text>
         <Text style={s.count}>{data?.instruments.length ?? 0} INSTRUMENTS</Text>

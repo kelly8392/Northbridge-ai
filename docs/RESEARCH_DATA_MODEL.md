@@ -65,6 +65,10 @@ The Market Intelligence endpoint now includes published Research outputs alongsi
 - The Research API has been deployed, but end-to-end calls using a real owner session and activated member device still need physical integration testing.
 
 
+## Order Flow research domain
+
+Order Flow is a first-class research domain. The initial adapter is explicitly Binance Spot BTCUSDT and records exchange aggregated trades plus timestamped REST order-book snapshots. The buyer-is-maker flag is used as an aggressor-side proxy; it is not an exchange-provided universal buyer/seller identity. Trade data is stored by venue, market type, symbol and venue trade ID. Book snapshots preserve bid/ask arrays and exchange sequence ID. The member view reports buy/sell volume, delta, cumulative delta over the returned sample, best bid/ask, spread and footprint buckets. A REST snapshot is a point-in-time book, not a historical order-book stream. No consolidated Forex/Gold order book is inferred.
+
 ## Research job processing
 
 The `research_jobs` table now includes attempt counters, maximum attempts, priority, retry schedule, worker lease timestamps/identity, last error and update time. The `claim_research_job(text)` database function atomically claims one eligible job with `FOR UPDATE SKIP LOCKED`; only the Supabase `service_role` can execute it. Expired worker leases can be reclaimed, and jobs at their retry limit are marked failed.

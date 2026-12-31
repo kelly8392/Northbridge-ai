@@ -20,6 +20,7 @@ Research domains:
 - Market Intelligence Research: multi-asset scanning, cross-market relationships, correlations, regimes, sessions, volatility and opportunity discovery.
 - Strategy Research: hypotheses, rule specifications, versioning, comparison, validation and deployment recommendations.
 - Risk Research: exposure, position sizing, drawdown, tail scenarios, liquidity and execution-risk modelling.
+- Order Flow Research: venue-specific executed trades, aggressor-side estimates, bid/ask volume, cumulative delta, footprint aggregation and timestamped order-book depth. Exchange-level data must never be represented as a consolidated global market. Forex and OTC Gold require suitable venue/provider-specific feeds.
 
 Research outputs must preserve source provenance, timestamps, freshness, evidence, contradictory evidence, uncertainty, limitations and invalidation conditions. Verified facts must be distinguished from AI interpretation and speculation. Missing data must remain explicitly missing; no invented prices, sources or test results.
 

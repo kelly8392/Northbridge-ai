@@ -4,7 +4,8 @@ export type ResearchDomain =
   | "quantitative"
   | "market_intelligence"
   | "strategy"
-  | "risk";
+  | "risk"
+  | "order_flow";
 
 export type ResearchStatus =
   | "draft"
@@ -56,7 +57,7 @@ export type ResearchRecord = {
 export type ResearchValidation = { valid: boolean; errors: string[] };
 
 const domains: ResearchDomain[] = [
-  "technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk",
+  "technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk", "order_flow",
 ];
 const statuses: ResearchStatus[] = [
   "draft", "in_review", "approved", "published", "rejected", "invalidated",

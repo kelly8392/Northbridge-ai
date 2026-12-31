@@ -23,6 +23,7 @@ const researchDomains=[
  {title:"Market intelligence",scope:"Multi-asset scans, regimes, correlations",status:"NOT CONNECTED"},
  {title:"Strategy research",scope:"Methodology registry, versioning, comparison",status:"NOT CONNECTED"},
  {title:"Risk research",scope:"Exposure, drawdown, scenario analysis",status:"PARTIAL · BACKTEST RISK MODEL"},
+ {title:"Order Flow research",scope:"Venue-specific trades, delta, footprint and order-book depth",status:"BINANCE SPOT DATA PIPELINE"},
 ];
 const setupExample = JSON.stringify([{
  signalTime:"2026-01-01T00:00:00.000Z",side:"long",entryZone:{low:100,high:101},stopLoss:98,takeProfit1:107,

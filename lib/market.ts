@@ -48,6 +48,7 @@ export type MarketOverview = {
   instruments: MarketInstrument[];
   sources: { id: string; source_key: string; display_name: string; is_enabled: boolean }[];
   research: MarketResearchOutput[];
+  order_flow: { venue: string; market_type: string; symbol: string; observed_at: string | null; trade_count: number; buy_volume: number; sell_volume: number; delta: number; cumulative_delta: number; best_bid: number | null; best_ask: number | null; spread: number | null; depth_imbalance: number | null; price_footprint: { price: number; buy_volume: number; sell_volume: number; delta: number }[] } | null;
 };
 
 export async function getPublicContent<T>(path: string): Promise<T> {

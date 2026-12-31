@@ -40,11 +40,11 @@ async function validateDevice(ctx: any, req: Request) {
 }
 
 const domainsByScope: Record<string, string[]> = {
-  full_ecosystem: ["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk"],
-  market_intelligence: ["technical", "market_intelligence", "risk"],
-  signals: ["technical", "quantitative", "strategy", "risk"],
+  full_ecosystem: ["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk", "order_flow"],
+  market_intelligence: ["technical", "market_intelligence", "risk", "order_flow"],
+  signals: ["technical", "quantitative", "strategy", "risk", "order_flow"],
   fundamental_news: ["fundamental"],
-  quant_lab: ["technical", "quantitative", "strategy", "risk"],
+  quant_lab: ["technical", "quantitative", "strategy", "risk", "order_flow"],
 };
 
 Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
