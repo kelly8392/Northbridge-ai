@@ -7,7 +7,12 @@ const sha256=async(value:string)=>{const d=await crypto.subtle.digest("SHA-256",
 
 async function authorizeCron(req:Request,ctx:any){
  const token=req.headers.get("x-northbridge-cron-secret")??"";
- if(token.length<40||token.length>200)return false;
+ const ip=req.headers.get("cf-connecting-ip")??req.headers.get("x-real-ip")??req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()??"unknown";
+ const bucket=await sha256("scheduled-ingestion:"+ip);
+ const {data:limit,error:limitError}=await ctx.supabaseAdmin.rpc("consume_activation_attempt",{p_bucket_hash:bucket,p_max_attempts:20,p_window_seconds:900});
+ if(limitError)throw limitError;
+ const limitRow=Array.isArray(limit)?limit[0]:limit;
+ if(!limitRow?.allowed||token.length<40||token.length>200)return false;
  const hash=await sha256(token);
  const {data,error}=await ctx.supabaseAdmin.from("cron_job_secrets").select("secret_hash").eq("job_name","scheduled-ingestion").maybeSingle();
  if(error)throw error;
