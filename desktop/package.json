@@ -24,8 +24,8 @@
     "productName": "Northbridge",
     "directories": { "output": "release" },
     "files": ["out/**/*", "package.json"],
-    "win": { "target": ["nsis", "portable"], "artifactName": "Northbridge-${version}-${target}.${ext}" },
+    "win": { "target": ["nsis", "portable"], "artifactName": "Northbridge-${version}-${arch}.${ext}" },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true },
-    "portable": { "artifactName": "Northbridge-${version}-Portable.${ext}" }
+    "portable": { "artifactName": "Northbridge-${version}-Portable-${arch}.${ext}" }
   }
 }
