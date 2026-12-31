@@ -32,19 +32,6 @@ jobs:
         with:
           node-version: 22.13.1
 
-      - name: Check required Supabase secrets
-        shell: pwsh
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:EXPO_PUBLIC_SUPABASE_URL)) {
-            throw "Add the SUPABASE_URL repository secret before running this workflow."
-          }
-          if ([string]::IsNullOrWhiteSpace($env:EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY)) {
-            throw "Add the SUPABASE_PUBLISHABLE_KEY repository secret before running this workflow."
-          }
-
       - name: Install application dependencies
         run: npm install --no-audit --no-fund
 
@@ -55,9 +42,6 @@ jobs:
         run: npm run test:engines
 
       - name: Export Northbridge desktop web app
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build:web
 
       - name: Install Electron and Windows packager
