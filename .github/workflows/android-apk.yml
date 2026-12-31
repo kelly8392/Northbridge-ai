@@ -57,4 +57,4 @@ jobs:
         run: npx expo-doctor
 
       - name: Build Android APK
-        run: eas build --platform android --profile preview --non-interactive --verbose-logs
+        run: eas build --platform android --profile preview --non-interactive --verbose-logs --clear-cache
