@@ -213,8 +213,8 @@ export default function AdminWorkspace() {
   async function syncOrderFlow() {
     setBusy(true); setMessage("");
     try {
-      const result = await ownerRequest<{ trades_received:number; trades_inserted:number; status:string; note:string }>("ingest-binance-order-flow", {symbol:"BTCUSDT"});
-      setMessage("Order Flow sync: " + result.trades_received + " aggregated trades received, " + result.trades_inserted + " new trades stored. " + result.note);
+      const result = await ownerRequest<{ symbol:string; market_type:string; trades_received:number; trades_inserted:number; status:string; note:string }>("ingest-binance-order-flow", {symbol:orderFlowSymbol.trim().toUpperCase(),market_type:orderFlowMarketType});
+      setMessage("Order Flow sync (" + result.market_type + "): " + result.symbol + " · " + result.trades_received + " aggregated trades received, " + result.trades_inserted + " new trades stored. " + result.note);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Order Flow sync failed."); }
     finally { setBusy(false); }
   }
