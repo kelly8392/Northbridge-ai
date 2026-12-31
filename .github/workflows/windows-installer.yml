@@ -1,0 +1,52 @@
+name: Build Northbridge Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "lib/**"
+      - "assets/**"
+      - "package.json"
+      - "app.json"
+      - "desktop/**"
+      - ".github/workflows/windows-installer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package.json
+
+      - name: Install application dependencies
+        run: npm install
+
+      - name: Export Northbridge for desktop
+        run: npx expo export --platform web
+
+      - name: Install Windows desktop packager
+        run: npm install --no-save electron electron-builder
+
+      - name: Build Windows installer
+        run: npx electron-builder --win nsis --x64 --config electron-builder.yml
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Northbridge-Windows-Installer
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 30
