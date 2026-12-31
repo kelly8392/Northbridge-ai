@@ -6,7 +6,7 @@ import { runBacktest } from "../lib/backtest";
 import { createMsnrEvaluator, type MsnrSetup } from "../lib/msnr";
 import { useRouter } from "expo-router";
 import { getPublicContent } from "../lib/market";
-type News={id:string;headline:string;summary:string|null;source_name:string|null;source_url:string|null;region:string|null;asset_tags:string[];impact:string|null;published_at:string|null};
+type News={id:string;headline:string;summary:string|null;source_name:string|null;source_url:string|null;region:string|null;asset_tags:string[];impact:string|null;published_at:string|null;provider_key?:string;source_language?:string|null;source_country?:string|null;provider_tone?:number|null;ingested_at?:string|null};
 type Result={news:News[]};
 type PublishedResearch={
  id:string;domain:string;subject_type:string;subject_name:string;symbol:string|null;timeframe:string|null;
@@ -51,8 +51,11 @@ export default function ResearchScreen(){
  <View style={s.row}><Text style={s.tag}>{(x.impact||"UPDATE").toUpperCase()} IMPACT</Text><Text style={s.meta}>{x.region||"Global"}</Text></View>
  <Text style={s.headline}>{x.headline}</Text><Text style={s.note}>{x.summary||"No summary supplied."}</Text>
  <Text style={s.meta}>{x.source_name||"Source not specified"}{x.published_at?" · "+new Date(x.published_at).toLocaleString():""}</Text>
+ {!!x.source_url&&<Pressable onPress={()=>Linking.openURL(x.source_url!)}><Text style={s.domainStatus}>READ ORIGINAL PUBLISHER ↗</Text></Pressable>}
+ {!!x.provider_key&&<Text style={s.meta}>Indexed via {x.provider_key.toUpperCase()}{x.source_language?" · "+x.source_language:""}{x.provider_tone!==null&&x.provider_tone!==undefined?" · GDELT tone "+x.provider_tone:""}</Text>}
  {!!x.asset_tags?.length&&<Text style={s.tags}>{x.asset_tags.join("  ·  ")}</Text>}
  </View>)}
+ <Text style={s.meta}>Global headlines indexed by GDELT DOC 2.0. Headlines and links only; follow the publisher for full reporting. Attribution: gdeltproject.org.</Text>
  <Text style={s.section}>PUBLISHED RESEARCH OUTPUTS</Text>
  {researchError?<Text style={s.error}>{researchError}</Text>:records.length===0?<View style={s.card}><Text style={s.cardTitle}>No approved research published</Text><Text style={s.note}>Research records will appear here after source attribution, review and publication. Drafts remain private to the owner workspace.</Text></View>:records.map(record=><View key={record.id} style={s.card}>
  <View style={s.row}><Text style={s.tag}>{record.domain.replaceAll("_"," ").toUpperCase()}</Text><Text style={s.meta}>{record.quality_label.toUpperCase()} QUALITY</Text></View>

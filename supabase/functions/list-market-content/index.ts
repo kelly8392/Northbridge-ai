@@ -43,7 +43,7 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
    if(error)return Response.json({error:"Could not load market signals."},{status:500});out.signals=data??[];
   }
   if((section==="all"||section==="news")&&canResearch){
-   const {data,error}=await ctx.supabaseAdmin.from("market_news").select("id,headline,summary,source_name,source_url,region,asset_tags,impact,published_at").not("published_at","is",null).order("published_at",{ascending:false}).limit(100);
+   const {data,error}=await ctx.supabaseAdmin.from("market_news").select("id,headline,summary,source_name,source_url,region,asset_tags,impact,published_at,provider_key,source_language,source_country,provider_tone,ingested_at").not("published_at","is",null).order("published_at",{ascending:false}).limit(100);
    if(error)return Response.json({error:"Could not load market news."},{status:500});out.news=data??[];
   }
   if(section==="all"&&!canSignals&&!canResearch)return Response.json({error:"Your licence does not include market content."},{status:403});

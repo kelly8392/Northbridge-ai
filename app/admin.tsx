@@ -189,6 +189,15 @@ export default function AdminWorkspace() {
     finally { setBusy(false); }
   }
 
+  async function syncGdeltNews() {
+    setBusy(true); setMessage("");
+    try {
+      const result = await ownerRequest<{ provider:string; articles_received:number; articles_inserted:number; status:string; attribution:string }>("ingest-gdelt-news", {});
+      setMessage(result.provider + " sync: " + result.articles_received + " headlines scanned, " + result.articles_inserted + " new headlines stored. " + result.attribution);
+    } catch (e) { setMessage(e instanceof Error ? e.message : "News ingestion failed."); }
+    finally { setBusy(false); }
+  }
+
   async function syncOrderFlow() {
     setBusy(true); setMessage("");
     try {
@@ -258,6 +267,8 @@ export default function AdminWorkspace() {
         <Text style={s.label}>PUBLICATION STATE</Text><Choice values={["draft", "active"]} selected={signalStatus} onSelect={setSignalStatus} />
       </> : module === "news" ? <>
         <Text style={s.section}>ADD FUNDAMENTAL NEWS</Text>
+        <Text style={s.helper}>Automated global headline feed. GDELT provides headlines and source links, not full article text or verified market-impact labels.</Text>
+        <Pressable onPress={syncGdeltNews} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC GDELT MARKET NEWS</Text></Pressable>
         <Field label="HEADLINE" value={headline} onChangeText={setHeadline} placeholder="News headline" />
         <Field label="SUMMARY / MARKET IMPLICATION" value={summary} onChangeText={setSummary} placeholder="Explain what happened and why markets may care..." multiline />
         <Field label="SOURCE NAME" value={sourceName} onChangeText={setSourceName} placeholder="Official source / publication" />
