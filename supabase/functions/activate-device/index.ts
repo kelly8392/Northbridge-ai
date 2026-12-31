@@ -1,6 +1,14 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "npm:@supabase/server@1";
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (body: unknown, status = 200, extraHeaders: Record<string,string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", ...extraHeaders } });
+
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -11,14 +19,15 @@ function randomToken(): string {
 }
 
 Deno.serve(withSupabase({ auth: "publishable" }, async (req, ctx) => {
-  if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405 });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   try {
     const body = await req.json();
     const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
     const deviceId = typeof body.device_id === "string" ? body.device_id.trim() : "";
     const deviceLabel = typeof body.device_label === "string" ? body.device_label.slice(0, 120) : null;
     if (!/^[A-Z0-9-]{12,64}$/.test(code) || deviceId.length < 16 || deviceId.length > 200) {
-      return Response.json({ error: "A valid activation code and device identifier are required." }, { status: 400 });
+      return reply({ error: "A valid activation code and device identifier are required." }, { status: 400 });
     }
 
     const deviceHash = await sha256(deviceId);
@@ -38,9 +47,7 @@ Deno.serve(withSupabase({ auth: "publishable" }, async (req, ctx) => {
       const limit = Array.isArray(result.data) ? result.data[0] : result.data;
       if (!limit?.allowed) {
         const retry = Number(limit?.retry_after_seconds) || 900;
-        return new Response(JSON.stringify({ error: "Too many activation attempts. Try again later." }), {
-          status: 429, headers: { "Content-Type": "application/json", "Retry-After": String(retry) },
-        });
+        return reply({ error: "Too many activation attempts. Try again later." }, 429, { "Retry-After": String(retry) });
       }
     }
 
