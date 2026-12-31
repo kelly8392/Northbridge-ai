@@ -11,7 +11,7 @@ The current Quant Lab screen in `app/research.tsx` supports:
 - Configuring initial capital, risk percentage, spread, slippage and commission.
 - Running the deterministic backtest and inspecting summary metrics and individual trade outcomes.
 
-Imported data is not yet persisted as a reusable dataset. This is a research prototype, not a complete Quant Lab.
+Historical CSV datasets can now be saved to a private, device-bound Quant Lab library and loaded again after a restart. Persistent imports are limited to 20,000 candles per dataset. The API validates OHLCV values and timestamp order on the server, stores data in ordered 250-candle chunks, and verifies the stored candle count when loading. The database is not directly exposed to client roles; access is mediated by the Northbridge activation session and Quant Lab licence scope. Backtest runs and their trade-by-trade reports are still session-only and are not yet persisted.
 
 ## Backtest inputs and outputs
 
@@ -55,7 +55,7 @@ The CSV parser supports common time/date and OHLCV column aliases, quoted fields
 
 ## Not modelled yet
 
-- Persistent dataset storage, ingestion workers or licensed live/historical market-data adapters.
+- Provider-driven historical ingestion, licensed live/historical market-data adapters, dataset deletion/versioning and durable backtest-run reports.
 - A visual strategy builder or general multi-method strategy registry.
 - Partial exits, pyramiding, multi-position portfolios, swaps/funding, margin, leverage liquidation, variable spreads or broker-specific fill logic.
 - Walk-forward testing, Monte Carlo, optimisation, regime analysis or comprehensive overfitting diagnostics.

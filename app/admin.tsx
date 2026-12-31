@@ -37,6 +37,7 @@ export default function AdminWorkspace() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [symbol, setSymbol] = useState("XAUUSD");
+  const [orderFlowMarketType, setOrderFlowMarketType] = useState("spot");
   const [direction, setDirection] = useState("buy");
   const [timeframe, setTimeframe] = useState("H1");
   const [entryMin, setEntryMin] = useState("");
@@ -211,8 +212,8 @@ export default function AdminWorkspace() {
   async function syncOrderFlow() {
     setBusy(true); setMessage("");
     try {
-      const result = await ownerRequest<{ trades_received:number; trades_inserted:number; status:string; note:string }>("ingest-binance-order-flow", {symbol:"BTCUSDT"});
-      setMessage("Order Flow sync: " + result.trades_received + " aggregated trades received, " + result.trades_inserted + " new trades stored. " + result.note);
+      const result = await ownerRequest<{ symbol:string; market_type:string; trades_received:number; trades_inserted:number; status:string; note:string }>("ingest-binance-order-flow", {symbol:"BTCUSDT",market_type:orderFlowMarketType});
+      setMessage("Order Flow sync (" + result.market_type + "): " + result.symbol + " · " + result.trades_received + " aggregated trades received, " + result.trades_inserted + " new trades stored. " + result.note);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Order Flow sync failed."); }
     finally { setBusy(false); }
   }
@@ -242,7 +243,7 @@ export default function AdminWorkspace() {
   }
 
   const tabs: { key: Module; title: string; sub: string }[] = [
-    { key: "market", title: "Market data", sub: "Sync public BTC spot candles" },
+    { key: "market", title: "Market data", sub: "Sync spot candles and venue-specific order flow" },
     { key: "signals", title: "Signals", sub: "Create structured trade ideas" },
     { key: "news", title: "Fundamental news", sub: "Publish market developments" },
     { key: "education", title: "Education", sub: "Admin-only learning content" },
@@ -261,7 +262,9 @@ export default function AdminWorkspace() {
         <Text style={s.helper}>This first live adapter retrieves public Binance Spot BTCUSDT candles across 1m, 5m, 15m, 1h, 4h and 1d. It is spot-market data, not a futures, CFD or broker quote.</Text>
         <Text style={s.helper}>Gold and major FX feeds remain disabled until a provider with the correct redistribution rights is configured. No placeholder prices are used.</Text>
         <Pressable onPress={syncMarketData} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC BTCUSDT SPOT DATA</Text></Pressable>
-        <Pressable onPress={syncOrderFlow} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC BTCUSDT ORDER FLOW</Text></Pressable>
+        <Text style={s.section}>ORDER FLOW · BINANCE</Text>
+        <Text style={s.label}>MARKET TYPE</Text><Choice values={["spot", "perpetual"]} selected={orderFlowMarketType} onSelect={setOrderFlowMarketType} />
+        <Pressable onPress={syncOrderFlow} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC BTCUSDT {orderFlowMarketType.toUpperCase()} ORDER FLOW</Text></Pressable>
       </> : module === "signals" ? <>
         <Text style={s.section}>PUBLISH A MARKET SIGNAL</Text>
         <Field label="INSTRUMENT" value={symbol} onChangeText={setSymbol} placeholder="XAUUSD" />

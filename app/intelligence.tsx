@@ -71,6 +71,19 @@ export default function IntelligenceScreen() {
           {data.order_flow.price_footprint.slice(0,5).map(level=><View key={level.price} style={s.row}><Text style={s.meta}>{price(level.price)}</Text><Text style={s.meta}>Buy {price(level.buy_volume)} · Sell {price(level.sell_volume)} · Δ {price(level.delta)}</Text></View>)}
         </> : <Text style={s.note}>Awaiting the first venue-specific order-flow sync. No global Forex or Gold order book is implied.</Text>}
       </View>
+      <View style={s.card}>
+        <Text style={s.cardTitle}>ORDER FLOW INTELLIGENCE · BINANCE USD-M PERPETUAL</Text>
+        {data?.order_flow_perpetual ? <>
+          <Text style={s.note}>Venue: {data.order_flow_perpetual.venue} · {data.order_flow_perpetual.symbol} · USD-M perpetual contract</Text>
+          <View style={s.row}><Text style={s.meta}>BUY VOLUME</Text><Text style={s.price}>{price(data.order_flow_perpetual.buy_volume)}</Text></View>
+          <View style={s.row}><Text style={s.meta}>SELL VOLUME</Text><Text style={s.price}>{price(data.order_flow_perpetual.sell_volume)}</Text></View>
+          <View style={s.row}><Text style={s.meta}>DELTA</Text><Text style={s.price}>{price(data.order_flow_perpetual.delta)}</Text></View>
+          <View style={s.row}><Text style={s.meta}>CUMULATIVE DELTA · WINDOW</Text><Text style={s.price}>{price(data.order_flow_perpetual.cumulative_delta)}</Text></View>
+          <Text style={s.note}>Trades analysed: {data.order_flow_perpetual.trade_count} · Bid/ask: {data.order_flow_perpetual.best_bid===null?"—":price(data.order_flow_perpetual.best_bid)} / {data.order_flow_perpetual.best_ask===null?"—":price(data.order_flow_perpetual.best_ask)}</Text>
+          <Text style={s.meta}>Snapshot: {data.order_flow_perpetual.observed_at ? new Date(data.order_flow_perpetual.observed_at).toLocaleString() : "Not available"} · Aggressor-side proxy from Binance aggregate trades.</Text>
+          <Text style={s.meta}>This is Binance USD-M perpetual activity only. It is not consolidated market flow; funding, liquidation and cross-exchange positioning are not included.</Text>
+        </> : <Text style={s.note}>No Binance BTCUSDT USD-M perpetual sync has been recorded. Run the owner-controlled Order Flow sync with market_type set to perpetual.</Text>}
+      </View>
       <View style={s.row}>
         <Text style={s.section}>CORE WATCHLIST</Text>
         <Text style={s.count}>{data?.instruments.length ?? 0} INSTRUMENTS</Text>

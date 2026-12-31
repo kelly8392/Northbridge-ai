@@ -62,3 +62,42 @@ This note records verified repository, CI, Supabase and Vercel findings from the
 ## Release rule
 
 Do not mark a component production-complete merely because its screen, database table or Edge Function exists. Require a successful end-to-end test with current data, correct permissions, recorded outputs and a verified release artifact.
+
+
+## Follow-up implementation — 31 December 2026
+
+The following changes were made after the initial audit. They supersede the earlier Quant Lab, Order Flow and activation-rate-limit status above where noted.
+
+### Quant Lab persistence
+- Added `quant_datasets` and `quant_dataset_chunks` with device ownership, RLS, no direct anon/authenticated table grants and service-role-only data access.
+- Added the `quant-datasets` Edge Function. It validates the active device session and Quant Lab licence scope, validates ascending OHLCV candles, stores 250-candle chunks, and checks the content fingerprint and row count when loading.
+- Connected the Research screen to save and reload datasets. Persistent imports are capped at 20,000 candles. Backtest-run history, dataset deletion/versioning and provider-driven historical imports remain outstanding.
+- Applied migration `20261231015240_quant_dataset_persistence`; its repository filename now matches the hosted migration history.
+- Deployed `quant-datasets` as ACTIVE version 1.
+
+### Order Flow
+- Extended the owner-triggered Binance adapter to keep Spot and USD-M perpetual BTCUSDT trades and book snapshots separate.
+- Added a market-type selector in the owner admin workspace and a distinct perpetual summary in Market Intelligence.
+- Deployed `ingest-binance-order-flow` version 2 and `get-market-overview` version 8.
+- This remains REST snapshot ingestion, not a WebSocket stream. Funding, open interest, liquidations, other symbols, other venues, OTC Gold and Forex feeds are not connected. Production tables still contained zero order-flow rows at the follow-up check.
+
+### Activation security
+- Added an atomic, service-role-only activation rate-limit RPC and hashed rate-limit buckets. The deployed activation endpoint now limits attempts to 5 per device and 20 per source IP in a 15-minute window.
+- Verified the database function sequentially: attempts 1–5 allowed, attempt 6 blocked. Test rows were removed.
+- Confirmed `claim_license_device` locks the licence row and enforces the device cap transactionally; execute permission is restricted to service_role.
+- Applied migration `20261231015341_activation_rate_limits`; the repository filename now matches hosted migration history.
+- Deployed `activate-device` as ACTIVE version 4.
+- Supabase leaked-password protection remains disabled. Web credentials remain in browser session storage rather than a tested HttpOnly-cookie gateway. Physical-device and full permission tests remain pending.
+
+### Hosted schema and data checks
+- Supabase now records 15 migrations, including the two follow-up migrations.
+- The three new tables have RLS enabled. Direct SELECT privileges for anon and authenticated are false; service_role SELECT is true.
+- Current data counts remain zero for market candles, market news, order-flow trades, order-book snapshots, research-agent runs, Quant Lab datasets and Quant Lab chunks. A successful function deployment is not evidence that ingestion or a user workflow has completed.
+
+### CI and release status
+- Changes are collected in [Pull Request #3](https://github.com/kelly8392/Northbridge-ai/pull/3).
+- A clean mobile-check workflow run is still pending; earlier runs were cancelled while the branch was being updated, and one earlier run remained stuck in progress.
+- Vercel reported deployment rate-limited for 24 hours. No new production deployment or promotion was performed.
+- The OpenAI research secret is still not configured in Supabase Edge Function secrets. No real multi-agent research run has been completed.
+- The Windows desktop build fix still requires a fresh successful CI run and installer artifact.
+

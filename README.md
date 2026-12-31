@@ -17,7 +17,7 @@ Access is controlled through owner-issued activation licences. There is no publi
 
 **Market data foundation:** Supabase instrument registry, provider mapping, OHLCV candle storage and feed-health tables are deployed with RLS. The licence-gated `get-market-overview` endpoint is deployed. No live provider is configured yet, so the app correctly shows no fabricated prices.
 
-**Quantitative Research:** A deterministic OHLCV backtest core now models next-bar entries, stop/target exits, position sizing, spread, slippage, commission and key performance metrics. Six backtest tests pass. The engine is not yet connected to historical-data import or a finished Quant Lab screen.
+**Quantitative Research:** A deterministic OHLCV backtest core now models next-bar entries, stop/target exits, position sizing, spread, slippage, commission and key performance metrics. Six backtest tests pass. The engine is integrated into the Research screen's analyst-annotated MSNR Quant Lab. CSV imports are validated and can be saved to a private, activation-device-bound dataset library (up to 20,000 candles per dataset). Backtest run reports are still session-only.
 
 **Signal risk controls:** Active BUY/SELL signals are validated against the full entry zone, stop-loss, TP1/TP2 and a conservative minimum 1:2 TP1 risk/reward. The admin workspace calculates the ratio and rejects invalid active signals; the member screen flags invalid legacy signals.
 
@@ -71,10 +71,10 @@ npx expo-doctor
 ## Current limitations
 
 - The app has not yet been installed and tested on a physical Android device. A cloud APK build is in progress; a successful cloud build still requires physical-phone verification.
-- Live market prices, chart scanning, AI analysis and news ingestion are not yet connected to external data providers. Market overview currently reads only validated candles already ingested into Supabase.
+- Public Binance Spot candle, Binance Spot/USD-M perpetual order-flow and GDELT ingestion endpoints are deployed. They are owner-triggered snapshots, not continuous streams, and no live rows have yet been verified in the production tables. Gold/FX market-data feeds and the OpenAI research provider still require configuration.
 - Signals are published by administrators and are view-only. Broker linking and automated execution are not implemented.
-- The Quantitative Research Lab UI and historical data import remain to be built. A generic backtest calculation core exists but is not yet integrated into the app or fed by historical datasets.
+- Quant Lab currently supports CSV import, server-validated persistent datasets, reload from the device-bound library and deterministic MSNR backtesting. Provider-sourced historical data, dataset deletion/versioning, and persistent backtest reports remain outstanding.
 - Education currently accepts hosted resource links. Direct PDF/video uploads require Supabase Storage integration.
 - The owner console and admin workspace have not yet been tested through a successful physical-device owner login. EAS profiles are configured, but an Android APK/AAB has not yet been built.
-- Activation-code rate limiting and transactional enforcement of simultaneous device limits must be completed before public distribution.
+- Activation attempts are limited to 5 per hashed device and 20 per hashed source IP per 15 minutes. Device limits are enforced transactionally. Alerting, concurrency testing and physical-device end-to-end security testing remain required before public distribution.
 - Never add a Supabase secret key to this repository or the mobile app. The publishable key is intentionally public; privileged access remains server-side.

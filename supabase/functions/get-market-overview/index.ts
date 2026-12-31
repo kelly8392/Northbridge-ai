@@ -109,6 +109,17 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
     const flowSummary = (flowTrades??[]).length
       ? {venue:"Binance",market_type:"spot",symbol:"BTCUSDT",...buildOrderFlowSummary(flowTrades,bookRows?.[0]??null,10)}
       : null;
+    const { data: perpetualTrades, error: perpetualTradesError } = await ctx.supabaseAdmin.from("order_flow_trades")
+      .select("price,quantity,buyer_is_maker,event_time").eq("venue","binance").eq("market_type","perpetual").eq("symbol","BTCUSDT")
+      .order("event_time",{ascending:false}).limit(1000);
+    if(perpetualTradesError)throw perpetualTradesError;
+    const { data: perpetualBooks, error: perpetualBookError } = await ctx.supabaseAdmin.from("order_book_snapshots")
+      .select("bids,asks,event_time,sequence_id").eq("venue","binance").eq("market_type","perpetual").eq("symbol","BTCUSDT")
+      .order("event_time",{ascending:false}).limit(1);
+    if(perpetualBookError)throw perpetualBookError;
+    const flowSummaryPerpetual = (perpetualTrades??[]).length
+      ? {venue:"Binance",market_type:"perpetual",symbol:"BTCUSDT",...buildOrderFlowSummary(perpetualTrades,perpetualBooks?.[0]??null,10)}
+      : null;
 
     return Response.json({
       generated_at: new Date().toISOString(),
@@ -117,6 +128,7 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       sources: enrichedSources,
       research: research ?? [],
       order_flow: flowSummary,
+      order_flow_perpetual: flowSummaryPerpetual,
     });
   } catch (error) {
     console.error("market overview error", error);
