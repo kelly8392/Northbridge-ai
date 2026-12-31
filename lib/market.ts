@@ -52,13 +52,21 @@ export type MarketResearchOutput = {
   sources: { source_key: string; publisher: string; url: string | null; published_at: string | null; retrieved_at: string; dataset_version: string | null }[];
 };
 
+export type OrderFlowSummary = {
+  venue: string; market_type: string; symbol: string; observed_at: string | null; trade_count: number;
+  buy_volume: number; sell_volume: number; delta: number; cumulative_delta: number;
+  best_bid: number | null; best_ask: number | null; spread: number | null; depth_imbalance: number | null;
+  price_footprint: { price: number; buy_volume: number; sell_volume: number; delta: number }[];
+};
+
 export type MarketOverview = {
   generated_at: string;
   data_status: "available" | "awaiting_market_data" | "provider_not_configured";
   instruments: MarketInstrument[];
   sources: { id: string; source_key: string; display_name: string; is_enabled: boolean; health?: { status: string; last_success_at: string | null; last_error: string | null; updated_at: string } | null }[];
   research: MarketResearchOutput[];
-  order_flow: { venue: string; market_type: string; symbol: string; observed_at: string | null; trade_count: number; buy_volume: number; sell_volume: number; delta: number; cumulative_delta: number; best_bid: number | null; best_ask: number | null; spread: number | null; depth_imbalance: number | null; price_footprint: { price: number; buy_volume: number; sell_volume: number; delta: number }[] } | null;
+  order_flow: OrderFlowSummary | null;
+  order_flow_perpetual: OrderFlowSummary | null;
 };
 
 export async function getPublicContent<T>(path: string): Promise<T> {
