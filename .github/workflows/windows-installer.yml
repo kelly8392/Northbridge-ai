@@ -2,60 +2,67 @@ name: Build Northbridge Windows Installer
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "app/**"
-      - "lib/**"
-      - "assets/**"
-      - "package.json"
-      - "app.json"
-      - "desktop/**"
-      - ".github/workflows/windows-installer.yml"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: northbridge-windows-installer
+  cancel-in-progress: false
 
 jobs:
   build-windows:
+    name: Build Windows .exe installer
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - name: Check out source
+      - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: package.json
+          # README requires Node.js 22.13 or later.
+          node-version: 22.13.1
+
+      - name: Check required Supabase secrets
+        shell: pwsh
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:EXPO_PUBLIC_SUPABASE_URL)) {
+            throw "Add the SUPABASE_URL repository secret before running this workflow."
+          }
+          if ([string]::IsNullOrWhiteSpace($env:EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY)) {
+            throw "Add the SUPABASE_PUBLISHABLE_KEY repository secret before running this workflow."
+          }
 
       - name: Install application dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
-      - name: Export Northbridge for desktop
-        run: npx expo export --platform web
+      - name: Type-check application
+        run: npm run typecheck
 
-      - name: Install Windows desktop packager
-        run: npm install --no-save electron electron-builder
+      - name: Run application engine tests
+        run: npm run test:engines
+
+      - name: Export Northbridge desktop web app
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build:web
+
+      - name: Install Electron and Windows packager
+        run: npm install --no-save --no-audit --no-fund electron electron-builder
 
       - name: Build Windows installer
         run: npx electron-builder --win nsis --x64 --config electron-builder.yml --publish never
 
-      - name: Upload installer artifact
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
           name: Northbridge-Windows-Installer
           path: release/*.exe
           if-no-files-found: error
           retention-days: 30
-
-      - name: Publish public Windows release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: northbridge-windows-latest
-          name: Northbridge for Windows
-          body: "Northbridge Windows desktop installer. Download the .exe asset below, run it, and follow the setup wizard."
-          files: release/*.exe
-          make_latest: true
