@@ -13,7 +13,7 @@ Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
   const body=await req.json().catch(()=>({})),symbol=typeof body.symbol==="string"?body.symbol.trim().toUpperCase():"BTCUSDT";
   if(body.market_type!==undefined&&!["spot","perpetual"].includes(body.market_type))return reply({error:"market_type must be spot or perpetual."},400);
   const marketType=body.market_type==="perpetual"?"perpetual":"spot";
-  if(!/^[A-Z0-9]{4,20}$/.test(symbol))return reply({error:"A valid exchange symbol is required."},400);
+  if(symbol!=="BTCUSDT")return reply({error:"The initial venue adapter supports BTCUSDT only. Additional symbol adapters are not enabled yet."},400);
   const apiBase=marketType==="perpetual"?"https://fapi.binance.com/fapi/v1":"https://data-api.binance.vision/api/v3";
   const {data:run,error:runError}=await ctx.supabaseAdmin.from("order_flow_sync_runs").insert({venue:"binance",market_type:marketType,symbol,status:"offline"}).select("id").single();
   if(runError)throw runError;runId=run.id;
