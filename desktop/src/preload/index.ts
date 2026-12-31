@@ -5,7 +5,7 @@ contextBridge.exposeInMainWorld("northbridge", {
   readSession: () => ipcRenderer.invoke("session:read") as Promise<{ token?: string; scope?: string }>,
   saveSession: (value: { token: string; scope: string }) => ipcRenderer.invoke("session:write", value) as Promise<void>,
   clearSession: () => ipcRenderer.invoke("session:clear") as Promise<void>,
-  version: process.env.npm_package_version ?? "0.1.0"
+  openExternal: (url: string) => ipcRenderer.invoke("shell:openExternal", url) as Promise<void>,\n  version: process.env.npm_package_version ?? "0.1.0"
 });
 
 declare global {
