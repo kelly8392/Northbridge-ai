@@ -132,6 +132,9 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
   const [market,orderFlow,news]=await Promise.allSettled([syncMarketData(ctx),syncOrderFlow(ctx),syncNews(ctx)]);
   const results={market_data:market.status==="fulfilled"?market.value:{status:"offline",error:String(market.reason)},order_flow:orderFlow.status==="fulfilled"?orderFlow.value:{status:"offline",error:String(orderFlow.reason)},news:news.status==="fulfilled"?news.value:{status:"offline",error:String(news.reason)}};
   const failed=[market,orderFlow,news].filter(x=>x.status==="rejected").length;
-  return reply({status:failed===0?"healthy":"degraded",completed_at:new Date().toISOString(),results},failed===3?502:200);
+  const componentsHealthy=market.status==="fulfilled"&&market.value.status==="healthy"
+    &&orderFlow.status==="fulfilled"&&orderFlow.value.every((item:any)=>item.status==="healthy")
+    &&news.status==="fulfilled"&&news.value.status==="healthy";
+  return reply({status:componentsHealthy?"healthy":"degraded",completed_at:new Date().toISOString(),results},failed===3?502:200);
  }catch(error){console.error("scheduled ingestion error",error);return reply({error:"Scheduled ingestion failed."},500);}
 }));
