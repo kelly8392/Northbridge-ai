@@ -20,7 +20,7 @@ type SavedDataset={id:string;name:string;symbol:string;timeframe:string;candle_c
 const researchDomains=[
  {title:"Technical research",scope:"MSNR / Alchemist, price action, structure",status:"ANNOTATED MSNR PROTOTYPE"},
  {title:"Fundamental research",scope:"News, macro events, central-bank policy",status:"CURATED NEWS FEED"},
- {title:"Quantitative research",scope:"Historical data, backtests, performance statistics",status:"CSV + BACKTEST PROTOTYPE"},
+ {title:"Quantitative research",scope:"Historical data, backtests, performance statistics",status:"PERSISTENT CSV + BACKTEST"},
  {title:"Market intelligence",scope:"Multi-asset scans, regimes, correlations",status:"NOT CONNECTED"},
  {title:"Strategy research",scope:"Methodology registry, versioning, comparison",status:"NOT CONNECTED"},
  {title:"Risk research",scope:"Exposure, drawdown, scenario analysis",status:"PARTIAL · BACKTEST RISK MODEL"},
