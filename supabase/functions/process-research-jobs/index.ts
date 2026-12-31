@@ -116,7 +116,6 @@ Deno.serve(withSupabase({auth:"user"}, async (req,ctx) => {
         const {error:deleteError}=await ctx.supabaseAdmin.from("research_records").delete().eq("id",existingRecord.id);
         if(deleteError)throw deleteError;
       }
-      const researchInput={domain:input.domain,subject_type:input.subject_type,subject_name:input.subject_name,symbol:input.symbol??null,timeframe:input.timeframe??null,observed_at:input.observed_at??now,methodology:method,domain_guidance:domainGuidance[input.domain],source_material:sources.map((s:any)=>({source_key:s.source_key,publisher:s.publisher,url:s.url,published_at:s.published_at??null,excerpt:s.excerpt})),additional_context:input.context??null};
       const sourceMaterial=sources.map((s:any)=>({source_key:s.source_key,publisher:s.publisher,url:s.url,published_at:s.published_at??null,excerpt:s.excerpt}));
       const researchInput={domain:input.domain,subject_type:input.subject_type,subject_name:input.subject_name,symbol:input.symbol??null,timeframe:input.timeframe??null,observed_at:input.observed_at??now,methodology:method,domain_guidance:domainGuidance[input.domain],source_material:sourceMaterial,additional_context:input.context??null};
       const extraction=await runResearchAgent(ctx,job.id,"evidence_extractor",model,apiKey,
