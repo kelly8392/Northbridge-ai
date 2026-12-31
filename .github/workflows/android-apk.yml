@@ -55,7 +55,6 @@ jobs:
 
       - name: Run Expo Doctor diagnostics
         run: npx expo-doctor
-        continue-on-error: true
 
       - name: Build Android APK
-        run: eas build --platform android --profile preview --non-interactive
+        run: eas build --platform android --profile preview --non-interactive --verbose-logs
