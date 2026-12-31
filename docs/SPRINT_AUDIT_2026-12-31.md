@@ -143,3 +143,8 @@ Follow-up table counts:
 ### Quant Lab persistence end-to-end verification
 
 A temporary Quant Lab licence/device session was created and used against the deployed quant-datasets Edge Function. The save request returned HTTP 200; the subsequent load request returned HTTP 200 with all 50 BTCUSDT 1-minute candles and passed the stored SHA-256 content-fingerprint check. The temporary dataset, chunks, licence, device, session and response records were deleted. This validates server-side save/load and licence/device scoping; a real customer UI session on physical Android/desktop remains pending.
+
+
+### First scheduled cron run confirmed
+
+At 02:15 UTC on 31 December 2026, Supabase Cron recorded the scheduled-ingestion job as succeeded. Its pg_net response was HTTP 200 and overall status healthy. It processed 3,000 candles, received 1,000 Spot and 1,000 perpetual aggregate trades, and scanned 85 official RSS records without creating duplicates. Post-run counts were 3,016 candles, 185 news records, 10,000 Order Flow trades and 10 book snapshots. All 30 public tables retained RLS, with no direct anon/authenticated SELECT grants.
