@@ -62,7 +62,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
       - run: npm install
       - run: npm run typecheck
       - run: npx expo prebuild --platform android --non-interactive --no-install
