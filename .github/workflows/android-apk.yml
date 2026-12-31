@@ -57,4 +57,4 @@ jobs:
         run: npx expo-doctor
 
       - name: Build Android APK
-        run: eas build --platform android --profile preview --non-interactive --verbose-logs --clear-cache --message "Northbridge SDK 58 compatible Reanimated 4.7.1 and Worklets 0.13.3"
+        run: eas build --platform android --profile preview --non-interactive --verbose-logs --clear-cache --message "Northbridge Quant Lab persistence, Spot/perpetual Order Flow and activation hardening"
