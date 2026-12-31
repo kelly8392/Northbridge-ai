@@ -14,7 +14,7 @@ on:
       - ".github/workflows/windows-installer.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
@@ -43,10 +43,19 @@ jobs:
       - name: Build Windows installer
         run: npx electron-builder --win nsis --x64 --config electron-builder.yml --publish never
 
-      - name: Upload installer
+      - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: Northbridge-Windows-Installer
           path: release/*.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish public Windows release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: northbridge-windows-latest
+          name: Northbridge for Windows
+          body: "Northbridge Windows desktop installer. Download the .exe asset below, run it, and follow the setup wizard."
+          files: release/*.exe
+          make_latest: true
