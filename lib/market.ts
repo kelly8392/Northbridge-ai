@@ -80,3 +80,21 @@ export async function getPublicContent<T>(path: string): Promise<T> {
 export function getMarketOverview(): Promise<MarketOverview> {
   return getPublicContent<MarketOverview>("get-market-overview");
 }
+
+export async function postPublicContent<T>(path: string, body: unknown): Promise<T> {
+  const { accessToken, deviceId } = await getStoredAccessCredentials();
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/${path}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      "Content-Type": "application/json",
+      "x-northbridge-session": accessToken,
+      "x-northbridge-device": deviceId,
+    },
+    body: JSON.stringify(body),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.error || "The request could not be completed.");
+  return payload as T;
+}

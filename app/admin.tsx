@@ -60,6 +60,10 @@ export default function AdminWorkspace() {
   const [eduDescription, setEduDescription] = useState("");
   const [eduType, setEduType] = useState("video");
   const [eduUrl, setEduUrl] = useState("");
+  const [eduCourseId, setEduCourseId] = useState("");
+  const [eduLessonOrder, setEduLessonOrder] = useState("1");
+  const [eduDuration, setEduDuration] = useState("");
+  const [eduObjectives, setEduObjectives] = useState("[]");
   const [publishEducation, setPublishEducation] = useState(false);
   const [researchDomain, setResearchDomain] = useState("technical");
   const [researchMethodId, setResearchMethodId] = useState("alchemist-msnr");
@@ -117,11 +121,17 @@ export default function AdminWorkspace() {
         if (!eduTitle.trim()) throw new Error("Enter a content title.");
         if (!eduUrl.trim()) throw new Error("Add a public content URL for now. Direct file uploads will be added with storage integration.");
         if (!/^https?:\/\//i.test(eduUrl)) throw new Error("Content URL must begin with https:// or http://.");
-        await ownerRequest("manage-education", {
+        const objectives = JSON.parse(eduObjectives);
+        if (!Array.isArray(objectives)) throw new Error("Learning objectives must be a JSON array.");
+        const saved = await ownerRequest<{item:{id:string;content_type:string}}>("manage-education", {
           action: "save", title: eduTitle, description: eduDescription, content_type: eduType,
           external_url: eduUrl, is_published: publishEducation,
+          course_id: eduType === "course" ? null : eduCourseId.trim() || null,
+          lesson_order: Number(eduLessonOrder), duration_minutes: eduDuration.trim() ? Number(eduDuration) : null,
+          learning_objectives: objectives,
         });
-        setMessage(publishEducation ? "Education resource published." : "Education resource saved as a draft.");
+        if (eduType === "course") { setEduCourseId(saved.item.id); setMessage("Course saved. Its ID is ready for attaching lessons: " + saved.item.id); }
+        else setMessage(publishEducation ? "Education resource published." : "Education resource saved as a draft.");
         setEduTitle(""); setEduDescription(""); setEduUrl("");
       } else if (module === "research") {
         if (!researchSubject.trim() || !researchThesis.trim()) throw new Error("Enter a research subject and thesis.");
@@ -283,6 +293,10 @@ export default function AdminWorkspace() {
         <Field label="DESCRIPTION" value={eduDescription} onChangeText={setEduDescription} placeholder="What members will learn..." multiline />
         <Text style={s.label}>CONTENT TYPE</Text><Choice values={types} selected={eduType} onSelect={setEduType} />
         <Field label="CONTENT URL" value={eduUrl} onChangeText={setEduUrl} placeholder="https://... (video, PDF or article link)" />
+        <Field label="COURSE ID (FOR LESSONS)" value={eduCourseId} onChangeText={setEduCourseId} placeholder="Create a course first; ID is filled automatically" />
+        <Field label="LESSON ORDER" value={eduLessonOrder} onChangeText={setEduLessonOrder} placeholder="1" keyboardType="numeric" />
+        <Field label="DURATION (MINUTES)" value={eduDuration} onChangeText={setEduDuration} placeholder="Optional" keyboardType="numeric" />
+        <Field label="LEARNING OBJECTIVES JSON" value={eduObjectives} onChangeText={setEduObjectives} placeholder='["Understand support and resistance"]' multiline />
         <Text style={s.helper}>This first version accepts hosted links. Secure in-app PDF/video uploads require a separate storage integration.</Text>
         <Text style={s.label}>PUBLISH NOW?</Text><Choice values={["draft", "publish"]} selected={publishEducation ? "publish" : "draft"} onSelect={v => setPublishEducation(v === "publish")} />
       </> : <>

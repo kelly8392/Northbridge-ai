@@ -1,18 +1,37 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { getPublicContent } from "../lib/market";
-type Resource={id:string;title:string;description:string|null;content_type:string;external_url:string|null;storage_path:string|null;department:string;published_at:string|null};
-type Result={content:Resource[]};
+import { getPublicContent, postPublicContent } from "../lib/market";
+type Resource={id:string;title:string;description:string|null;content_type:string;external_url:string|null;storage_path:string|null;department:string;published_at:string|null;duration_minutes?:number|null;learning_objectives?:string[];lesson_order?:number;progress?:{status:string;progress_seconds:number;completed_at:string|null}};
+type Course={id:string;title:string;description:string|null;learning_objectives:string[];published_at:string|null;lessons:Resource[]};
+type Result={content:Resource[];courses:Course[]};
 export default function EducationScreen(){
- const router=useRouter();const [items,setItems]=useState<Resource[]>([]);const [busy,setBusy]=useState(true);const [error,setError]=useState("");
- const load=useCallback(async()=>{setError("");try{const r=await getPublicContent<Result>("list-education");setItems(r.content??[]);}catch(e){setError(e instanceof Error?e.message:"Education resources unavailable.");}finally{setBusy(false);}},[]);
+ const router=useRouter();const [items,setItems]=useState<Resource[]>([]);const [courses,setCourses]=useState<Course[]>([]);const [busy,setBusy]=useState(true);const [error,setError]=useState("");const [progressBusy,setProgressBusy]=useState("");
+ const load=useCallback(async()=>{setError("");try{const r=await getPublicContent<Result>("list-education");setItems(r.content??[]);setCourses(r.courses??[]);}catch(e){setError(e instanceof Error?e.message:"Education resources unavailable.");}finally{setBusy(false);}},[]);
  useEffect(()=>{load();},[load]);
  async function open(url:string|null){if(!url)return;try{await Linking.openURL(url);}catch{setError("This resource link could not be opened.");}}
+ async function markComplete(lessonId:string){
+  setProgressBusy(lessonId);setError("");
+  try{await postPublicContent("update-education-progress",{lesson_id:lessonId,status:"completed",progress_seconds:0});await load();}
+  catch(e){setError(e instanceof Error?e.message:"Lesson progress could not be saved.");}
+  finally{setProgressBusy("");}
+ }
  return <ScrollView style={s.screen} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor="#D5AD62"/>}>
  <Pressable onPress={()=>router.back()}><Text style={s.back}>‹ DASHBOARD</Text></Pressable><Text style={s.eyebrow}>NORTHBRIDGE · LEARNING DIVISION</Text><Text style={s.title}>Education centre</Text><Text style={s.sub}>Structured learning resources published by Northbridge administrators.</Text>
  <View style={s.notice}><Text style={s.noticeTitle}>ADMIN-CURATED LIBRARY</Text><Text style={s.note}>Only authorised administrators can publish learning materials. Members can browse published resources here.</Text></View>
- <Text style={s.section}>LEARNING LIBRARY</Text>
+ <Text style={s.section}>COURSES & LESSONS</Text>
+ {courses.length===0?<View style={s.card}><Text style={s.note}>No published courses yet.</Text></View>:courses.map(course=><View key={course.id} style={s.card}>
+  <View style={s.row}><Text style={s.type}>COURSE</Text><Text style={s.meta}>{course.lessons.length} LESSONS</Text></View>
+  <Text style={s.cardTitle}>{course.title}</Text><Text style={s.note}>{course.description||"Northbridge structured course."}</Text>
+  {!!course.learning_objectives?.length&&course.learning_objectives.map((objective,index)=><Text key={index} style={s.meta}>• {objective}</Text>)}
+  {course.lessons.map(lesson=><View key={lesson.id} style={{borderTopWidth:1,borderTopColor:"#263247",marginTop:12,paddingTop:10}}>
+   <View style={s.row}><Text style={s.type}>LESSON {lesson.lesson_order??""} · {lesson.content_type.toUpperCase()}</Text><Text style={s.meta}>{lesson.progress?.status==="completed"?"COMPLETED":lesson.duration_minutes?lesson.duration_minutes+" MIN":""}</Text></View>
+   <Text style={s.cardTitle}>{lesson.title}</Text><Text style={s.note}>{lesson.description||"Lesson resource."}</Text>
+   {lesson.external_url?<Pressable onPress={()=>open(lesson.external_url)} style={s.open}><Text style={s.openText}>OPEN LESSON ↗</Text></Pressable>:<Text style={s.meta}>Lesson file not yet attached.</Text>}
+   {lesson.progress?.status!=="completed"&&<Pressable onPress={()=>markComplete(lesson.id)} disabled={progressBusy===lesson.id} style={s.open}><Text style={s.openText}>{progressBusy===lesson.id?"SAVING...":"MARK COMPLETED"}</Text></Pressable>}
+  </View>)}
+ </View>)}
+ <Text style={s.section}>STANDALONE LEARNING LIBRARY</Text>
  {busy?<ActivityIndicator color="#D5AD62" style={{marginTop:25}}/>:error?<Text style={s.error}>{error}</Text>:items.length===0?<View style={s.card}><Text style={s.cardTitle}>The library is being prepared</Text><Text style={s.note}>Videos, PDFs, courses and articles will appear here when an administrator publishes them.</Text></View>:items.map(x=><View key={x.id} style={s.card}>
  <View style={s.row}><Text style={s.type}>{x.content_type.toUpperCase()}</Text><Text style={s.meta}>{x.published_at?new Date(x.published_at).toLocaleDateString():""}</Text></View>
  <Text style={s.cardTitle}>{x.title}</Text><Text style={s.note}>{x.description||"Northbridge learning resource."}</Text>
