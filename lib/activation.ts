@@ -2,8 +2,9 @@ import * as Crypto from "expo-crypto";
 import { Platform } from "react-native";
 import * as SecureStore from "./secure-storage";
 
-export const SUPABASE_URL = "https://mjvtlknqesdwcuhyqxte.supabase.co";
-export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FBYyFBJZcjtkQLyIXFQDFA_NgX97Ezt";
+// These values are injected by Expo at build time from GitHub Actions secrets.
+export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
+export const SUPABASE_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
 const DEVICE_KEY = "northbridge_device_id";
 const SESSION_KEY = "northbridge_access_token";
@@ -19,6 +20,9 @@ async function getDeviceId(): Promise<string> {
 }
 
 async function callFunction(name: string, body: Record<string, unknown>) {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error("Northbridge is missing its Supabase configuration. Rebuild with the required GitHub Secrets.");
+  }
   const response = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
     method: "POST",
     headers: {
@@ -38,7 +42,7 @@ export async function activateWithCode(code: string) {
   const result = await callFunction("activate-device", {
     code: code.trim().toUpperCase(),
     device_id: deviceId,
-    device_label: Platform.OS === "web" ? "Web browser" : "Android device",
+    device_label: Platform.OS === "web" ? "Web browser" : "Desktop app",
   });
   if (!result.activated || !result.access_token) throw new Error("Activation was not completed.");
   await SecureStore.setItemAsync(SESSION_KEY, result.access_token);
@@ -64,7 +68,6 @@ export async function validateStoredSession() {
   await SecureStore.deleteItemAsync(SCOPE_KEY);
   return { valid: false as const };
 }
-
 
 export async function getStoredAccessCredentials() {
   const accessToken = await SecureStore.getItemAsync(SESSION_KEY);
