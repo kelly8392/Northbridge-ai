@@ -27,7 +27,7 @@ jobs:
         run: eas build:list --platform android --limit 5
 
       - name: Inspect the failed Android build
-        run: eas build:view 327fb2ac-c772-4d69-8719-3b88226aedf5 --json > build.json
+        run: eas build:view 2392527a-65bd-4371-94eb-d19c577e7ad8 --json > build.json
       - name: Extract full EAS build diagnostics
         shell: bash
         run: |
