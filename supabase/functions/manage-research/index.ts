@@ -152,7 +152,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
     if (body.action === "publish") {
       if (!nonEmpty(body.id)) return reply({ error: "Research record ID is required." }, 400);
       const { data: record, error: readError } = await ctx.supabaseAdmin.from("research_records")
-        .select("id,evidence,review,status").eq("id", body.id).maybeSingle();
+        .select("id,evidence,counter_evidence,review,status").eq("id", body.id).maybeSingle();
       if (readError) throw readError;
       if (!record || record.status !== "approved" || !record.review) return reply({ error: "Only approved research records can be published." }, 409);
       const { data: sources, error: sourceReadError } = await ctx.supabaseAdmin.from("research_sources")
