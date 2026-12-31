@@ -44,9 +44,9 @@ Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
    const externalId=await sha256(a.url);
    if(!unique.has(externalId))unique.set(externalId,{provider_key:"gdelt-doc-2",external_id:externalId,headline:a.title.trim().slice(0,300),
     summary:null,source_name:typeof a.domain==="string"?a.domain.slice(0,120):"Publisher not identified",source_url:a.url.slice(0,2000),
-    region:typeof a.sourceCountry==="string"?a.sourceCountry.slice(0,80):"Global",asset_tags:item.tags,
-    impact:null,published_at:parseSeenDate(a.seendate),source_language:typeof a.language==="string"?a.language.slice(0,20):null,
-    source_country:typeof a.sourceCountry==="string"?a.sourceCountry.slice(0,10):null,
+    region:typeof (a.sourceCountry??a.sourcecountry)==="string"?(a.sourceCountry??a.sourcecountry).slice(0,80):"Global",asset_tags:item.tags,
+    impact:null,published_at:parseSeenDate(a.seendate),source_language:typeof (a.language??a.sourcelang)==="string"?(a.language??a.sourcelang).slice(0,20):null,
+    source_country:typeof (a.sourceCountry??a.sourcecountry)==="string"?(a.sourceCountry??a.sourcecountry).slice(0,10):null,
     provider_tone:Number.isFinite(Number(a.tone))?Number(a.tone):null,ingested_at:new Date().toISOString()});
   }
   const rows=Array.from(unique.values());let inserted=0;

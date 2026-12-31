@@ -1,100 +1,112 @@
-# Development Plan
+# NORTHBRIDGE AI MARKET ECOSYSTEM — Build Plan
 
-## Milestone 1 — Shared Android and desktop foundation
-- [x] Confirm private GitHub repository.
-- [x] Add project overview.
-- [x] Add Expo / React Native foundation.
-- [x] Add activation entry screen scaffold.
-- [x] Add four-department dashboard scaffold.
-- [ ] Install dependencies and run Expo Doctor.
-- [ ] Verify the application on a physical Android device.
-- [x] Add desktop Metro web export; automated export passed.
-- [ ] Verify the latest Vercel deployment and desktop UI end to end.
-- [ ] Complete secure desktop session gateway before removing team SSO protection.
+This plan distinguishes implemented code from tested, operational services. A screen or endpoint does not count as production-ready until its data source, permissions and failure behaviour are verified.
 
-## Milestone 2 — Northbridge Source
-- [ ] Create a separate private owner console.
-- [ ] Create the owner's Supabase Auth account and add its UUID to the owner allowlist.
-- [ ] Complete owner authentication UI.
-- [x] Deploy server-side activation-code issuance logic.
-- [x] Create full-ecosystem and single-module licence data model.
-- [x] Deploy device binding and server-side session validation.
-- [x] Implement licence expiry, suspension and revocation endpoints.
-- [x] Add activation and licence audit-event storage.
-- [ ] Add rate limiting and automated abuse monitoring.
-- [ ] Verify the complete issue/activate/revoke flow end to end.
+## Phase 1 — Shared foundation
+- [x] Private GitHub repository and shared Android/desktop Expo Router application.
+- [x] Four-department dashboard and owner/admin workspace foundations.
+- [x] Desktop Metro web export; latest CI export passes.
+- [x] Platform-specific secure storage foundation for Android and desktop.
+- [ ] Complete secure desktop HttpOnly session gateway before removing Vercel SSO.
+- [ ] Complete Android APK build and physical-device verification.
 
-## Milestone 3 — Shared data infrastructure
-- [x] Deploy instrument, provider mapping, OHLCV candle and feed-health schema plus a licence-gated market overview endpoint.
-- [ ] Evaluate and select licensed live and historical market-data providers for all member-facing instruments.
-- [x] Register a public Binance Spot BTCUSDT source and owner-triggered 1m/5m/15m/1h/4h/1d ingestion adapter (provider scope is BTC spot only; distribution rights must be confirmed before external release).
-- [x] Implement owner-triggered Binance Spot candle and Order Flow adapters for BTCUSDT.
-- [ ] Add scheduled ingestion, historical backfill and provider adapters for XAUUSD/EURUSD/GBPUSD.
-- [ ] Add dataset provenance, quality, freshness and anomaly checks.
-- [x] Add persisted methodology registry, research records, source provenance and research-job tables (worker schema and owner-triggered worker deployed; first AI generation awaits provider secret).
+## Phase 2 — Northbridge Source and licensing
+- [x] Owner console, owner authentication flow and owner allowlist foundation.
+- [x] Server-side activation-code issuance, device binding and session validation.
+- [x] Licence scopes, expiry, suspension, revocation and audit-event foundation.
+- [ ] Verify owner login and full issue → activate → revoke journey end to end.
+- [ ] Add activation-code rate limiting, IP/device abuse controls and transactional device-limit enforcement.
 
-## Milestone 4 — Northbridge Research authority
-- [x] Implement shared research output contract and validation rules.
-- [x] Implement asynchronous Research job contracts, atomic claim, worker leases, retries and owner-triggered draft worker (AI key configuration and first live run remain pending).
-- [ ] Implement source-aware ingestion and evidence provenance.
-- [ ] Implement specialist research engines for technical, fundamental, quantitative, market intelligence, strategy, risk and order-flow domains.
-- [x] Add Order Flow as a first-class Research domain with venue-specific Binance Spot trade/depth storage and methodology registry.
-- [x] Add methodology registry and versioning; keep Alchemist/MSNR as one technical methodology.
-- [x] Add owner Research Desk for drafting, review and publication across all seven domains.
-- [x] Add licence-scoped member Research outputs view for approved, published records.
-- [x] Add the initial analyst-annotated MSNR evaluator and validation rules.
-- [x] Add deterministic OHLCV backtesting and CSV parsing foundations.
-- [ ] Add out-of-sample, forward, walk-forward and robustness evaluation.
-- [x] Add owner-only draft, review, approval, publication and invalidation endpoints.
-- [x] Add owner-only queueing and worker processing for AI-generated Research drafts; generation is source-excerpt-bound and remains draft-only.
-- [ ] Add research outcome tracking and forecast scoring.
-- [ ] Add controlled multi-agent orchestration and evaluation.
+## Phase 3 — Shared market and news data infrastructure
+- [x] Instrument registry, provider mappings, OHLCV candles and feed-health schema.
+- [x] Owner-triggered Binance Spot BTCUSDT candles across 1m, 5m, 15m, 1h, 4h and 1d.
+- [x] Owner-triggered Binance Spot aggregated-trade and order-book snapshot ingestion.
+- [x] GDELT headline ingestion with publisher, URL, timestamp, language, country and provider-tone provenance.
+- [ ] Add scheduled ingestion, historical backfill, freshness alerts and anomaly checks.
+- [ ] Select licensed member-facing XAUUSD, EURUSD and GBPUSD feeds; verify redistribution rights.
+- [ ] Add a proper economic-calendar provider and venue-specific Forex/Gold order-flow sources.
 
-## Milestone 5 — Market Intelligence integration
-- [ ] Build scanner and chart views for Android and desktop.
-- [x] Add member-facing venue-labelled order-flow summary to Market Intelligence (requires owner-triggered data sync).
-- [x] Retrieve and display latest closed candles and 20-bar range/return metrics across six provider-supported timeframes.
-- [ ] Implement validated structure, regime and cross-market analysis services.
-- [x] Consume approved central Research outputs in the Market Intelligence view.
-- [ ] Generate technical and cross-market research outputs from live market data.
-- [ ] Add source-aware AI market reports, freshness indicators and alerts.
+## Phase 4 — Central Research Authority
+- [x] Shared Research record contract, validation, methodology versioning and source provenance.
+- [x] Seven Research domains: technical, fundamental, quantitative, market intelligence, strategy, risk and order flow.
+- [x] Owner Research Desk with draft, review, publish, reject and invalidate lifecycle.
+- [x] Asynchronous job queue, atomic claiming, leases, retries and retry-safe agent outputs.
+- [x] Three-agent pipeline: evidence extraction, adversarial review and synthesis.
+- [x] Human approval required; AI worker creates drafts only and cannot publish.
+- [x] Alchemist/MSNR remains one methodology, including annotated OCL, A/V, SBR/RBS and freshness fields.
+- [x] CSV OHLCV parser and deterministic backtest foundation with spread, slippage, commission and risk metrics.
+- [ ] Configure OpenAI API secret and process the first real, source-grounded Research job.
+- [ ] Build specialist domain engines, out-of-sample/walk-forward testing and forecast/outcome scoring.
+- [ ] Validate the three-agent workflow with real datasets and adversarial test cases.
 
-## Milestone 6 — Signals and optional execution
-- [x] Implement structured signal publishing and server-side lifecycle validation.
-- [x] Enforce server-side active signal entry/SL/TP1/TP2 checks and minimum conservative 1:2 TP1 risk/reward.
-- [ ] Display entry, stop-loss, TP1 and TP2 with evidence and invalidation.
-- [x] Allow published signals to reference a current, instrument-matched Research record and display its basis to members.
-- [ ] Add optional broker/exchange connections.
-- [ ] Implement paper execution and independent risk gateway.
-- [ ] Validate execution, duplicate-order prevention and emergency shutdown.
-- [ ] Enable live execution only after explicit user consent and validation.
+## Phase 5 — Market Intelligence
+- [x] Licence-gated member market overview and watchlist.
+- [x] Latest closed candles and 20-bar range/return metrics across six supported timeframes.
+- [x] Venue-labelled Order Flow panel: buy/sell volume, delta, footprint buckets, spread and depth imbalance.
+- [x] Approved Research outputs can be consumed by Market Intelligence.
+- [ ] Build interactive chart, multi-instrument scanner and alert views.
+- [ ] Add validated market-structure, regime and cross-market analysis.
+- [ ] Generate AI market reports only from current, attributed data and approved Research.
 
-## Milestone 7 — Fundamental News integration
-- [ ] Select licensed news and economic-calendar providers.
-- [ ] Implement source attribution, publication timestamps and event ingestion.
-- [ ] Add event classification and AI summaries.
-- [ ] Separate verified facts from analysis and speculation.
-- [ ] Add impact scenarios and notifications.
+## Phase 6 — Signals and paper execution
+- [x] Structured signal publishing and server-side lifecycle controls.
+- [x] Server-side BUY/SELL entry-zone, SL, TP1/TP2 and conservative minimum 1:2 TP1 validation.
+- [x] Link signals to current, published, instrument-matched Research.
+- [x] Per-device paper accounts and service-role-only open/close database functions.
+- [x] BTCUSDT Spot paper execution using the last closed 1H candle, with 1% default risk, 2% per-position cap and 5% total open-risk cap.
+- [x] Conservative stop-first SL/TP1 candle handling; TP1 closes the full paper position.
+- [ ] End-to-end paper trading tests with valid and invalid signals, stale data, duplicate orders and stop/target edge cases.
+- [ ] Add licensed data for other instruments and account for fees, slippage and venue-specific contract sizing.
+- [ ] Add broker/exchange adapters and independent live-risk gateway. Live execution remains disabled.
 
-## Milestone 8 — Education Centre
-- [x] Implement administrator-only resource publishing with hosted-resource links.
-- [ ] Add private PDF/video storage and direct upload workflow.
-- [ ] Add video and PDF storage.
-- [ ] Add articles, audio and images.
-- [ ] Build course and lesson organisation.
-- [ ] Add learner progress and notifications.
-- [ ] Link approved research to reviewed learning materials.
+## Phase 7 — Fundamental and news intelligence
+- [x] Owner-triggered GDELT DOC 2.0 headline ingestion for macro, Gold/FX and Crypto topics.
+- [x] Preserve publisher link, source domain, publication date, language, country and GDELT tone.
+- [x] Display source links and GDELT attribution; no full article text or market-impact labels are fabricated.
+- [ ] Add scheduled ingestion and deduplication/quality monitoring.
+- [ ] Add an economic calendar with actual, forecast, previous, currency, impact and source provenance.
+- [ ] Add AI summaries and scenarios with verified facts clearly separated from interpretation.
 
-## Milestone 9 — Release readiness
-- [ ] Complete security review and remediation.
-- [ ] Test activation and revocation.
-- [ ] Test data quality and stale-feed handling.
-- [ ] Test research provenance, reproducibility and output validation.
-- [ ] Test paper trading and independent risk controls.
-- [ ] Test administrator publishing permissions.
-- [ ] Prepare Android release build and verify desktop deployment.
-- [ ] Complete operational documentation.
+## Phase 8 — Education Centre
+- [x] Administrator-only resource publishing using hosted URLs.
+- [x] Course and lesson structure, lesson order, duration and learning objectives.
+- [x] Per-device lesson progress and completion tracking.
+- [ ] Add private PDF/video storage, signed access and direct upload.
+- [ ] Add quizzes, assignments, course completion certificates and notifications.
+- [ ] Link approved Research to reviewed learning materials.
+
+## Phase 9 — Central AI intelligence infrastructure
+- [x] Shared Research job and agent-run orchestration foundation.
+- [x] Evidence extractor, adversarial reviewer and Research synthesizer with retry-safe stage logs.
+- [ ] Add specialist market, news, quantitative, risk, signal and education agents.
+- [ ] Connect specialist outputs across departments through versioned, permission-checked Research records.
+- [ ] Add evaluation datasets, quality scoring, monitoring, cost controls and outcome feedback loops.
+- [ ] Configure scheduled workers after secure server-to-server scheduling is in place.
+
+## Phase 10 — Desktop and Android completion
+- [x] Responsive desktop layouts and shared application code.
+- [x] Automated desktop web export passes in GitHub CI.
+- [ ] Verify the latest desktop deployment, authentication and department flows end to end.
+- [ ] Complete EAS Android APK build and install it on a physical Android device.
+- [ ] Test activation, refresh, offline/error states and all departments on Android and desktop.
+- [ ] Resolve platform-specific defects and publish a verified private release candidate.
+
+## Phase 11 — Security and reliability
+- [x] RLS enabled on new research-agent, order-flow, paper-trading and education-progress tables; direct member grants revoked.
+- [x] Paper-trading database functions are invoker functions executable only by service_role.
+- [x] Server-side signal risk validation and owner checks on publishing/ingestion actions.
+- [ ] Complete activation rate limits and transactional device limits.
+- [ ] Complete HttpOnly desktop sessions, leaked-password protection and full security remediation.
+- [ ] Run end-to-end, permission, concurrency, stale-feed, recovery and abuse tests.
+- [ ] Complete independent review before any live broker execution.
+
+## Phase 12 — Deployment and private release
+- [ ] Verify Vercel production/preview deployment from the exact tested commit.
+- [ ] Verify Android release artifact, signing and update path.
+- [ ] Configure monitoring, alerting, backups, operational runbooks and support process.
+- [ ] Confirm provider redistribution licences and data retention obligations.
+- [ ] Complete release checklist and distribute only to authorised members.
 
 ## Release rule
 
-A milestone is not complete merely because its screens or documents exist. It must be implemented, tested and verified. Placeholder interfaces must be clearly labelled and must never imply that live data, activation, AI analysis, research automation or trading execution is already operational.
+A milestone is not complete merely because its screens or documents exist. It must be implemented, tested and verified. Placeholder interfaces must never imply that live data, AI research, broker execution or production security is operational.

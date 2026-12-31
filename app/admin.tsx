@@ -192,9 +192,9 @@ export default function AdminWorkspace() {
   async function processResearchQueue() {
     setBusy(true); setMessage("");
     try {
-      const result = await ownerRequest<{ processed: number; status?: string; research_record_id?: string; message?: string; error?: string }>("process-research-jobs", {});
+      const result = await ownerRequest<{ processed: number; status?: string; research_record_id?: string; message?: string; error?: string; agents?: string[] }>("process-research-jobs", {});
       if (result.research_record_id) { setResearchRecordId(result.research_record_id); setResearchStage("draft"); }
-      setMessage(result.research_record_id ? "AI Research draft created: " + result.research_record_id : result.message || result.error || "Research worker completed.");
+      setMessage(result.research_record_id ? "Multi-agent Research draft created: " + result.research_record_id + " · " + (result.agents?.length ?? 3) + " agents. Human review is required." : result.message || result.error || "Research worker completed.");
     } catch (e) { setMessage(e instanceof Error ? e.message : "Research worker could not run."); }
     finally { setBusy(false); }
   }

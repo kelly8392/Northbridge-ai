@@ -91,3 +91,16 @@ Required Supabase Edge Function secrets for generation: `OPENAI_API_KEY`; option
 - No Research jobs have been processed yet; the provider key is not configured.
 - Source excerpts are currently supplied by an owner. Automated web/news ingestion and specialist research agents remain future work.
 - Owner approval remains a separate human action; the worker cannot publish its own output.
+
+
+## Multi-agent Research orchestration
+
+Each `generate_research_draft` job runs three sequential, auditable agents:
+
+1. `evidence_extractor` identifies source-backed facts and observations with exact source keys.
+2. `adversarial_reviewer` identifies contrary evidence, uncertainty, limitations and invalidation conditions.
+3. `research_synthesizer` produces the thesis and quality assessment without adding new facts.
+
+Outputs are stored in `research_agent_runs` with model, input hash, status, output and error details. Completed stages are reused on retry when the model is unchanged, avoiding unnecessary repeat calls. The final record combines source-linked evidence from the extractor and counter-evidence from the reviewer. The worker creates drafts only; an owner must review and publish.
+
+The default model is `gpt-4.1-mini`. Three model calls are made per new Research job. Configure `OPENAI_API_KEY` as a Supabase Edge Function secret; do not store it in the app, GitHub source or chat. No real Research job has yet completed because the provider secret and first live run remain pending.
