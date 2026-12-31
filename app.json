@@ -30,7 +30,6 @@
       "backgroundColor": "#080D18",
       "display": "standalone",
       "orientation": "default",
-      "favicon": "./public/favicon.svg"
     }
   }
 }
