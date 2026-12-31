@@ -16,6 +16,7 @@ declare global {
       readSession(): Promise<{ token?: string; scope?: string }>;
       saveSession(value: { token: string; scope: string }): Promise<void>;
       clearSession(): Promise<void>;
+      openExternal(url: string): Promise<void>;
       version: string;
     };
   }
