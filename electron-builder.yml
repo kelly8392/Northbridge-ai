@@ -1,0 +1,24 @@
+appId: com.northbridge.marketecosystem
+productName: Northbridge
+directories:
+  output: release
+files:
+  - desktop/**
+  - package.json
+extraMetadata:
+  main: desktop/main.cjs
+extraResources:
+  - from: dist
+    to: app/dist
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Northbridge
