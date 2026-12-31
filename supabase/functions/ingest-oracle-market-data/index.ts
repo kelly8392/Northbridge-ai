@@ -59,7 +59,8 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       }
       const quote: any = quotes?.[symbol];
       const quoteAt = quote?.timestamp ? Date.parse(quote.timestamp) : NaN;
-      const quoteFresh = Number.isFinite(quoteAt) && Date.now() - quoteAt <= 5 * 60 * 1000 && quote?.stale !== true;
+      const quoteAgeMs = Number.isFinite(quoteAt) ? Date.now() - quoteAt : NaN;
+      const quoteFresh = Number.isFinite(quoteAgeMs) && quoteAgeMs >= -60_000 && quoteAgeMs <= 5 * 60 * 1000 && quote?.stale !== true;
       let symbolCandles = 0;
       const symbolFailures: string[] = [];
       for (const interval of INTERVALS) {
@@ -74,7 +75,7 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
           const rows = payload.bars.filter((bar: any) => bar && bar.isOpen !== true).map((bar: any) => {
             const time = Date.parse(bar.openTime);
             const o = Number(bar.open), h = Number(bar.high), l = Number(bar.low), c = Number(bar.close);
-            if (!Number.isFinite(time) || ![o,h,l,c].every(Number.isFinite) || l <= 0 || h < l || h < Math.max(o,c) || l > Math.min(o,c)) return null;
+            if (!Number.isFinite(time) || time > Date.now() + 60_000 || ![o,h,l,c].every(Number.isFinite) || l <= 0 || h < l || h < Math.max(o,c) || l > Math.min(o,c)) return null;
             return { instrument_id: instrument.id, source_id: source.id, timeframe: interval,
               candle_open: new Date(time).toISOString(), open: o, high: h, low: l, close: c,
               volume: 0, is_final: true, ingested_at: new Date().toISOString() };
@@ -100,12 +101,14 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
 
     const now = new Date().toISOString();
     const overall = results.every(row => row.status === "healthy") ? "healthy" : totalCandles > 0 ? "degraded" : "offline";
-    await ctx.supabaseAdmin.from("market_feed_health").upsert({ source_id: source.id, status: overall,
+    const { error: healthError } = await ctx.supabaseAdmin.from("market_feed_health").upsert({ source_id: source.id, status: overall,
       last_success_at: totalCandles > 0 ? now : null, last_error: failures.length ? failures.join(" | ").slice(0, 2000) : null,
       updated_at: now }, { onConflict: "source_id" });
-    await ctx.supabaseAdmin.from("audit_events").insert({ actor_user_id: null, event_type: "oracle_market_data_ingestion",
+    if (healthError) throw healthError;
+    const { error: auditError } = await ctx.supabaseAdmin.from("audit_events").insert({ actor_user_id: null, event_type: "oracle_market_data_ingestion",
       details: { provider: "biquote-public-mt5", symbols: SYMBOLS, intervals: INTERVALS, candles_ingested: totalCandles,
         results, limitations: ["Indicative broker/MT5 CFD quotes, not exchange-traded volume", "FX/CFD volume stored as zero because no centralised volume exists"] } });
+    if (auditError) throw auditError;
     return reply({ provider: "Biquote public MT5 feed", status: overall, candles_ingested: totalCandles, results,
       limitations: ["Indicative OTC/CFD pricing; not execution quotes", "No centralised FX/CFD traded volume"] }, overall === "offline" ? 502 : 200);
   } catch (error) {
