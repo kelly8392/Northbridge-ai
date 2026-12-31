@@ -2,7 +2,7 @@
 
 ## Schedule
 
-Supabase Cron invokes the private scheduled-ingestion Edge Function every 15 minutes. A separate daily job removes cron run history older than seven days. The function is authenticated with a randomly generated 256-bit token stored in Supabase Vault; only its SHA-256 hash is stored in cron_job_secrets. The function is not an unauthenticated public ingestion endpoint.
+Supabase Cron invokes the private scheduled-ingestion Edge Function every 15 minutes. A separate daily job removes cron run history older than seven days. The function is authenticated with a randomly generated 256-bit token stored in Supabase Vault; only its SHA-256 hash is stored in cron_job_secrets. The function is not an unauthenticated public ingestion endpoint. It also rate-limits requests to 20 per source IP in a 15-minute window.
 
 ## Sources and coverage
 
