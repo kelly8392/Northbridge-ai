@@ -1,17 +1,28 @@
 {
   "expo": {
     "name": "Northbridge",
-    "slug": "northbridge-ai-market-ecosystem",
+    "slug": "nothbrig",
+    "owner": "corporals-team",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "northbridge",
-    "newArchEnabled": true,
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router"
+    ],
     "android": {
       "package": "com.northbridge.marketecosystem",
-      "adaptiveIcon": { "backgroundColor": "#080D18" },
-      "edgeToEdgeEnabled": true
+      "adaptiveIcon": {
+        "backgroundColor": "#080D18"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2074e416-a7a9-4e88-952a-5af30a44769e"
+      }
+    },
+    "web": {
+      "bundler": "metro"
     }
   }
 }
