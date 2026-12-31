@@ -127,7 +127,8 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       instruments: watchlist,
       sources: enrichedSources,
       research: research ?? [],
-      order_flow: flowSummary,\n      order_flow_perpetual: flowSummaryPerpetual,
+      order_flow: flowSummary,
+      order_flow_perpetual: flowSummaryPerpetual,
     });
   } catch (error) {
     console.error("market overview error", error);
