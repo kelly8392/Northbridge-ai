@@ -11,6 +11,7 @@ on:
       - "owner-console/**"
       - "package.json"
       - "app.json"
+      - "tsconfig.json"
       - ".github/workflows/build-clients.yml"
 
 jobs:
