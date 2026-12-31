@@ -100,6 +100,11 @@ export default function IntelligenceScreen() {
                 {["1m","5m","15m","1h","4h","1d"].map(tf => <Text key={tf} style={s.ohlcText}>{tf.toUpperCase()} {instrument.latest_timeframes?.[tf] ? price(instrument.latest_timeframes[tf]!.close) : "—"}</Text>)}
               </View>
               <Text style={s.meta}>Provider: {instrument.latest_1h.source_name ?? "Source not identified"} · {instrument.latest_1h.source_key ?? "Unknown source"}</Text>
+              <Text style={s.meta}>MULTI-TIMEFRAME WINDOW · LAST 20 CLOSED CANDLES</Text>
+              {["1m","5m","15m","1h","4h","1d"].map(tf => {
+                const metric=instrument.timeframe_metrics?.[tf];
+                return <View key={tf} style={s.row}><Text style={s.ohlcText}>{tf.toUpperCase()}</Text><Text style={s.meta}>{metric ? (metric.change_pct>=0?"+":"")+metric.change_pct.toFixed(2)+"% · range "+metric.range_pct.toFixed(2)+"%" : "Awaiting data"}</Text></View>;
+              })}
             </>
           ) : (
             <Text style={s.note}>Awaiting the first validated market-data candle.</Text>

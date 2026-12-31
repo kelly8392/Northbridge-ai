@@ -27,9 +27,9 @@
 ## Milestone 3 — Shared data infrastructure
 - [x] Deploy instrument, provider mapping, OHLCV candle and feed-health schema plus a licence-gated market overview endpoint.
 - [ ] Evaluate and select licensed live and historical market-data providers for all member-facing instruments.\n- [x] Register a public Binance Spot BTCUSDT source and owner-triggered 1m/5m/15m/1h/4h/1d ingestion adapter (provider scope is BTC spot only; distribution rights must be confirmed before external release).
-- [ ] Implement provider adapters and ingestion workers.
+- [x] Implement owner-triggered Binance Spot candle and Order Flow adapters for BTCUSDT.\n- [ ] Add scheduled ingestion, historical backfill and provider adapters for XAUUSD/EURUSD/GBPUSD.
 - [ ] Add dataset provenance, quality, freshness and anomaly checks.
-- [x] Add persisted methodology registry, research records, source provenance and research-job tables (worker not connected yet).
+- [x] Add persisted methodology registry, research records, source provenance and research-job tables (worker schema and owner-triggered worker deployed; first AI generation awaits provider secret).
 
 ## Milestone 4 — Northbridge Research authority
 - [x] Implement shared research output contract and validation rules.
@@ -38,7 +38,7 @@
 - [ ] Implement specialist research engines for technical, fundamental, quantitative, market intelligence, strategy and risk domains.
 - [x] Add Order Flow as a first-class Research domain with venue-specific Binance Spot trade/depth storage and methodology registry.
 - [x] Add methodology registry and versioning; keep Alchemist/MSNR as one technical methodology.
-- [x] Add owner Research Desk for drafting, review and publication across all six domains.
+- [x] Add owner Research Desk for drafting, review and publication across all seven domains.
 - [x] Add licence-scoped member Research outputs view for approved, published records.
 - [x] Add the initial analyst-annotated MSNR evaluator and validation rules.
 - [x] Add deterministic OHLCV backtesting and CSV parsing foundations.
@@ -50,13 +50,13 @@
 ## Milestone 5 — Market Intelligence integration
 - [ ] Build scanner and chart views for Android and desktop.
 - [x] Add member-facing venue-labelled order-flow summary to Market Intelligence (requires owner-triggered data sync).
-- [ ] Implement multi-timeframe market analysis services.
+- [x] Retrieve and display latest closed candles and 20-bar range/return metrics across six provider-supported timeframes.\n- [ ] Implement validated structure, regime and cross-market analysis services.
 - [x] Consume approved central Research outputs in the Market Intelligence view.
 - [ ] Generate technical and cross-market research outputs from live market data.
 - [ ] Add source-aware AI market reports, freshness indicators and alerts.
 
 ## Milestone 6 — Signals and optional execution
-- [ ] Implement structured signal model and lifecycle.
+- [x] Implement structured signal publishing and server-side lifecycle validation.\n- [x] Enforce server-side active signal entry/SL/TP1/TP2 checks and minimum conservative 1:2 TP1 risk/reward.
 - [ ] Display entry, stop-loss, TP1 and TP2 with evidence and invalidation.
 - [x] Allow published signals to reference a current, instrument-matched Research record and display its basis to members.
 - [ ] Add optional broker/exchange connections.
@@ -72,7 +72,7 @@
 - [ ] Add impact scenarios and notifications.
 
 ## Milestone 8 — Education Centre
-- [ ] Implement administrator-only publishing.
+- [x] Implement administrator-only resource publishing with hosted-resource links.\n- [ ] Add private PDF/video storage and direct upload workflow.
 - [ ] Add video and PDF storage.
 - [ ] Add articles, audio and images.
 - [ ] Build course and lesson organisation.

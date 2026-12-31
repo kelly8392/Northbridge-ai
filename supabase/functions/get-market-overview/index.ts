@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "npm:@supabase/server@1";
 import { buildOrderFlowSummary } from "../_shared/order-flow.ts";
+import { buildTimeframeMetrics } from "../_shared/market-metrics.ts";
 
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -65,11 +66,12 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
         .order("candle_open",{ascending:false}).limit(2500);
       if(error)throw error;candles=data??[];
     }
+    const timeframeMetrics=buildTimeframeMetrics(candles,20);
     const sourceById=new Map(enrichedSources.map((source:any)=>[source.id,source]));
     const latestByInstrumentTimeframe=new Map<string,Record<string,unknown>>();
     for(const candle of candles){
       const key=candle.instrument_id+"|"+candle.timeframe;
-      if(!latestByInstrumentTimeframe.has(key)){
+      if(candle.is_final && !latestByInstrumentTimeframe.has(key)){
         const source:any=sourceById.get(candle.source_id);
         latestByInstrumentTimeframe.set(key,{...candle,source_key:source?.source_key??null,source_name:source?.display_name??null});
       }
@@ -77,7 +79,9 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
     const watchlist=(instruments??[]).map((instrument:any)=>{
       const latestTimeframes:Record<string,unknown>={};
       for(const timeframe of timeframes)latestTimeframes[timeframe]=latestByInstrumentTimeframe.get(instrument.id+"|"+timeframe)??null;
-      return {...instrument,latest_1h:latestTimeframes["1h"],latest_timeframes:latestTimeframes};
+      const metricRows:Record<string,unknown>={};
+      for(const timeframe of timeframes)metricRows[timeframe]=timeframeMetrics.get(instrument.id+"|"+timeframe)??null;
+      return {...instrument,latest_1h:latestTimeframes["1h"],latest_timeframes:latestTimeframes,timeframe_metrics:metricRows};
     });
     const enabledSources=enrichedSources.filter((source:any)=>source.is_enabled);
     const hasPrices = watchlist.some((instrument: any) => instrument.latest_1h !== null);

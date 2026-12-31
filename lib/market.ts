@@ -12,6 +12,12 @@ export type MarketCandle = {
   source_name?: string | null;
 };
 
+export type MarketTimeframeMetric = {
+  timeframe: string; bars: number; latest_close: number; observed_at: string;
+  change_pct: number; window_high: number; window_low: number; range_pct: number;
+  average_range_pct: number; total_volume: number;
+};
+
 export type MarketInstrument = {
   id: string;
   symbol: string;
@@ -20,6 +26,7 @@ export type MarketInstrument = {
   quote_asset: string | null;
   latest_1h: MarketCandle | null;
   latest_timeframes: Record<string, MarketCandle | null>;
+  timeframe_metrics: Record<string, MarketTimeframeMetric | null>;
 };
 
 export type MarketResearchOutput = {
