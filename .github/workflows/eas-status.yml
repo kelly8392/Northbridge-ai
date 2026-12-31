@@ -35,9 +35,12 @@ jobs:
           for f in /tmp/eas-log-url-*; do
             [ -f "$f" ] || continue
             i="${f##*-}"
-            curl -fsSL "$(cat "$f")" -o "/tmp/eas-build-$i.raw"
+            curl --compressed -fsSL "$(cat "$f")" -o "/tmp/eas-build-$i.raw"
+            file "/tmp/eas-build-$i.raw"
             if gzip -t "/tmp/eas-build-$i.raw" 2>/dev/null; then
               gzip -dc "/tmp/eas-build-$i.raw" > "/tmp/eas-build-$i.log"
+            elif command -v zstd >/dev/null 2>&1 && zstd -t "/tmp/eas-build-$i.raw" >/dev/null 2>&1; then
+              zstd -dc "/tmp/eas-build-$i.raw" > "/tmp/eas-build-$i.log"
             else
               cp "/tmp/eas-build-$i.raw" "/tmp/eas-build-$i.log"
             fi
