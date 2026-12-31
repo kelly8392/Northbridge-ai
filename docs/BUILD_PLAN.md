@@ -26,14 +26,14 @@
 
 ## Milestone 3 — Shared data infrastructure
 - [x] Deploy instrument, provider mapping, OHLCV candle and feed-health schema plus a licence-gated market overview endpoint.
-- [ ] Evaluate and select licensed live and historical market-data providers.
+- [ ] Evaluate and select licensed live and historical market-data providers for all member-facing instruments.\n- [x] Register a public Binance Spot BTCUSDT source and owner-triggered 1m/5m/15m/1h/4h/1d ingestion adapter (provider scope is BTC spot only; distribution rights must be confirmed before external release).
 - [ ] Implement provider adapters and ingestion workers.
 - [ ] Add dataset provenance, quality, freshness and anomaly checks.
 - [x] Add persisted methodology registry, research records, source provenance and research-job tables (worker not connected yet).
 
 ## Milestone 4 — Northbridge Research authority
 - [x] Implement shared research output contract and validation rules.
-- [ ] Implement asynchronous research job worker and job contracts.
+- [x] Implement asynchronous Research job contracts, atomic claim, worker leases, retries and owner-triggered draft worker (AI key configuration and first live run remain pending).
 - [ ] Implement source-aware ingestion and evidence provenance.
 - [ ] Implement specialist research engines for technical, fundamental, quantitative, market intelligence, strategy and risk domains.
 - [x] Add methodology registry and versioning; keep Alchemist/MSNR as one technical methodology.
@@ -42,7 +42,7 @@
 - [x] Add the initial analyst-annotated MSNR evaluator and validation rules.
 - [x] Add deterministic OHLCV backtesting and CSV parsing foundations.
 - [ ] Add out-of-sample, forward, walk-forward and robustness evaluation.
-- [x] Add owner-only draft, review, approval, publication and invalidation endpoints.
+- [x] Add owner-only draft, review, approval, publication and invalidation endpoints.\n- [x] Add owner-only queueing and worker processing for AI-generated Research drafts; generation is source-excerpt-bound and remains draft-only.
 - [ ] Add research outcome tracking and forecast scoring.
 - [ ] Add controlled multi-agent orchestration and evaluation.
 

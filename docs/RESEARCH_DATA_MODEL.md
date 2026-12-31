@@ -63,3 +63,27 @@ The Market Intelligence endpoint now includes published Research outputs alongsi
 - The owner workspace can draft, review and publish a record, but there is not yet a full multi-user analyst review queue.
 - No outcome-tracking, forecast scoring, research version-diff or automatic methodology evaluation service exists yet.
 - The Research API has been deployed, but end-to-end calls using a real owner session and activated member device still need physical integration testing.
+
+
+## Research job processing
+
+The `research_jobs` table now includes attempt counters, maximum attempts, priority, retry schedule, worker lease timestamps/identity, last error and update time. The `claim_research_job(text)` database function atomically claims one eligible job with `FOR UPDATE SKIP LOCKED`; only the Supabase `service_role` can execute it. Expired worker leases can be reclaimed, and jobs at their retry limit are marked failed.
+
+### `process-research-jobs` (JWT required)
+
+- Owner allowlist is checked before processing.
+- Checks for `OPENAI_API_KEY` before claiming a job, so missing configuration does not consume an attempt.
+- Supports `generate_research_draft` jobs with 1–20 HTTPS source excerpts and a 40,000-character aggregate excerpt limit.
+- Uses the selected, versioned methodology and structured JSON output.
+- Validates all evidence source keys against the supplied source list.
+- Creates a private `draft` Research record and provenance rows only. It never approves or publishes.
+- Failures are retried with bounded exponential backoff; after the configured attempt limit, the job becomes failed.
+- The owner Admin workspace can queue a job and manually process the next job. A scheduled trigger is not yet configured.
+
+Required Supabase Edge Function secrets for generation: `OPENAI_API_KEY`; optional `RESEARCH_MODEL` selects the model (default `gpt-4.1-mini`). Do not put these values in client code or GitHub source.
+
+## Current operational limits
+
+- No Research jobs have been processed yet; the provider key is not configured.
+- Source excerpts are currently supplied by an owner. Automated web/news ingestion and specialist research agents remain future work.
+- Owner approval remains a separate human action; the worker cannot publish its own output.

@@ -9,7 +9,7 @@ const PANEL = "#0D1422";
 const GOLD = "#D5AD62";
 const MUTED = "#8792A6";
 
-type Module = "signals" | "news" | "education" | "research";
+type Module = "market" | "signals" | "news" | "education" | "research";
 const types = ["video", "pdf", "article", "audio", "image", "course", "quiz", "assignment", "announcement"];
 const researchMethodOptions: Record<string, { id: string; version: string }[]> = {
   technical: [
@@ -122,7 +122,7 @@ export default function AdminWorkspace() {
         });
         setMessage(publishEducation ? "Education resource published." : "Education resource saved as a draft.");
         setEduTitle(""); setEduDescription(""); setEduUrl("");
-      } else {
+      } else if (module === "research") {
         if (!researchSubject.trim() || !researchThesis.trim()) throw new Error("Enter a research subject and thesis.");
         const evidence = JSON.parse(researchEvidence);
         const counterEvidence = JSON.parse(researchCounterEvidence);
@@ -188,6 +188,15 @@ export default function AdminWorkspace() {
     finally { setBusy(false); }
   }
 
+  async function syncMarketData() {
+    setBusy(true); setMessage("");
+    try {
+      const result = await ownerRequest<{ candles_ingested: number; feed_status: string; failures: string[] }>("ingest-binance-market-data", {});
+      setMessage("Binance Spot sync complete: " + result.candles_ingested + " candles. Feed status: " + result.feed_status + (result.failures?.length ? " · " + result.failures.join(" · ") : ""));
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Market data sync failed."); }
+    finally { setBusy(false); }
+  }
+
   async function advanceResearch(action: "submit_for_review" | "review" | "publish" | "reject" | "invalidate") {
     if (!researchRecordId) { setMessage("Save a research draft first."); return; }
     setBusy(true); setMessage("");
@@ -204,6 +213,7 @@ export default function AdminWorkspace() {
   }
 
   const tabs: { key: Module; title: string; sub: string }[] = [
+    { key: "market", title: "Market data", sub: "Sync public BTC spot candles" },
     { key: "signals", title: "Signals", sub: "Create structured trade ideas" },
     { key: "news", title: "Fundamental news", sub: "Publish market developments" },
     { key: "education", title: "Education", sub: "Admin-only learning content" },
@@ -217,7 +227,12 @@ export default function AdminWorkspace() {
     <Text style={s.subtitle}>Manage member-facing research, signals and education content.</Text>
     <View style={s.tabs}>{tabs.map(t => <Pressable key={t.key} onPress={() => { setModule(t.key); setMessage(""); }} style={[s.tab, module === t.key && s.tabOn]}><Text style={[s.tabTitle, module === t.key && { color: GOLD }]}>{t.title}</Text><Text style={s.tabSub}>{t.sub}</Text></Pressable>)}</View>
     <View style={s.panel}>
-      {module === "signals" ? <>
+      {module === "market" ? <>
+        <Text style={s.section}>MARKET DATA INGESTION</Text>
+        <Text style={s.helper}>This first live adapter retrieves public Binance Spot BTCUSDT candles across 1m, 5m, 15m, 1h, 4h and 1d. It is spot-market data, not a futures, CFD or broker quote.</Text>
+        <Text style={s.helper}>Gold and major FX feeds remain disabled until a provider with the correct redistribution rights is configured. No placeholder prices are used.</Text>
+        <Pressable onPress={syncMarketData} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC BTCUSDT SPOT DATA</Text></Pressable>
+      </> : module === "signals" ? <>
         <Text style={s.section}>PUBLISH A MARKET SIGNAL</Text>
         <Field label="INSTRUMENT" value={symbol} onChangeText={setSymbol} placeholder="XAUUSD" />
         <Text style={s.label}>DIRECTION</Text><Choice values={["buy", "sell", "neutral"]} selected={direction} onSelect={setDirection} />
@@ -281,7 +296,7 @@ export default function AdminWorkspace() {
         {["published", "rejected", "invalidated"].includes(researchStage)&&<Pressable onPress={resetResearchDraft} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>START ANOTHER RESEARCH RECORD</Text></Pressable>}
       </>}
       {!!message && <Text style={s.message}>{message}</Text>}
-      <Pressable onPress={save} disabled={busy||(module==="research"&&!!researchRecordId)} style={[s.save,(module==="research"&&!!researchRecordId)&&s.disabled]}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>SAVE {module === "signals" ? "SIGNAL" : module === "news" ? "NEWS ITEM" : module === "education" ? "RESOURCE" : "RESEARCH DRAFT"}</Text>}</Pressable>
+{module !== "market" && <Pressable onPress={save} disabled={busy||(module==="research"&&!!researchRecordId)} style={[s.save,(module==="research"&&!!researchRecordId)&&s.disabled]}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>SAVE {module === "signals" ? "SIGNAL" : module === "news" ? "NEWS ITEM" : module === "education" ? "RESOURCE" : "RESEARCH DRAFT"}</Text>}</Pressable>}
     </View>
     <Text style={s.footer}>MARKETS. INTELLIGENCE. DISCIPLINE.</Text>
   </ScrollView>;
