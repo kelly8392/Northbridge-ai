@@ -138,3 +138,8 @@ Follow-up table counts:
 - No model-provider secret has been configured and no real AI research-agent run has completed.
 - Quant Lab persistence is deployed, but no user dataset has yet been saved and reloaded end-to-end.
 - Physical Android/Windows device tests remain pending. Vercel was rate-limited for 24 hours and production was not promoted.
+
+
+### Quant Lab persistence end-to-end verification
+
+A temporary Quant Lab licence/device session was created and used against the deployed quant-datasets Edge Function. The save request returned HTTP 200; the subsequent load request returned HTTP 200 with all 50 BTCUSDT 1-minute candles and passed the stored SHA-256 content-fingerprint check. The temporary dataset, chunks, licence, device, session and response records were deleted. This validates server-side save/load and licence/device scoping; a real customer UI session on physical Android/desktop remains pending.
