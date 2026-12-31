@@ -5,7 +5,12 @@ on:
   push:
     branches:
       - main
+      - feat/oracle-market-data-ingestion
     paths:
+      - app.json
+      - eas.json
+      - package.json
+      - package-lock.json
       - .github/workflows/android-apk.yml
 
 concurrency:
@@ -57,4 +62,4 @@ jobs:
         run: npx expo-doctor
 
       - name: Build Android APK
-        run: eas build --platform android --profile preview --non-interactive --verbose-logs --clear-cache --message "Northbridge scheduled market ingestion, official macro news, Quant Lab and Order Flow"
+        run: eas build --platform android --profile preview --non-interactive --verbose-logs --clear-cache --message "Northbridge Android preview build"

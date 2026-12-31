@@ -60,11 +60,20 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
     const timeframes=["1m","5m","15m","1h","4h","1d"];
     let candles:any[]=[];
     if(enabledSourceIds.length){
-      const {data,error}=await ctx.supabaseAdmin.from("market_candles")
-        .select("instrument_id,source_id,timeframe,candle_open,open,high,low,close,volume,is_final")
-        .in("timeframe",timeframes).in("source_id",enabledSourceIds)
-        .order("candle_open",{ascending:false}).limit(2500);
-      if(error)throw error;candles=data??[];
+      const pageSize=1000;
+      const maxRows=20000;
+      for(let offset=0;offset<maxRows;offset+=pageSize){
+        const {data,error}=await ctx.supabaseAdmin.from("market_candles")
+          .select("instrument_id,source_id,timeframe,candle_open,open,high,low,close,volume,is_final")
+          .in("timeframe",timeframes).in("source_id",enabledSourceIds)
+          .order("candle_open",{ascending:false}).order("instrument_id",{ascending:true})
+          .order("timeframe",{ascending:true}).order("source_id",{ascending:true})
+          .range(offset,offset+pageSize-1);
+        if(error)throw error;
+        const page=data??[];
+        candles.push(...page);
+        if(page.length<pageSize)break;
+      }
     }
     const timeframeMetrics=buildTimeframeMetrics(candles,20);
     const sourceById=new Map(enrichedSources.map((source:any)=>[source.id,source]));
