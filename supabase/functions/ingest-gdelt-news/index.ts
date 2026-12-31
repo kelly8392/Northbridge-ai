@@ -10,11 +10,16 @@ function parseSeenDate(value:unknown):string|null{
  const iso=`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`;
  return Number.isFinite(Date.parse(iso))?new Date(iso).toISOString():null;
 }
-const topics=[
- {query:'(inflation OR "interest rate" OR "central bank" OR "Federal Reserve" OR ECB OR "Bank of England" OR GDP OR employment)',tags:["macro","central_banks","economic_data"]},
- {query:'(gold OR XAUUSD OR forex OR currency OR "US dollar" OR "exchange rate")',tags:["gold","forex","currencies"]},
- {query:'(bitcoin OR cryptocurrency OR BTC OR Ethereum OR crypto exchange)',tags:["crypto","bitcoin","ethereum"]}
-];
+const combinedNewsQuery='(inflation OR "interest rate" OR "central bank" OR "Federal Reserve" OR ECB OR "Bank of England" OR GDP OR employment OR gold OR XAUUSD OR forex OR currency OR "US dollar" OR "exchange rate" OR bitcoin OR cryptocurrency OR BTC OR Ethereum OR "crypto exchange")';
+function inferNewsTags(article:any):string[]{
+ const text=(String(article?.title??"")+" "+String(article?.domain??"")).toLowerCase();
+ const tags:string[]=[];
+ if(/inflation|interest rate|central bank|federal reserve|\bfed\b|\becb\b|bank of england|gdp|employment|cpi|jobs report/.test(text))tags.push("macro","central_banks","economic_data");
+ if(/gold|xauusd|bullion/.test(text))tags.push("gold");
+ if(/forex|currency|currencies|us dollar|exchange rate|\busd\b/.test(text))tags.push("forex","currencies");
+ if(/bitcoin|\bbtc\b|ethereum|\beth\b|crypto|cryptocurrency|blockchain/.test(text))tags.push("crypto");
+ return Array.from(new Set(tags.length?tags:["global"]));
+}
 Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return reply({error:"Method not allowed."},405);
@@ -27,25 +32,20 @@ Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
   if(runError)throw runError;runId=run.id;
   const failed:{reason:string}[]=[];
   const all:{article:any;tags:string[]}[]=[];
-  for(let index=0;index<topics.length;index++){
-   const topic=topics[index];
-   if(index>0)await new Promise(resolve=>setTimeout(resolve,1100));
-   try{
-    const url=new URL("https://api.gdeltproject.org/api/v2/doc/doc");
-    url.searchParams.set("query",topic.query);url.searchParams.set("mode","ArtList");url.searchParams.set("format","json");
-    url.searchParams.set("maxrecords","100");url.searchParams.set("timespan","1day");url.searchParams.set("sort","DateDesc");
-    const response=await fetch(url.toString(),{headers:{Accept:"application/json","User-Agent":"NorthbridgeResearch/1.0"}});
-    if(!response.ok)throw new Error("GDELT HTTP "+response.status);
-    const raw=await response.text();
-    let payload:any;
-    try{payload=JSON.parse(raw);}catch{
-     const repaired=raw.replace(/\\(?!["\\/bfnrtu])/g,"\\\\").replace(/\\u(?![0-9a-fA-F]{4})/g,"\\\\u");
-     payload=JSON.parse(repaired);
-    }
-    if(!Array.isArray(payload?.articles))throw new Error("GDELT returned an unexpected article list.");
-    for(const article of payload.articles)all.push({article,tags:topic.tags});
-   }catch(error){failed.push({reason:error instanceof Error?error.message:String(error)});}
-  }
+  try{
+   const url=new URL("https://api.gdeltproject.org/api/v2/doc/doc");
+   url.searchParams.set("query",combinedNewsQuery);url.searchParams.set("mode","ArtList");url.searchParams.set("format","json");
+   url.searchParams.set("maxrecords","250");url.searchParams.set("timespan","1day");url.searchParams.set("sort","DateDesc");
+   const response=await fetch(url.toString(),{headers:{Accept:"application/json","User-Agent":"NorthbridgeResearch/1.0"}});
+   if(!response.ok)throw new Error("GDELT HTTP "+response.status);
+   const raw=await response.text();let payload:any;
+   try{payload=JSON.parse(raw);}catch{
+    const repaired=raw.replace(/\\(?!["\\/bfnrtu])/g,"\\\\").replace(/\\u(?![0-9a-fA-F]{4})/g,"\\\\u");
+    payload=JSON.parse(repaired);
+   }
+   if(!Array.isArray(payload?.articles))throw new Error("GDELT returned an unexpected article list.");
+   for(const article of payload.articles)all.push({article,tags:inferNewsTags(article)});
+  }catch(error){failed.push({reason:error instanceof Error?error.message:String(error)});}
   const unique=new Map<string,any>();
   for(const item of all){
    const a=item.article;
