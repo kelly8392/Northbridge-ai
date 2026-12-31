@@ -47,7 +47,7 @@ export async function syncOfficialNews(ctx:any,actorUserId:string|null=null){
  if(runError)throw runError;
  const runId=run.id,failed:string[]=[],all:any[]=[];
  const responses=await Promise.allSettled(FEEDS.map(async feed=>{
-  const response=await fetch(feed.url,{headers:{Accept:"application/rss+xml, application/xml, text/xml","User-Agent":"NorthbridgeResearch/1.0 (+https://northbridge.example)"}});
+  const response=await fetch(feed.url,{headers:{Accept:"application/rss+xml, application/xml, text/xml","User-Agent":"NorthbridgeResearch/1.0"}});
   if(!response.ok)throw new Error(feed.name+" HTTP "+response.status);
   const xml=await response.text();
   if(!xml.includes("<rss")&&!xml.includes("<feed"))throw new Error(feed.name+" returned an invalid RSS document.");
@@ -61,7 +61,7 @@ export async function syncOfficialNews(ctx:any,actorUserId:string|null=null){
    const externalId=await sha256(item.link);
    all.push({
     provider_key:"official-rss-"+feed.key,external_id:externalId,headline:item.title,summary:item.summary,
-    source_name:feed.name,source_url:item.link,region:feed.region,asset_tags:inferTags(item.title,feed.tags),
+    source_name:feed.name,source_url:item.link,region:feed.region,asset_tags:inferTags(item.title+" "+item.category,feed.tags),
     impact:null,published_at:item.published_at,source_language:"en",source_country:feed.country,
     provider_tone:null,ingested_at:new Date().toISOString()
    });
