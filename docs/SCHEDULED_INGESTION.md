@@ -42,3 +42,10 @@ A manual invocation through the same Vault-backed pg_net path used by Supabase C
 - All three news feeds reported healthy.
 
 The database subsequently contained market candles, market news, Order Flow trades and book snapshots. This verifies the ingestion pipeline, not a live trading feed or research-agent run.
+
+
+### First actual cron execution — 31 December 2026, 02:15 UTC
+
+Supabase Cron recorded job 1 as succeeded. The resulting pg_net response was HTTP 200 with overall status healthy. It processed 3,000 candles, received 1,000 Spot and 1,000 perpetual aggregate trades, and scanned 85 official RSS records; the 85 news records were already present, so the scheduled run inserted zero duplicates.
+
+The post-run database counts were 3,016 market candles, 185 market-news records, 10,000 Order Flow trades and 10 book snapshots. The research-agent, Quant Lab dataset and dataset-chunk tables remained empty after the temporary Quant Lab E2E test was cleaned up.
