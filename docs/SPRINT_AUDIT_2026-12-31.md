@@ -1,0 +1,64 @@
+# Northbridge — 31 December 2026 Development Sprint Audit
+
+This note records verified repository, CI, Supabase and Vercel findings from the 31 December 2026 sprint. It separates code that exists from workflows that have actually been exercised.
+
+## Work completed during this sprint
+
+- Reconciled six migration-history entries (20261231000100 through 20261231000600) after verifying their corresponding schema changes were already present in the live Supabase database. No schema migration SQL was rerun. Supabase now reports 13 recorded migrations.
+- Confirmed all 26 public tables have RLS enabled and that anon and authenticated have no direct table grants.
+- Updated the Windows packaging artifact name to use Electron Builder's supported arch macro, with a separate portable artifact name. Commit: 7660cdf31b964f08d6ee206ae9ca108683b4fe62 on platforms/desktop-windows.
+- Updated the desktop branch's Android SDK setup action to android-actions/setup-android@v4, avoiding the deprecated tools package. Commit: ab37919713567093dff0e2d3bdcff9a6d7631bbf on platforms/desktop-windows.
+
+## Current verified state
+
+### Android and shared app
+- Main-branch mobile checks run #197 passed.
+- Main-branch Android APK workflow run #25 passed.
+- These CI results do not prove physical-device installation or end-to-end activation.
+
+### Desktop
+- The desktop web export has passed on main.
+- The Windows branch's latest recorded CI run #4 failed: Android setup requested the deprecated SDK tools package, and Windows packaging failed because the target macro is not supported in the artifact-name template.
+- Both configuration causes have been corrected in commits above, but the corrected branch has not yet produced a new verified CI run.
+- No verified Windows installer artifact is currently established by this audit.
+
+### Market data and Order Flow
+- Binance Spot BTCUSDT candle, aggregated-trade and order-book ingestion Edge Functions are deployed.
+- GDELT news ingestion Edge Function is deployed.
+- The Binance source is enabled, but feed health is not_configured.
+- Current database counts at audit time: 0 market candles, 0 market-news records, 0 order-flow trades and 0 order-book snapshots.
+- The current Order Flow adapter is Binance Spot BTCUSDT REST ingestion, not continuous streaming and not consolidated Forex/Gold order flow.
+
+### Quant Lab
+- Historical CSV parsing, validation, MSNR annotation and deterministic backtesting are implemented.
+- The current app keeps imported CSV candles in screen state. Reusable persistent dataset storage and an end-to-end historical-data pipeline are not complete.
+
+### Research and AI
+- Research job/agent schema and the deployed worker and research Edge Functions exist.
+- The live project has no entries in Supabase Vault at audit time, so no OpenAI provider secret is configured there.
+- There are no research-agent run records. A cancelled internal worker-claim validation job is not a completed research run.
+- A real source-grounded research job and its three-agent workflow remain unverified.
+
+### Security
+- All 26 public tables have RLS enabled; direct table grants to anon and authenticated were absent at audit time.
+- Supabase security checks report leaked-password protection disabled.
+- Activation abuse/rate limiting, transactional device-limit enforcement, secure desktop HttpOnly sessions and full end-to-end permission testing remain release blockers.
+
+### Deployment
+- Vercel production deployment is READY for the Northbridge project.
+- The inspected production deployment points to commit be208291533ef454ff66f5634f9d1d34f84ad9aa, while main had advanced to d7ff938aba3747ddd0d2de5ccd2868ca0fa6d4d4 at audit time.
+- This audit did not promote or redeploy production. The latest tested commit must be confirmed before promotion.
+
+## Next actions
+
+1. Run and verify the corrected Windows branch CI; capture installer artifacts.
+2. Add a secure, owner-authorized ingestion trigger or scheduler and run the Binance/GDELT ingestion once; verify stored rows and feed-health updates.
+3. Add persistent Quant Lab datasets and connect imported candles to the existing backtester and research job pipeline.
+4. Expand Order Flow only with clearly labelled venue-specific feeds; add streaming and historical depth only after their sequence and retention semantics are tested.
+5. Configure the OpenAI secret through the Supabase dashboard/secure secret manager, then run and validate a real research job with adversarial review and human approval.
+6. Enable leaked-password protection, complete activation abuse controls and desktop session hardening, and run Android/desktop end-to-end tests.
+7. Verify the exact tested Vercel commit before any production promotion.
+
+## Release rule
+
+Do not mark a component production-complete merely because its screen, database table or Edge Function exists. Require a successful end-to-end test with current data, correct permissions, recorded outputs and a verified release artifact.
