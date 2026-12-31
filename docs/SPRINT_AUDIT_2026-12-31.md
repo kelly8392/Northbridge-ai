@@ -101,3 +101,40 @@ The following changes were made after the initial audit. They supersede the earl
 - The OpenAI research secret is still not configured in Supabase Edge Function secrets. No real multi-agent research run has been completed.
 - The Windows desktop build fix still requires a fresh successful CI run and installer artifact.
 
+
+
+## Follow-up implementation — scheduled ingestion, 31 December 2026
+
+This section supersedes the earlier zero-data and no-scheduler status above.
+
+### Scheduled ingestion
+- Enabled Supabase pg_cron and pg_net.
+- Added a Vault-generated 256-bit scheduled-ingestion token. The raw token is stored in Supabase Vault; only its SHA-256 hash is stored in a private table. The scheduled Edge Function validates the custom header before any ingestion.
+- Active cron jobs: market ingestion every 15 minutes; cron run-history cleanup daily.
+- The scheduled function ingests BTCUSDT Spot candles across six timeframes, separate Binance Spot and USD-M perpetual aggregated trades/depth snapshots, and official RSS from the Federal Reserve, ECB and Bank of England.
+- GDELT was not selected for the scheduled path because the shared egress IP repeatedly received 429 rate-limit responses. Google News RSS was rejected because its feed terms restrict it to personal, non-commercial readers. Official institutional feeds were tested successfully.
+- The shared official RSS adapter and owner-triggered ingest-official-news function are deployed. The Research/owner UI now calls the official news adapter rather than relying on GDELT.
+
+### End-to-end ingestion verification
+A manual request was sent through the same Vault-backed pg_net route used by the active cron job. The scheduled-ingestion function returned HTTP 200 with overall status healthy:
+- 3,000 candle rows processed across six timeframes.
+- 1,000 Spot and 1,000 USD-M perpetual aggregate trades received and inserted.
+- 85 official RSS records received and inserted from the three feeds.
+- All three official feeds reported healthy.
+
+Follow-up table counts:
+- market_candles: 3,007
+- market_news: 185
+- order_flow_trades: 8,000
+- order_book_snapshots: 8
+- research_agent_runs: 0
+- quant_datasets: 0
+- quant_dataset_chunks: 0
+
+### Remaining release blockers
+- No continuous WebSocket tick/order-book stream; the scheduled pipeline is a 15-minute REST snapshot.
+- Only BTCUSDT is enabled. Gold and Forex broker feeds, additional crypto symbols and additional venues are not connected.
+- The official RSS sources are institutional announcements, not a broad licensed financial-news service.
+- No model-provider secret has been configured and no real AI research-agent run has completed.
+- Quant Lab persistence is deployed, but no user dataset has yet been saved and reloaded end-to-end.
+- Physical Android/Windows device tests remain pending. Vercel was rate-limited for 24 hours and production was not promoted.
