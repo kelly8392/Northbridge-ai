@@ -83,8 +83,10 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       const { data: chunks, error: chunksError } = await ctx.supabaseAdmin.from("quant_dataset_chunks")
         .select("chunk_index,candles").eq("dataset_id", dataset.id).order("chunk_index", { ascending: true });
       if (chunksError) throw chunksError;
-      const candles = (chunks ?? []).flatMap((chunk: any) => chunk.candles ?? []);
-      if (candles.length !== dataset.candle_count) return reply({ error: "Dataset integrity check failed. The stored candle count does not match." }, 409);
+      const rawCandles = (chunks ?? []).flatMap((chunk: any) => chunk.candles ?? []);
+      if (rawCandles.length !== dataset.candle_count) return reply({ error: "Dataset integrity check failed. The stored candle count does not match." }, 409);
+      const candles = validateCandles(rawCandles);
+      if (await sha256(JSON.stringify(candles)) !== dataset.content_sha256) return reply({ error: "Dataset integrity check failed. The stored content fingerprint does not match." }, 409);
       return reply({ dataset, candles });
     }
 
