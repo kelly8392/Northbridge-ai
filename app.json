@@ -22,7 +22,14 @@
       }
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "name": "Northbridge Market Intelligence",
+      "shortName": "Northbridge",
+      "description": "Markets. Intelligence. Discipline.",
+      "themeColor": "#080D18",
+      "backgroundColor": "#080D18",
+      "display": "standalone",
+      "orientation": "default",
     }
   }
 }
