@@ -27,7 +27,7 @@ Deno.serve(withSupabase({ auth: "publishable" }, async (req, ctx) => {
     const deviceId = typeof body.device_id === "string" ? body.device_id.trim() : "";
     const deviceLabel = typeof body.device_label === "string" ? body.device_label.slice(0, 120) : null;
     if (!/^[A-Z0-9-]{12,64}$/.test(code) || deviceId.length < 16 || deviceId.length > 200) {
-      return reply({ error: "A valid activation code and device identifier are required." }, { status: 400 });
+      return reply({ error: "A valid activation code and device identifier are required." }, 400);
     }
 
     const deviceHash = await sha256(deviceId);
@@ -55,9 +55,9 @@ Deno.serve(withSupabase({ auth: "publishable" }, async (req, ctx) => {
     const { data: license, error: licenseError } = await ctx.supabaseAdmin.from("licenses")
       .select("id,scope,status,max_devices,expires_at").eq("code_hash", codeHash).maybeSingle();
     if (licenseError) throw licenseError;
-    if (!license || license.status !== "active") return Response.json({ error: "Activation code is invalid or inactive." }, { status: 403 });
+    if (!license || license.status !== "active") return reply({ error: "Activation code is invalid or inactive." }, 403);
     if (license.expires_at && new Date(license.expires_at).getTime() <= Date.now()) {
-      return Response.json({ error: "This activation code has expired." }, { status: 403 });
+      return reply({ error: "This activation code has expired." }, 403);
     }
 
     const { data: deviceDbId, error: claimError } = await ctx.supabaseAdmin.rpc("claim_license_device", {
@@ -65,10 +65,10 @@ Deno.serve(withSupabase({ auth: "publishable" }, async (req, ctx) => {
     });
     if (claimError) {
       const reason = claimError.message ?? "";
-      if (reason.includes("DEVICE_LIMIT_REACHED")) return Response.json({ error: "This licence has reached its device limit." }, { status: 403 });
-      if (reason.includes("DEVICE_REVOKED")) return Response.json({ error: "Access from this device has been revoked." }, { status: 403 });
-      if (reason.includes("LICENCE_EXPIRED")) return Response.json({ error: "This activation code has expired." }, { status: 403 });
-      if (reason.includes("LICENCE_INACTIVE")) return Response.json({ error: "Activation code is invalid or inactive." }, { status: 403 });
+      if (reason.includes("DEVICE_LIMIT_REACHED")) return reply({ error: "This licence has reached its device limit." }, 403);
+      if (reason.includes("DEVICE_REVOKED")) return reply({ error: "Access from this device has been revoked." }, 403);
+      if (reason.includes("LICENCE_EXPIRED")) return reply({ error: "This activation code has expired." }, 403);
+      if (reason.includes("LICENCE_INACTIVE")) return reply({ error: "Activation code is invalid or inactive." }, 403);
       throw claimError;
     }
 
@@ -82,9 +82,9 @@ Deno.serve(withSupabase({ auth: "publishable" }, async (req, ctx) => {
       license_id: license.id, event_type: "device_activated",
       details: { device_label: deviceLabel, scope: license.scope },
     });
-    return Response.json({ activated: true, access_token: rawToken, expires_at: expiresAt, licence_scope: license.scope });
+    return reply({ activated: true, access_token: rawToken, expires_at: expiresAt, licence_scope: license.scope });
   } catch (error) {
     console.error("activation error", error);
-    return Response.json({ error: "Activation could not be completed. Please try again." }, { status: 500 });
+    return reply({ error: "Activation could not be completed. Please try again." }, 500);
   }
 }));
