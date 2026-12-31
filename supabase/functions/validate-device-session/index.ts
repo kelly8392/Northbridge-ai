@@ -22,7 +22,7 @@ Deno.serve(withSupabase({ auth: "publishable" }, async (req, ctx) => {
     const token = typeof body.access_token === "string" ? body.access_token : "";
     const deviceId = typeof body.device_id === "string" ? body.device_id : "";
     if (token.length < 32 || deviceId.length < 16 || deviceId.length > 200) {
-      return reply({ valid: false }, { status: 400 });
+      return reply({ valid: false }, 400);
     }
     const tokenHash = await sha256(token);
     const deviceHash = await sha256(deviceId);
@@ -36,11 +36,11 @@ Deno.serve(withSupabase({ auth: "publishable" }, async (req, ctx) => {
       && !!device && !device.revoked_at && device.device_hash === deviceHash
       && !!license && license.status === "active"
       && (!license.expires_at || new Date(license.expires_at).getTime() > Date.now());
-    if (!valid) return Response.json({ valid: false }, { status: 401 });
+    if (!valid) return reply({ valid: false }, 401);
     await ctx.supabaseAdmin.from("license_devices").update({ last_seen_at: new Date().toISOString() }).eq("id", device.id);
-    return Response.json({ valid: true, licence_scope: license.scope, expires_at: session.expires_at });
+    return reply({ valid: true, licence_scope: license.scope, expires_at: session.expires_at });
   } catch (error) {
     console.error("session validation error", error);
-    return Response.json({ valid: false, error: "Session validation failed." }, { status: 500 });
+    return reply({ valid: false, error: "Session validation failed." }, 500);
   }
 }));
