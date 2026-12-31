@@ -50,24 +50,36 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       .order("display_name");
     if (sourcesError) throw sourcesError;
 
-    const { data: candles, error: candlesError } = await ctx.supabaseAdmin
-      .from("market_candles")
-      .select("instrument_id,source_id,timeframe,candle_open,open,high,low,close,volume,is_final")
-      .eq("timeframe", "1h")
-      .order("candle_open", { ascending: false })
-      .limit(200);
-    if (candlesError) throw candlesError;
-
-    const latest = new Map<string, Record<string, unknown>>();
-    for (const candle of candles ?? []) {
-      if (!latest.has(candle.instrument_id)) latest.set(candle.instrument_id, candle);
+    const { data: healthRows, error: healthError } = await ctx.supabaseAdmin
+      .from("market_feed_health").select("source_id,status,last_success_at,last_error,updated_at");
+    if(healthError)throw healthError;
+    const healthBySource=new Map((healthRows??[]).map((row:any)=>[row.source_id,row]));
+    const enrichedSources=(sources??[]).map((source:any)=>({...source,health:healthBySource.get(source.id)??null}));
+    const enabledSourceIds=enrichedSources.filter((source:any)=>source.is_enabled).map((source:any)=>source.id);
+    const timeframes=["1m","5m","15m","1h","4h","1d"];
+    let candles:any[]=[];
+    if(enabledSourceIds.length){
+      const {data,error}=await ctx.supabaseAdmin.from("market_candles")
+        .select("instrument_id,source_id,timeframe,candle_open,open,high,low,close,volume,is_final")
+        .in("timeframe",timeframes).in("source_id",enabledSourceIds)
+        .order("candle_open",{ascending:false}).limit(2500);
+      if(error)throw error;candles=data??[];
     }
-
-    const watchlist = (instruments ?? []).map((instrument: any) => ({
-      ...instrument,
-      latest_1h: latest.get(instrument.id) ?? null,
-    }));
-    const enabledSources = (sources ?? []).filter((source: any) => source.is_enabled);
+    const sourceById=new Map(enrichedSources.map((source:any)=>[source.id,source]));
+    const latestByInstrumentTimeframe=new Map<string,Record<string,unknown>>();
+    for(const candle of candles){
+      const key=candle.instrument_id+"|"+candle.timeframe;
+      if(!latestByInstrumentTimeframe.has(key)){
+        const source:any=sourceById.get(candle.source_id);
+        latestByInstrumentTimeframe.set(key,{...candle,source_key:source?.source_key??null,source_name:source?.display_name??null});
+      }
+    }
+    const watchlist=(instruments??[]).map((instrument:any)=>{
+      const latestTimeframes:Record<string,unknown>={};
+      for(const timeframe of timeframes)latestTimeframes[timeframe]=latestByInstrumentTimeframe.get(instrument.id+"|"+timeframe)??null;
+      return {...instrument,latest_1h:latestTimeframes["1h"],latest_timeframes:latestTimeframes};
+    });
+    const enabledSources=enrichedSources.filter((source:any)=>source.is_enabled);
     const hasPrices = watchlist.some((instrument: any) => instrument.latest_1h !== null);
     const researchDomains = access.scope === "full_ecosystem"
       ? ["technical", "fundamental", "quantitative", "market_intelligence", "strategy", "risk", "order_flow"]
@@ -98,7 +110,7 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       generated_at: new Date().toISOString(),
       data_status: hasPrices ? "available" : enabledSources.length ? "awaiting_market_data" : "provider_not_configured",
       instruments: watchlist,
-      sources: sources ?? [],
+      sources: enrichedSources,
       research: research ?? [],
       order_flow: flowSummary,
     });

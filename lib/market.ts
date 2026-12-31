@@ -8,6 +8,8 @@ export type MarketCandle = {
   close: number | string;
   volume: number | string;
   is_final: boolean;
+  source_key?: string | null;
+  source_name?: string | null;
 };
 
 export type MarketInstrument = {
@@ -17,6 +19,7 @@ export type MarketInstrument = {
   base_asset: string | null;
   quote_asset: string | null;
   latest_1h: MarketCandle | null;
+  latest_timeframes: Record<string, MarketCandle | null>;
 };
 
 export type MarketResearchOutput = {
@@ -46,7 +49,7 @@ export type MarketOverview = {
   generated_at: string;
   data_status: "available" | "awaiting_market_data" | "provider_not_configured";
   instruments: MarketInstrument[];
-  sources: { id: string; source_key: string; display_name: string; is_enabled: boolean }[];
+  sources: { id: string; source_key: string; display_name: string; is_enabled: boolean; health?: { status: string; last_success_at: string | null; last_error: string | null; updated_at: string } | null }[];
   research: MarketResearchOutput[];
   order_flow: { venue: string; market_type: string; symbol: string; observed_at: string | null; trade_count: number; buy_volume: number; sell_volume: number; delta: number; cumulative_delta: number; best_bid: number | null; best_ask: number | null; spread: number | null; depth_imbalance: number | null; price_footprint: { price: number; buy_volume: number; sell_volume: number; delta: number }[] } | null;
 };

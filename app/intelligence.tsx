@@ -66,6 +66,9 @@ export default function IntelligenceScreen() {
           <View style={s.row}><Text style={s.meta}>CUMULATIVE DELTA · WINDOW</Text><Text style={s.price}>{price(data.order_flow.cumulative_delta)}</Text></View>
           <Text style={s.note}>Trades analysed: {data.order_flow.trade_count} · Bid/ask: {data.order_flow.best_bid===null?"—":price(data.order_flow.best_bid)} / {data.order_flow.best_ask===null?"—":price(data.order_flow.best_ask)} · Spread: {data.order_flow.spread===null?"—":price(data.order_flow.spread)}</Text>
           <Text style={s.meta}>Snapshot: {data.order_flow.observed_at ? new Date(data.order_flow.observed_at).toLocaleString() : "Not available"} · Exchange aggregated trades; buyer-maker flag used as aggressor-side proxy.</Text>
+          <Text style={s.meta}>DEPTH IMBALANCE · {(data.order_flow.depth_imbalance===null?"—":(data.order_flow.depth_imbalance*100).toFixed(1)+"%")}</Text>
+          <Text style={s.meta}>PRICE FOOTPRINT · $10 BUCKETS</Text>
+          {data.order_flow.price_footprint.slice(0,5).map(level=><View key={level.price} style={s.row}><Text style={s.meta}>{price(level.price)}</Text><Text style={s.meta}>Buy {price(level.buy_volume)} · Sell {price(level.sell_volume)} · Δ {price(level.delta)}</Text></View>)}
         </> : <Text style={s.note}>Awaiting the first venue-specific order-flow sync. No global Forex or Gold order book is implied.</Text>}
       </View>
       <View style={s.row}>
@@ -93,6 +96,10 @@ export default function IntelligenceScreen() {
                 <Text style={s.ohlcText}>C {price(instrument.latest_1h.close)}</Text>
               </View>
               <Text style={s.meta}>{instrument.latest_1h.is_final ? "CLOSED CANDLE" : "FORMING CANDLE"}</Text>
+              <View style={s.ohlc}>
+                {["1m","5m","15m","1h","4h","1d"].map(tf => <Text key={tf} style={s.ohlcText}>{tf.toUpperCase()} {instrument.latest_timeframes?.[tf] ? price(instrument.latest_timeframes[tf]!.close) : "—"}</Text>)}
+              </View>
+              <Text style={s.meta}>Provider: {instrument.latest_1h.source_name ?? "Source not identified"} · {instrument.latest_1h.source_key ?? "Unknown source"}</Text>
             </>
           ) : (
             <Text style={s.note}>Awaiting the first validated market-data candle.</Text>

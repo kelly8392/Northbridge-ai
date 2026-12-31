@@ -170,7 +170,7 @@ export default function AdminWorkspace() {
       const result = await ownerRequest<{ id: string; status: string }>("manage-research", {
         action: "enqueue_generation",
         input: { domain: researchDomain, subject_type: researchSubjectType.trim(), subject_name: researchSubject.trim(),
-          symbol: ["technical", "quantitative", "market_intelligence", "strategy", "risk"].includes(researchDomain) ? researchSubject.trim().toUpperCase() : null,
+          symbol: ["technical", "quantitative", "market_intelligence", "strategy", "risk", "order_flow"].includes(researchDomain) ? researchSubject.trim().toUpperCase() : null,
           timeframe: researchTimeframe.trim() || null, methodology_id: method.id, methodology_version: method.version,
           observed_at: new Date().toISOString(), sources },
       });
