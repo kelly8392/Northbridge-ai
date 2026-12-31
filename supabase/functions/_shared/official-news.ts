@@ -25,18 +25,18 @@ function inferTags(title:string,feedTags:string[]){
  const value=title.toLowerCase(),tags=[...feedTags];
  if(/gold|bullion|xauusd/.test(value))tags.push("gold");
  if(/forex|currency|currencies|exchange rate|us dollar/.test(value))tags.push("forex","currencies");
- if(/bitcoin|\\bbtc\\b|ethereum|\\beth\\b|crypto/.test(value))tags.push("crypto");
+ if(/bitcoin|\bbtc\b|ethereum|\beth\b|crypto/.test(value))tags.push("crypto");
  if(/inflation|interest rate|policy rate|monetary policy|employment|gdp|cpi|pce|fomc|minutes/.test(value))tags.push("macro","economic_data");
  return Array.from(new Set(tags));
 }
 function parseRss(xml:string,feed:OfficialFeed){
- const items=[...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)].map(match=>match[1]);
+ const items=[...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(match=>match[1]);
  return items.map(block=>{
   const title=tag(block,"title"),link=tag(block,"link")||tag(block,"guid"),description=tag(block,"description");
   const date=tag(block,"pubDate"),category=tag(block,"category");
   const published=Date.parse(date);
-  if(!title||!/^https?:\\/\\//i.test(link))return null;
-  const cleanDescription=decodeXml(description.replace(/<[^>]*>/g," ").replace(/\\s+/g," ")).trim().slice(0,1200);
+  if(!title||!/^https?:\/\//i.test(link))return null;
+  const cleanDescription=decodeXml(description.replace(/<[^>]*>/g," ").replace(/\s+/g," ")).trim().slice(0,1200);
   return {title:title.slice(0,300),link,summary:cleanDescription||null,published_at:Number.isFinite(published)?new Date(published).toISOString():null,category};
  }).filter((item):item is NonNullable<typeof item>=>!!item);
 }
