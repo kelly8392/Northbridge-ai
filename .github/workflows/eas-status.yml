@@ -27,4 +27,14 @@ jobs:
         run: eas build:list --platform android --limit 5
 
       - name: Inspect the failed Android build
-        run: eas build:view 327fb2ac-c772-4d69-8719-3b88226aedf5 --json
+        run: eas build:view 327fb2ac-c772-4d69-8719-3b88226aedf5 --json > build.json
+      - name: Extract Gradle failure diagnostics
+        shell: bash
+        run: |
+          LOG_URL="$(node -e 'const b=require("./build.json"); process.stdout.write(b.logFileUrls?.[0] || "")')"
+          if [ -z "$LOG_URL" ]; then
+            echo "No EAS log URL was returned."
+            exit 1
+          fi
+          curl -fsSL "$LOG_URL" -o /tmp/eas-build.log
+          grep -inE "FAILURE:|What went wrong:|Caused by:|error:" /tmp/eas-build.log | tail -80 || true
