@@ -11,13 +11,13 @@ Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
   const {data:owner,error:ownerError}=await ctx.supabaseAdmin.from("owner_admins").select("user_id").eq("user_id",actor).maybeSingle();
   if(ownerError)throw ownerError;if(!owner)return reply({error:"Owner-console access is not authorised."},403);
   const body=await req.json().catch(()=>({})),symbol=typeof body.symbol==="string"?body.symbol.trim().toUpperCase():"BTCUSDT";
-  const marketType=body.market_type==="perpetual"?"perpetual":"spot";
+  if(body.market_type!==undefined&&!["spot","perpetual"].includes(body.market_type))return reply({error:"market_type must be spot or perpetual."},400 );\n  const marketType=body.market_type==="perpetual"?"perpetual":"spot";
   if(!/^[A-Z0-9]{4,20}$/.test(symbol))return reply({error:"A valid exchange symbol is required."},400);
   const apiBase=marketType==="perpetual"?"https://fapi.binance.com/fapi/v1":"https://data-api.binance.vision/api/v3";
   const {data:run,error:runError}=await ctx.supabaseAdmin.from("order_flow_sync_runs").insert({venue:"binance",market_type:marketType,symbol,status:"offline"}).select("id").single();
   if(runError)throw runError;runId=run.id;
   const [tradesResponse,depthResponse]=await Promise.all([
-   fetch(apiBase+(marketType==="perpetual"?"/aggTrades":"/aggTrades")+"?symbol="+symbol+"&limit=1000",{headers:{Accept:"application/json"}}),
+   fetch(apiBase+"/aggTrades"+"?symbol="+symbol+"&limit=1000",{headers:{Accept:"application/json"}}),
    fetch(apiBase+"/depth?symbol="+symbol+"&limit=100",{headers:{Accept:"application/json"}})
   ]);
   if(!tradesResponse.ok)throw new Error("Binance aggregated trades HTTP "+tradesResponse.status);
