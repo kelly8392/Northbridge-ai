@@ -105,6 +105,14 @@ Deno.serve(withSupabase({auth:"none"}, async (req,ctx) => {
     if(claimError) throw claimError;
     const job=Array.isArray(jobs)?jobs[0]:jobs;
     if(!job) return reply({processed:0,message:"No research jobs are ready."});
+    if (actor && !cronAuthorized && job.requested_by !== actor) {
+      const releasedAt = new Date().toISOString();
+      const {error:releaseError}=await ctx.supabaseAdmin.from("research_jobs")
+        .update({status:"queued",locked_at:null,locked_by:null,updated_at:releasedAt})
+        .eq("id",job.id).eq("status","running");
+      if(releaseError) throw releaseError;
+      return reply({error:"This research job belongs to another owner."},403);
+    }
     if (!actor) {
       const requester = job.requested_by;
       if (!requester) throw new Error("Queued research job has no authenticated requester.");
