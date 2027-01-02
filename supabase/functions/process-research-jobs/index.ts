@@ -15,11 +15,30 @@ const domainGuidance: Record<string,string> = {
 };
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 function responseText(payload: any): string {
-  if (typeof payload?.output_text === "string") return payload.output_text;
+  if (typeof payload?.output_text === "string" && payload.output_text.trim()) return payload.output_text;
   for (const item of payload?.output ?? []) for (const part of item?.content ?? []) {
-    if (part?.type === "output_text" && typeof part.text === "string") return part.text;
+    if ((part?.type === "output_text" || part?.type === "text" || part?.type === "json") && typeof part.text === "string" && part.text.trim()) return part.text;
+    if (part?.json && typeof part.json === "object") return JSON.stringify(part.json);
   }
-  throw new Error("AI provider returned no structured text.");
+  const choice = payload?.choices?.[0]?.message?.content;
+  if (typeof choice === "string" && choice.trim()) return choice;
+  if (Array.isArray(choice)) {
+    const text = choice.map((part: any) => typeof part?.text === "string" ? part.text : "").join("\\n").trim();
+    if (text) return text;
+  }
+  const direct = payload?.result?.text ?? payload?.data?.text;
+  if (typeof direct === "string" && direct.trim()) return direct;
+  const status = payload?.status ? String(payload.status) : "unknown";
+  const detail = payload?.incomplete_details?.reason ?? payload?.error?.message ?? payload?.choices?.[0]?.finish_reason ?? "no text block";
+  throw new Error("AI provider returned no usable text (status=" + status + ", detail=" + String(detail).slice(0,160) + ").");
+}
+function parseModelJson(text: string): any {
+  const cleaned = text.trim().replace(/^\u0060{3}(?:json)?\\s*/i, "").replace(/\\s*\u0060{3}$/i, "");
+  try { return JSON.parse(cleaned); } catch {
+    const first = cleaned.indexOf("{"), last = cleaned.lastIndexOf("}");
+    if (first >= 0 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
+    throw new Error("AI provider returned text that was not valid JSON.");
+  }
 }
 const evidenceSchema = {type:"object",additionalProperties:false,required:["id","kind","statement","sourceIds"],properties:{
   id:{type:"string"},kind:{type:"string",enum:["verified_fact","observation","interpretation","hypothesis","test_result"]},
@@ -61,7 +80,7 @@ async function runResearchAgent(ctx:any,jobId:string,agentName:string,model:stri
    text:{format:{type:"json_schema",name:"northbridge_"+agentName,strict:true,schema:formatSchema}}
   })});
   if(!response.ok)throw new Error("Research agent "+agentName+" failed ("+response.status+"): "+(await response.text()).slice(0,300));
-  const output=JSON.parse(responseText(await response.json()));
+  const output=parseModelJson(responseText(await response.json()));
   const {error:updateError}=await ctx.supabaseAdmin.from("research_agent_runs").update({status:"completed",output,completed_at:new Date().toISOString(),updated_at:new Date().toISOString(),error_summary:null}).eq("id",runId);
   if(updateError)throw updateError;
   return output;
