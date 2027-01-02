@@ -90,6 +90,14 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
         latestByInstrumentTimeframe.set(key,{...candle,source_key:source?.source_key??null,source_name:source?.display_name??null});
       }
     }
+    const candlesByInstrumentTimeframe = new Map<string,Record<string,unknown>[]>();
+    for (const candle of candles) {
+      if (!candle.is_final) continue;
+      const key = candle.instrument_id + "|" + candle.timeframe;
+      const rows = candlesByInstrumentTimeframe.get(key) ?? [];
+      if (rows.length < 48) rows.push(candle);
+      candlesByInstrumentTimeframe.set(key, rows);
+    }
     const marketStatusFor = (instrument:any) => {
       const mappings = (providerSymbols ?? []).filter((row:any) => row.instrument_id === instrument.id);
       if (!mappings.length) return "provider_not_configured";
@@ -115,8 +123,12 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       const latestTimeframes:Record<string,unknown>={};
       for(const timeframe of timeframes)latestTimeframes[timeframe]=latestByInstrumentTimeframe.get(instrument.id+"|"+timeframe)??null;
       const metricRows:Record<string,unknown>={};
-      for(const timeframe of timeframes)metricRows[timeframe]=timeframeMetrics.get(instrument.id+"|"+timeframe)??null;
-      return {...instrument,market_status:marketStatusFor(instrument),latest_1h:latestTimeframes["1h"],latest_timeframes:latestTimeframes,timeframe_metrics:metricRows};
+      const chartCandles:Record<string,unknown[]>={};
+      for(const timeframe of timeframes){
+        metricRows[timeframe]=timeframeMetrics.get(instrument.id+"|"+timeframe)??null;
+        chartCandles[timeframe]=candlesByInstrumentTimeframe.get(instrument.id+"|"+timeframe)??[];
+      }
+      return {...instrument,market_status:marketStatusFor(instrument),latest_1h:latestTimeframes["1h"],latest_timeframes:latestTimeframes,timeframe_metrics:metricRows,chart_candles:chartCandles};
     });
     const enabledSources=enrichedSources.filter((source:any)=>source.is_enabled);
     const hasPrices = watchlist.some((instrument: any) => instrument.latest_1h !== null);
