@@ -79,7 +79,7 @@ npx expo-doctor
 ## Current limitations
 
 - The app has not yet been installed and tested on a physical Android device. A cloud APK build is in progress; a successful cloud build still requires physical-phone verification.
-- Scheduled ingestion is verified and producing BTCUSDT Spot candles, Binance Spot/perpetual Order Flow snapshots and official institutional news records. It is a 15-minute REST snapshot pipeline, not a WebSocket stream. Gold/Forex broker feeds, other crypto symbols, other venues and a broad licensed financial-news provider remain unconfigured. The Ollama research endpoint still needs to be configured.
+- Scheduled ingestion is verified and producing BTCUSDT Spot candles, Binance Spot/perpetual Order Flow snapshots and official institutional news records. It is a 15-minute REST snapshot pipeline, not a WebSocket stream. Gold/Forex broker feeds, other crypto symbols, other venues and a broad licensed financial-news provider remain unconfigured. The Ollama endpoint used by Research and the Education AI tutor still needs to be configured.
 - Signals are published by administrators and are view-only. Broker linking and automated execution are not implemented.
 - Quant Lab currently supports CSV import, server-validated persistent datasets, reload from the device-bound library and deterministic MSNR backtesting. Provider-sourced historical data, dataset deletion/versioning, and persistent backtest reports remain outstanding.
 - Education currently accepts hosted resource links. Direct PDF/video uploads require Supabase Storage integration.
