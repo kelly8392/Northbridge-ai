@@ -93,9 +93,9 @@ The audit found candle rows for 19 instruments. This confirms stored records, no
 
 | Agent / responsibility | Status |
 |---|---|
-| Evidence extractor | **[BLOCKED]** Latest end-to-end test failed because the OpenAI API project returned exhausted quota. |
-| Adversarial reviewer | **[AWAITING VERIFICATION]** Defined in the multi-stage pipeline; successful full run not verified. |
-| Research synthesizer | **[AWAITING VERIFICATION]** Defined in the multi-stage pipeline; successful full run not verified. |
+| Evidence extractor | **[AVAILABLE]** One successful OpenRouter-backed end-to-end run is recorded; repeatability and broader source coverage still need verification. |
+| Adversarial reviewer | **[AVAILABLE]** Completed successfully in the recorded three-stage run; repeatability remains to be verified. |
+| Research synthesizer | **[AVAILABLE]** Completed successfully in the recorded three-stage run; repeatability remains to be verified. |
 | News/report explainer | **[IN PROGRESS]** News data/status exists; successful AI research run blocked by API quota. |
 | Validated signal explainer | **[AWAITING VERIFICATION]** Must only explain a deterministic, validated signal. |
 | Education tutor | **[AWAITING VERIFICATION]** Deployed; member end-to-end test and full source-material grounding remain outstanding. |
@@ -106,13 +106,13 @@ The audit found candle rows for 19 instruments. This confirms stored records, no
 ### Research pipeline audit
 
 - Research job queue and worker: **[AVAILABLE]** infrastructure deployed.
-- Real stored Binance order-flow test job: **[BLOCKED]** job ran and failed at evidence extraction with HTTP 429, insufficient_quota / credit_balance_exhausted. No output record was produced.
-- Successful end-to-end AI research run: **[NOT AVAILABLE]**
-- Published research output from that test: **[NOT AVAILABLE]**
+- Real stored Binance order-flow test job: **[AVAILABLE]** one end-to-end run completed using OpenRouter `openrouter/free`; output remains a draft and its limited evidence scope is explicitly marked low quality.
+- Successful end-to-end AI research run: **[AVAILABLE]** one successful three-stage run; repeatability testing remains outstanding.
+- Published research output from that test: **[NOT AVAILABLE]**; the successful output remains a private draft.
 - Autonomous trade-signal generation by AI: **[NOT AVAILABLE]** and prohibited by the product boundary.
 - Research must remain private/draft until evidence, citations, reviewer checks and publication permissions pass.
 
-**Current blocker:** The OpenAI API project used by the research worker has no remaining API credits according to the failed job response. This is an API billing/quota dependency, not proof of a code defect. Do not mark the research agents operational until a successful end-to-end run is recorded.
+**Current state:** The worker completed one three-stage run using OpenRouter `openrouter/free` (evidence extractor, adversarial reviewer and research synthesizer). The resulting draft contains 15 observations from a narrow Binance BTCUSDT aggregate-trade sample and is correctly rated low quality. It is not a trading signal or broad order-flow representation. Repeatability, broader evidence coverage and publication checks remain outstanding. The worker must continue to label weak evidence honestly.
 
 ## 5. Quantitative Lab and deterministic signals
 
