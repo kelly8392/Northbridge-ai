@@ -4,10 +4,10 @@ import { useRouter } from "expo-router";
 import { ownerRequest } from "../lib/owner";
 import { validateSignalDraft } from "../lib/signal-risk";
 
-const BG = "#080D18";
-const PANEL = "#0D1422";
-const GOLD = "#D5AD62";
-const MUTED = "#8792A6";
+const BG = "#F5F7FA";
+const PANEL = "#FFFFFF";
+const GOLD = "#2563EB";
+const MUTED = "#64748B";
 
 type Module = "market" | "signals" | "news" | "education" | "research";
 const types = ["video", "pdf", "article", "audio", "image", "course", "quiz", "assignment", "announcement"];
@@ -25,7 +25,7 @@ const researchMethodOptions: Record<string, { id: string; version: string }[]> =
 };
 
 function Field({ label, value, onChangeText, placeholder, multiline = false, keyboardType }: any) {
-  return <View style={s.field}><Text style={s.label}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#657086" multiline={multiline} keyboardType={keyboardType} style={[s.input, multiline && s.multiline]} /></View>;
+  return <View style={s.field}><Text style={s.label}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#94A3B8" multiline={multiline} keyboardType={keyboardType} style={[s.input, multiline && s.multiline]} /></View>;
 }
 function Choice({ values, selected, onSelect }: { values: string[]; selected: string; onSelect: (v: string) => void }) {
   return <View style={s.choices}>{values.map(v => <Pressable key={v} onPress={() => onSelect(v)} style={[s.choice, selected === v && s.choiceOn]}><Text style={[s.choiceText, selected === v && { color: GOLD }]}>{v.replaceAll("_", " ").toUpperCase()}</Text></Pressable>)}</View>;
@@ -345,26 +345,26 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BG }, content: { padding: 20, paddingTop: 40, paddingBottom: 50, width: "100%", maxWidth: 1080, alignSelf: "center" },
   back: { color: GOLD, fontSize: 10, fontWeight: "800", letterSpacing: 1.3, marginBottom: 26 },
   eyebrow: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 2 },
-  title: { color: "#F4F1E9", fontSize: 29, fontWeight: "700", marginTop: 8 },
+  title: { color: "#0F172A", fontSize: 29, fontWeight: "700", marginTop: 8 },
   subtitle: { color: MUTED, fontSize: 12, lineHeight: 19, marginTop: 7 },
-  tabs: { gap: 8, marginTop: 22 }, tab: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#263247", borderRadius: 5, padding: 13 },
-  tabOn: { borderColor: GOLD, backgroundColor: "#171A20" }, tabTitle: { color: "#E8E5DD", fontSize: 12, fontWeight: "700" }, tabSub: { color: MUTED, fontSize: 9, marginTop: 4 },
-  panel: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#263247", borderRadius: 6, padding: 15, marginTop: 15 },
-  section: { color: "#F4F1E9", fontSize: 11, fontWeight: "900", letterSpacing: 1.2, marginBottom: 5 },
-  field: { marginTop: 13, flex: 1 }, label: { color: "#B8C0CE", fontSize: 9, fontWeight: "800", letterSpacing: 1.1, marginTop: 14, marginBottom: 7 },
-  input: { minHeight: 46, borderWidth: 1, borderColor: "#354157", borderRadius: 4, color: "#F4F1E9", paddingHorizontal: 11, backgroundColor: BG, fontSize: 12 },
+  tabs: { gap: 8, marginTop: 22 }, tab: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 5, padding: 13 },
+  tabOn: { borderColor: GOLD, backgroundColor: "#EFF6FF" }, tabTitle: { color: "#1E293B", fontSize: 12, fontWeight: "700" }, tabSub: { color: MUTED, fontSize: 9, marginTop: 4 },
+  panel: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, padding: 15, marginTop: 15 },
+  section: { color: "#0F172A", fontSize: 11, fontWeight: "900", letterSpacing: 1.2, marginBottom: 5 },
+  field: { marginTop: 13, flex: 1 }, label: { color: "#475569", fontSize: 9, fontWeight: "800", letterSpacing: 1.1, marginTop: 14, marginBottom: 7 },
+  input: { minHeight: 46, borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 4, color: "#0F172A", paddingHorizontal: 11, backgroundColor: BG, fontSize: 12 },
   multiline: { minHeight: 88, textAlignVertical: "top", paddingTop: 11 },
   two: { flexDirection: "row", gap: 9 }, half: { flex: 1 },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 2 },
-  choice: { borderWidth: 1, borderColor: "#354157", borderRadius: 4, paddingHorizontal: 9, paddingVertical: 8 },
-  choiceOn: { borderColor: GOLD, backgroundColor: "#282317" }, choiceText: { color: MUTED, fontSize: 8, fontWeight: "800" },
+  choice: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 4, paddingHorizontal: 9, paddingVertical: 8 },
+  choiceOn: { borderColor: GOLD, backgroundColor: "#DBEAFE" }, choiceText: { color: MUTED, fontSize: 8, fontWeight: "800" },
   helper: { color: MUTED, fontSize: 10, lineHeight: 16, marginTop: 9 },
   message: { color: GOLD, fontSize: 11, lineHeight: 17, marginTop: 14 },
   save: { minHeight: 49, backgroundColor: GOLD, borderRadius: 4, alignItems: "center", justifyContent: "center", marginTop: 18 },
   saveText: { color: BG, fontSize: 10, fontWeight: "900", letterSpacing: 1.2 },
   workflowButton: { minHeight: 42, borderWidth: 1, borderColor: GOLD, borderRadius: 4, alignItems: "center", justifyContent: "center", marginTop: 9, padding: 10 },
   workflowText: { color: GOLD, fontSize: 9, fontWeight: "900", letterSpacing: 1 },
-  researchState: { backgroundColor: BG, borderWidth: 1, borderColor: "#354157", padding: 10, marginTop: 12 },
+  researchState: { backgroundColor: BG, borderWidth: 1, borderColor: "#CBD5E1", padding: 10, marginTop: 12 },
   disabled: { opacity: 0.35 },
-  footer: { color: "#657086", fontSize: 9, textAlign: "center", letterSpacing: 1.4, marginTop: 28 },
+  footer: { color: "#94A3B8", fontSize: 9, textAlign: "center", letterSpacing: 1.4, marginTop: 28 },
 });
