@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Linking, ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, ActivityIndicator, RefreshControl, StyleSheet } from "react-native";
+import { Pressable, ScrollView, Text, View } from "../lib/theme-ui";
 import { useRouter } from "expo-router";
 import { getPublicContent, postPublicContent } from "../lib/market";
 import { validateSignalDraft } from "../lib/signal-risk";
