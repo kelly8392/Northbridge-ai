@@ -107,7 +107,7 @@ export default function AdminWorkspace() {
           risk_reward: signalCheck.calculatedRiskReward ?? numeric(rr),
           rationale, research_record_id: researchRecordLink.trim() || null, methodology: "Northbridge", status: signalStatus,
         });
-        setMessage("Signal saved successfully.");
+        setMessage(signalStatus === "active" ? "Signal published successfully. It is now available in the member Signals feed." : "Signal saved as a draft. Publish it by selecting ACTIVE and submitting again.");
         setRationale(""); setResearchRecordLink("");
       } else if (module === "news") {
         if (!headline.trim()) throw new Error("Enter a news headline.");
@@ -335,7 +335,7 @@ export default function AdminWorkspace() {
         {["published", "rejected", "invalidated"].includes(researchStage)&&<Pressable onPress={resetResearchDraft} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>START ANOTHER RESEARCH RECORD</Text></Pressable>}
       </>}
       {!!message && <Text style={s.message}>{message}</Text>}
-{module !== "market" && <Pressable onPress={save} disabled={busy||(module==="research"&&!!researchRecordId)} style={[s.save,(module==="research"&&!!researchRecordId)&&s.disabled]}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>SAVE {module === "signals" ? "SIGNAL" : module === "news" ? "NEWS ITEM" : module === "education" ? "RESOURCE" : "RESEARCH DRAFT"}</Text>}</Pressable>}
+{module !== "market" && <Pressable onPress={save} disabled={busy||(module==="research"&&!!researchRecordId)} style={[s.save,(module==="research"&&!!researchRecordId)&&s.disabled]}>{busy ? <ActivityIndicator color={BG} /> : <Text style={s.saveText}>{module === "signals" ? (signalStatus === "active" ? "PUBLISH SIGNAL" : "SAVE SIGNAL DRAFT") : module === "news" ? "SAVE NEWS ITEM" : module === "education" ? "SAVE RESOURCE" : "SAVE RESEARCH DRAFT"}</Text>}</Pressable>}
     </View>
     <Text style={s.footer}>MARKETS. INTELLIGENCE. DISCIPLINE.</Text>
   </ScrollView>;
