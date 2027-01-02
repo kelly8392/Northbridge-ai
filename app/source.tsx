@@ -29,7 +29,7 @@ type LicenceResponse = { licenses: Licence[]; audit_events: AuditEvent[] };
 type IssueResponse = { license: Licence; activation_code: string };
 
 function ActionButton({ title, onPress, muted = false }: { title: string; onPress: () => void; muted?: boolean }) {
-  return <Pressable onPress={onPress} style={({ pressed }) => [styles.action, muted && styles.actionMuted, pressed && { opacity: 0.7 }]}><Text style={[styles.actionText, muted && { color: "#D6DCE6" }]}>{title}</Text></Pressable>;
+  return <Pressable onPress={onPress} style={({ pressed }) => [styles.action, muted && styles.actionMuted, pressed && { opacity: 0.7 }]}><Text style={[styles.actionText, muted && { color: "#475569" }]}>{title}</Text></Pressable>;
 }
 
 export default function SourceScreen() {
