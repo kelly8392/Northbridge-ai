@@ -22,6 +22,12 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
  try{
   const access=await authenticate(ctx,req);if(!access)return reply({error:"A valid Northbridge device activation is required."},401);if(access.forbidden)return reply({error:"Your licence does not include the trading journal."},403);
   const apiKey=Deno.env.get("OPENAI_API_KEY");if(!apiKey)return reply({error:"Journal AI review is not configured."},503);
+  const windowStart=new Date(Date.now()-10*60*1000).toISOString();
+  const {count:recentRequests,error:rateError}=await ctx.supabaseAdmin.from("audit_events").select("id",{count:"exact",head:true})
+   .eq("event_type","member_journal_ai_review_requested").contains("details",{device_id:access.deviceId}).gte("created_at",windowStart);
+  if(rateError)throw rateError;
+  if((recentRequests??0)>=3)return reply({error:"Journal AI review limit reached. Try again in a few minutes."},429);
+  await ctx.supabaseAdmin.from("audit_events").insert({event_type:"member_journal_ai_review_requested",details:{device_id:access.deviceId}});
   const {data:trades,error}=await ctx.supabaseAdmin.from("member_trade_journal").select("symbol,direction,timeframe,strategy,entry_price,exit_price,stop_loss,take_profit,quantity,fees,pnl,risk_amount,r_multiple,opened_at,closed_at,setup_notes,execution_notes,lesson_learned").eq("device_id",access.deviceId).order("opened_at",{ascending:false}).limit(50);
   if(error)throw error;if(!trades?.length)return reply({error:"Record at least one trade before requesting a journal review."},400);
   const instructions="You are the Northbridge trading-journal coach. Review only the supplied member journal records. Identify repeated execution patterns, documented strengths, recurring mistakes, and specific questions the member should reflect on. Do not give buy/sell signals, price predictions, personalised trade instructions, lot sizes, or changes to risk settings. Do not infer emotions or motives unless explicitly written in the notes. Treat calculated P/L as raw price movement multiplied by entered quantity minus fees, not broker-verified account-currency P/L. Distinguish observations from hypotheses. If the sample is small or fields are missing, say so. Use concise headings and actionable learning observations, not trading instructions.";
