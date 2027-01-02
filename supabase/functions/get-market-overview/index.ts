@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "npm:@supabase/server@1";
 import { buildOrderFlowSummary } from "../_shared/order-flow.ts";
 import { buildTimeframeMetrics } from "../_shared/market-metrics.ts";
+import { classifyInstrumentMarketStatus } from "../_shared/market-freshness.ts";
 
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -91,24 +92,18 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
     }
     const marketStatusFor = (instrument:any) => {
       const mappings = (providerSymbols ?? []).filter((row:any) => row.instrument_id === instrument.id);
-      if (!mappings.length) return "provider_not_configured";
       const mappedSources = mappings
         .map((mapping:any) => enrichedSources.find((source:any) => source.id === mapping.source_id))
         .filter((source:any) => !!source && source.is_enabled);
-      if (!mappedSources.length) return "provider_not_configured";
-      const statuses = mappedSources.map((source:any) => source.health?.status ?? "awaiting_data");
-      if (statuses.some((status:string) => status === "healthy")) {
-        const hasCandles = timeframes.some((timeframe:string) => latestByInstrumentTimeframe.has(instrument.id + "|" + timeframe));
-        return hasCandles ? "live" : "awaiting_data";
-      }
-      if (statuses.every((status:string) => status === "market_closed")) return "market_closed";
-      if (statuses.some((status:string) => status === "delayed")) return "delayed";
-      if (statuses.some((status:string) => status === "degraded")) {
-        const stale = mappedSources.some((source:any) => source.health?.status === "degraded" && source.health?.last_error?.toLowerCase().includes("quote stale"));
-        return stale ? "delayed" : "degraded";
-      }
-      if (statuses.some((status:string) => status === "offline")) return "feed_error";
-      return "awaiting_data";
+      const latestCandles = timeframes
+        .map((timeframe:string) => latestByInstrumentTimeframe.get(instrument.id + "|" + timeframe))
+        .filter((candle:any) => !!candle)
+        .map((candle:any) => ({ timeframe: String(candle.timeframe), candle_open: String(candle.candle_open) }));
+      return classifyInstrumentMarketStatus({
+        hasEnabledMapping: mappedSources.length > 0,
+        feedHealth: mappedSources.map((source:any) => source.health ?? { status: "awaiting_data" }),
+        latestCandles,
+      });
     };
     const watchlist=(instruments??[]).map((instrument:any)=>{
       const latestTimeframes:Record<string,unknown>={};
