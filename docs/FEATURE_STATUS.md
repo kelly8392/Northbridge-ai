@@ -44,11 +44,12 @@ The database catalogue contains **66 instruments**. Catalogue presence is not pr
 
 ### Symbols with candle rows in the database audit
 
-- **Crypto (16):** ADAUSDT, AVAXUSDT, BCHUSDT, BNBUSDT, BTCUSDT, DASHUSDT, DOGEUSDT, DOTUSDT, ETHUSDT, HYPEUSDT, LINKUSDT, LTCUSDT, SOLUSDT, SUIUSDT, TRXUSDT, XRPUSDT.
+- **Crypto (16 with stored candles):** ADAUSDT, AVAXUSDT, BCHUSDT, BNBUSDT, BTCUSDT, DASHUSDT, DOGEUSDT, DOTUSDT, ETHUSDT, HYPEUSDT, LINKUSDT, LTCUSDT, SOLUSDT, SUIUSDT, TRXUSDT, XRPUSDT.
+- **New mapping:** GRAMUSDT is now mapped to Binance Spot following Binance's 2026 TON-to-GRAM rebrand; initial candle ingestion is pending.
 - **Forex (2):** EURUSD, GBPUSD.
 - **Precious metals (1):** XAUUSD.
 
-The audit found candle rows for 19 instruments. This confirms stored records, not necessarily fresh quotes, complete history, all timeframes, correct venue mapping or executable prices. The app must show source, timestamp, freshness and health before describing a market as live.
+The audit found candle rows for 19 instruments. A further GRAMUSDT instrument/provider mapping has since been added, bringing enabled mappings to 20 instruments; its first stored candle has not yet been verified. Stored rows do not by themselves prove fresh quotes, complete history, all timeframes or executable prices. The app must show source, timestamp, freshness and health before describing a market as live.
 
 ### Market data components
 
@@ -226,3 +227,5 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 - Supabase security audit still reports leaked-password protection disabled. This is an owner-controlled Auth setting and remains a release warning. RLS-enabled tables with no policies require table-by-table review; no blanket policies were added because that could expose private data.
 - Deployment verification confirms version 21 and the expected helper imports/logic are stored by Supabase. Authenticated endpoint integration, device-session cases and live market-state validation remain outstanding; deployment alone is not a passing end-to-end test.
 - GitHub Actions run `53288702419` for commit `8ee6c07138d7a1eecc682c26b8cd94a59b0ba4a8`: **success**. TypeScript check, all `lib/*.test.mjs` engine tests (including market freshness) and desktop web export passed.
+
+- Database migration `20270102111003_replace_delisted_ton_spot_symbol_with_gram` applied and committed to the repository. Verification confirms the instrument and enabled Binance Spot mapping now use `GRAMUSDT`; first candle ingestion remains to be observed.
