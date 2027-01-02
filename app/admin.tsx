@@ -269,7 +269,7 @@ export default function AdminWorkspace() {
     <View style={s.panel}>
       {module === "market" ? <>
         <Text style={s.section}>MARKET DATA INGESTION</Text>
-        <Text style={s.helper}>This first live adapter retrieves public Binance Spot BTCUSDT candles across 1m, 5m, 15m, 1h, 4h and 1d. It is spot-market data, not a futures, CFD or broker quote.</Text>
+        <Text style={s.helper}>This adapter retrieves public Binance Spot candles for every registered USDT crypto instrument that Binance currently marks as tradable, across 1m, 5m, 15m, 1h, 4h and 1d. Unsupported or delisted symbols are not mapped. This is spot-market data, not a futures, CFD or broker quote.</Text>
         <Text style={s.helper}>Gold and major FX feeds remain disabled until a provider with the correct redistribution rights is configured. No placeholder prices are used.</Text>
         <Pressable onPress={syncMarketData} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC BTCUSDT SPOT DATA</Text></Pressable>
         <Text style={s.section}>ORDER FLOW · BINANCE</Text>
