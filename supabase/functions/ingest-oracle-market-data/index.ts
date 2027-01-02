@@ -31,12 +31,12 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
   });
   if(!catalogueResponse.ok)throw new Error("Biquote symbols HTTP "+catalogueResponse.status);
   const catalogue=await catalogueResponse.json();
-  let symbolRows=Array.isArray(catalogue)?catalogue:Array.isArray(catalogue?.symbols)?catalogue.symbols:Array.isArray(catalogue?.data)?catalogue.data:[];
+  let symbolRows=Array.isArray(catalogue)?catalogue:Array.isArray(catalogue?.symbols)?catalogue.symbols:Array.isArray(catalogue?.data)?catalogue.data:Array.isArray(catalogue?.items)?catalogue.items:[];
   if(!symbolRows.length){
    const fallbackResponse=await fetch("https://biquote.io/api/symbols",{headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000)});
    if(!fallbackResponse.ok)throw new Error("Biquote symbols fallback HTTP "+fallbackResponse.status);
    const fallback=await fallbackResponse.json();
-   const fallbackRows=Array.isArray(fallback)?fallback:Array.isArray(fallback?.symbols)?fallback.symbols:Array.isArray(fallback?.data)?fallback.data:[];
+   const fallbackRows=Array.isArray(fallback)?fallback:Array.isArray(fallback?.symbols)?fallback.symbols:Array.isArray(fallback?.data)?fallback.data:Array.isArray(fallback?.items)?fallback.items:[];
    symbolRows=fallbackRows.filter((row:any)=>String(row?.source??"").toUpperCase()==="MT5");
   }
   if(!symbolRows.length)throw new Error("Biquote returned no MT5 catalogue instruments.");
