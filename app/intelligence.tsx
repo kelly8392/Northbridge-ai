@@ -62,7 +62,7 @@ export default function IntelligenceScreen() {
   useEffect(() => { load(); }, [load]);
 
   const marketCategories = Array.from(new Set((data?.instruments ?? []).map(item => (item.market_group ?? item.asset_class).toLowerCase()))).sort();
-  const marketLabels: Record<string, string> = { forex: "Forex", crypto: "Crypto", commodity: "Commodities", commodities: "Commodities", index: "Indices", indices: "Indices", stock: "Stocks", stocks: "Stocks" };
+  const marketLabels: Record<string, string> = { forex: "Forex", crypto: "Crypto", precious_metals: "Precious Metals", energy_commodities: "Energy & Commodities", commodity: "Commodities", commodities: "Commodities", index: "Indices", indices: "Indices", stock: "Stocks", stocks: "Stocks", other: "Other" };
   const activeChartInstrument = (data?.instruments ?? []).find(item => item.symbol === selectedInstrument) ?? data?.instruments?.[0] ?? null;
   const activeChartCandles = activeChartInstrument?.chart_candles?.[selectedTimeframe] ?? [];
 
