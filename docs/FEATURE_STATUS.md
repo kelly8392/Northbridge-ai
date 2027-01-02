@@ -166,7 +166,7 @@ Never place service-role keys, OpenAI API keys, broker secrets or other privileg
 - Expo Android/iOS codebase: **[AVAILABLE]** project foundation exists.
 - Desktop web export: **[AVAILABLE]** automated export check previously passed.
 - Windows/macOS packaged desktop application: **[IN PROGRESS]** packaging configuration exists; release verification remains.
-- Latest recorded Android APK cloud build: **[AVAILABLE]** GitHub Actions run 53271984874 completed successfully; physical-device installation and end-to-end verification remain **[NOT AVAILABLE]**.
+- Android APK artifact: **[NOT AVAILABLE]**. The recorded GitHub Actions run 53271984874 passed TypeScript, engine tests and web export, but did not produce an APK artifact. Physical-device installation and end-to-end verification remain **[NOT AVAILABLE]**.
 - APK installed/tested on physical Android: **[NOT AVAILABLE]**
 - Light/Dark/System theme across every screen: **[IN PROGRESS]** not verified end-to-end, including login, activation and admin.
 - Persisted theme preference: **[AWAITING VERIFICATION]**
