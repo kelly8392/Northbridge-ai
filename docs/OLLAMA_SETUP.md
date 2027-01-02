@@ -1,6 +1,6 @@
 # Ollama setup for Northbridge AI
 
-Northbridge's research worker and Education AI tutor now use Ollama's native `/api/chat` endpoint and JSON-schema structured output. It no longer requires a hosted AI gateway credential.
+Northbridge's research worker, Education AI tutor and member journal AI review now use Ollama's native `/api/chat` endpoint and JSON-schema structured output. It no longer requires a hosted AI gateway credential.
 
 ## Required Supabase Edge Function secrets
 
