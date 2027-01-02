@@ -38,7 +38,7 @@ export default function IntelligenceScreen() {
     <ScrollView
       style={s.screen}
       contentContainerStyle={s.content}
-      refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor="#D5AD62" />}
+      refreshControl={<RefreshControl refreshing={busy} onRefresh={load} tintColor="#2563EB" />}
     >
       <Pressable onPress={() => router.back()}><Text style={s.back}>‹ DASHBOARD</Text></Pressable>
       <Text style={s.eyebrow}>NORTHBRIDGE · MARKET INTELLIGENCE</Text>
@@ -89,7 +89,7 @@ export default function IntelligenceScreen() {
         <Text style={s.count}>{data?.instruments.length ?? 0} INSTRUMENTS</Text>
       </View>
 
-      {busy && !data ? <ActivityIndicator color="#D5AD62" style={{ marginTop: 24 }} /> : null}
+      {busy && !data ? <ActivityIndicator color="#2563EB" style={{ marginTop: 24 }} /> : null}
       {error ? <View style={s.card}><Text style={s.error}>{error}</Text><Text style={s.note}>Pull down to retry. No placeholder prices are shown.</Text></View> : null}
 
       {(data?.instruments ?? []).map((instrument) => (
@@ -174,26 +174,26 @@ export default function IntelligenceScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#080D18" },
+  screen: { flex: 1, backgroundColor: "#F5F7FA" },
   content: { padding: 20, paddingTop: 38, paddingBottom: 45, width: "100%", maxWidth: 1180, alignSelf: "center" },
-  back: { color: "#D5AD62", fontSize: 10, fontWeight: "800", letterSpacing: 1.2, marginBottom: 25 },
-  eyebrow: { color: "#D5AD62", fontSize: 9, fontWeight: "800", letterSpacing: 2 },
-  title: { color: "#F4F1E9", fontSize: 29, fontWeight: "700", marginTop: 9 },
-  sub: { color: "#929DB0", fontSize: 12, lineHeight: 19, marginTop: 8 },
-  status: { backgroundColor: "#171A20", borderWidth: 1, borderColor: "#80683B", padding: 14, marginTop: 20, borderRadius: 5 },
-  statusTitle: { color: "#D5AD62", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
-  note: { color: "#929DB0", fontSize: 11, lineHeight: 18, marginTop: 7 },
-  section: { color: "#E8E5DD", fontSize: 10, fontWeight: "800", letterSpacing: 1.3, marginTop: 25, marginBottom: 4 },
-  count: { color: "#8792A6", fontSize: 9, marginTop: 19 },
-  card: { backgroundColor: "#0D1422", borderWidth: 1, borderColor: "#263247", borderRadius: 6, padding: 15, marginTop: 10 },
+  back: { color: "#2563EB", fontSize: 10, fontWeight: "800", letterSpacing: 1.2, marginBottom: 25 },
+  eyebrow: { color: "#2563EB", fontSize: 9, fontWeight: "800", letterSpacing: 2 },
+  title: { color: "#0F172A", fontSize: 29, fontWeight: "700", marginTop: 9 },
+  sub: { color: "#64748B", fontSize: 12, lineHeight: 19, marginTop: 8 },
+  status: { backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#BFDBFE", padding: 14, marginTop: 20, borderRadius: 5 },
+  statusTitle: { color: "#2563EB", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  note: { color: "#64748B", fontSize: 11, lineHeight: 18, marginTop: 7 },
+  section: { color: "#1E293B", fontSize: 10, fontWeight: "800", letterSpacing: 1.3, marginTop: 25, marginBottom: 4 },
+  count: { color: "#64748B", fontSize: 9, marginTop: 19 },
+  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, padding: 15, marginTop: 10 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  symbol: { color: "#F4F1E9", fontSize: 17, fontWeight: "800" },
-  asset: { color: "#D5AD62", fontSize: 8, fontWeight: "800", letterSpacing: 1 },
-  price: { color: "#F4F1E9", fontSize: 23, fontWeight: "700", marginTop: 13 },
-  meta: { color: "#8792A6", fontSize: 9, marginTop: 7 },
+  symbol: { color: "#0F172A", fontSize: 17, fontWeight: "800" },
+  asset: { color: "#2563EB", fontSize: 8, fontWeight: "800", letterSpacing: 1 },
+  price: { color: "#0F172A", fontSize: 23, fontWeight: "700", marginTop: 13 },
+  meta: { color: "#64748B", fontSize: 9, marginTop: 7 },
   ohlc: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginTop: 12 },
-  ohlcText: { color: "#C3CAD5", fontSize: 10, width: "48%", marginTop: 5 },
-  cardTitle: { color: "#F4F1E9", fontSize: 13, fontWeight: "700" },
+  ohlcText: { color: "#334155", fontSize: 10, width: "48%", marginTop: 5 },
+  cardTitle: { color: "#0F172A", fontSize: 13, fontWeight: "700" },
   error: { color: "#E58D8D", fontSize: 12, lineHeight: 18 },
-  footer: { color: "#657086", fontSize: 9, textAlign: "center", letterSpacing: 1.4, marginTop: 30 },
+  footer: { color: "#94A3B8", fontSize: 9, textAlign: "center", letterSpacing: 1.4, marginTop: 30 },
 });
