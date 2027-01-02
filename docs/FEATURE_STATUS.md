@@ -79,7 +79,7 @@ The latest database audit found **20 instruments with stored candle rows** (17 B
 
 - Official institutional/economic RSS ingestion (Federal Reserve, ECB, Bank of England, U.S. BLS and BEA): **[AVAILABLE]** five public official feeds returned 137 articles and inserted 52 new records at 11:30 UTC; the 11:45 check returned 137 with zero new records and healthy status.
 - GDELT ingestion: **[IN PROGRESS]** deployed with a one-hour cooldown; latest provider check returned HTTP 429 and remains offline.
-- News status endpoint: **[AVAILABLE]** distinguishes new news, no new news after a successful check, and provider-check failure.
+- News status endpoint: **[AWAITING VERIFICATION]** deployed version 6 distinguishes new news, no new news after a successful check, and provider-check failure; authenticated member-client response still needs testing.
 - In-app news status/provider timestamps: **[AVAILABLE]** in source; Android end-to-end verification pending.
 - Member news notifications: **[AWAITING VERIFICATION]** event creation and dispatch code deployed; real member-device receipt not confirmed.
 - Verified U.S. BLS economic release calendar: **[AVAILABLE]** 73 scheduled events imported successfully at 11:45 UTC with source timezone conversion and cancellation tracking. Event impact remains explicitly unrated; this is not a global calendar.
@@ -88,7 +88,7 @@ The latest database audit found **20 instruments with stored candle rows** (17 B
 - News-to-instrument impact mapping with cited evidence: **[IN PROGRESS]**
 - Automatic provider check for new/no-new/provider-error state: **[AVAILABLE]** through the status endpoint, subject to provider reliability.
 
-**Important:** “No new news found” means a checked provider returned no newly inserted items. It does not mean there are no market-moving events anywhere. Without a verified calendar provider, the app must not claim there is no economic news or holiday.
+**Important:** “No new news found” means a checked provider returned no newly inserted items. It does not mean there are no market-moving events anywhere. The BLS calendar currently covers U.S. labor releases only. Until broader official calendars and holiday sources are integrated, the app must not claim there is no economic news or holiday globally.
 
 ## 4. AI and research blueprint
 
@@ -96,9 +96,9 @@ The latest database audit found **20 instruments with stored candle rows** (17 B
 
 | Agent / responsibility | Status |
 |---|---|
-| Evidence extractor | **[AVAILABLE]** One successful OpenRouter-backed end-to-end run is recorded; repeatability and broader source coverage still need verification. |
-| Adversarial reviewer | **[AVAILABLE]** Completed successfully in the recorded three-stage run; repeatability remains to be verified. |
-| Research synthesizer | **[AVAILABLE]** Completed successfully in the recorded three-stage run; repeatability remains to be verified. |
+| Evidence extractor | **[AVAILABLE]** Completed successfully in two recorded three-stage runs; evidence quality remains limited by the narrow sample. |
+| Adversarial reviewer | **[AVAILABLE]** Completed successfully in two recorded three-stage runs; wider adversarial coverage is being added in the eleven-agent pipeline. |
+| Research synthesizer | **[AVAILABLE]** Completed successfully in two recorded three-stage runs; synthesis quality remains constrained by source coverage. |
 | News/report explainer | **[IN PROGRESS]** News data/status exists; research explainer needs repeatability and member-facing verification. |
 | Validated signal explainer | **[AWAITING VERIFICATION]** Must only explain a deterministic, validated signal. |
 | Education tutor | **[AWAITING VERIFICATION]** Deployed; member end-to-end test and full source-material grounding remain outstanding. |
@@ -226,7 +226,7 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 - GitHub Actions run `53284022102` for commit `5a9c0e324f842237b4271333c06ef47690fe9568`: **success**.
 - Supabase `get-market-overview` Edge Function: deployed version **22**. The deployed bundle reads per-instrument feed-health records and returns per-timeframe freshness states.
 - Supabase security audit still reports leaked-password protection disabled. This is an owner-controlled Auth setting and remains a release warning. RLS-enabled tables with no policies require table-by-table review; no blanket policies were added because that could expose private data.
-- Deployment verification confirms version 21 and the expected helper imports/logic are stored by Supabase. Authenticated endpoint integration, device-session cases and live market-state validation remain outstanding; deployment alone is not a passing end-to-end test.
+- Deployment verification confirms version 22 and the expected per-instrument health query and freshness helper are stored by Supabase. Authenticated endpoint integration, device-session cases and live market-state validation remain outstanding; deployment alone is not a passing end-to-end test.
 - GitHub Actions run `53288702419` for commit `8ee6c07138d7a1eecc682c26b8cd94a59b0ba4a8`: **success**. TypeScript check, all `lib/*.test.mjs` engine tests (including market freshness) and desktop web export passed.
 - GitHub Actions run `53289567988` for commit `2742585fcc2b29021263bcab64cc865112ccbf37`: **success**. TypeScript, Deno checks for critical Supabase Edge Functions, quantitative/signal-risk/market-freshness engine tests and desktop web export passed.
 
