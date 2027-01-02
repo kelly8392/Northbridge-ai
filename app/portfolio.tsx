@@ -1,5 +1,6 @@
-import {useEffect,useMemo,useState} from "react";
-import {ActivityIndicator,Alert,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import { useEffect, useMemo, useState} from "react";
+import {ActivityIndicator, Alert, StyleSheet } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "../lib/theme-ui";
 import {useRouter} from "expo-router";
 import {callMemberFunction} from "../lib/activation";
 const ASSETS=["Gold","Forex","Crypto","Stocks","Cash"];
