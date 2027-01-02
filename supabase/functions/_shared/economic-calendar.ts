@@ -44,9 +44,19 @@ function localDateTimeToUtc(value: string, timezone: string): string {
   return new Date(candidate).toISOString();
 }
 
+function canonicalTimezone(value: string): string {
+  const aliases: Record<string,string> = {
+    "US-Eastern": "America/New_York", "US/Eastern": "America/New_York",
+    "US-Central": "America/Chicago", "US/Central": "America/Chicago",
+    "US-Mountain": "America/Denver", "US/Mountain": "America/Denver",
+    "US-Pacific": "America/Los_Angeles", "US/Pacific": "America/Los_Angeles",
+  };
+  return aliases[value] ?? value;
+}
+
 function parseIcsStart(start: { value: string; params: string }): { scheduledAt: string; timezone: string; isAllDay: boolean } {
   const tzMatch = /(?:^|;)TZID=([^;]+)/i.exec(start.params);
-  const timezone = tzMatch?.[1] ?? "America/New_York";
+  const timezone = canonicalTimezone(tzMatch?.[1] ?? "America/New_York");
   if (/^\d{8}Z$/.test(start.value)) {
     const value = start.value.slice(0, 8);
     return { scheduledAt: new Date(Date.UTC(Number(value.slice(0,4)), Number(value.slice(4,6))-1, Number(value.slice(6,8)))).toISOString(), timezone: "UTC", isAllDay: true };
