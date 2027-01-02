@@ -98,6 +98,7 @@ export default function IntelligenceScreen() {
             <Text style={s.symbol}>{instrument.symbol}</Text>
             <Text style={s.asset}>{instrument.asset_class.toUpperCase()}</Text>
           </View>
+          <Text style={[s.marketStatus, instrument.market_status === "live" ? s.live : instrument.market_status === "market_closed" ? s.closed : instrument.market_status === "feed_error" ? s.feedError : s.delayed]}>{instrument.market_status === "live" ? "● LIVE" : instrument.market_status === "market_closed" ? "◷ MARKET CLOSED" : instrument.market_status === "delayed" ? "◷ DELAYED" : instrument.market_status === "feed_error" ? "⚠ FEED ERROR" : instrument.market_status === "provider_not_configured" ? "PROVIDER NOT CONFIGURED" : instrument.market_status === "awaiting_data" ? "AWAITING DATA" : "DATA DEGRADED"}</Text>
           {instrument.latest_1h ? (
             <>
               <Text style={s.price}>{price(instrument.latest_1h.close)}</Text>
@@ -189,6 +190,11 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   symbol: { color: "#0F172A", fontSize: 17, fontWeight: "800" },
   asset: { color: "#2563EB", fontSize: 8, fontWeight: "800", letterSpacing: 1 },
+  marketStatus: { fontSize: 9, fontWeight: "800", letterSpacing: 0.7, marginTop: 7 },
+  live: { color: "#15803D" },
+  closed: { color: "#64748B" },
+  delayed: { color: "#B45309" },
+  feedError: { color: "#B91C1C" },
   price: { color: "#0F172A", fontSize: 23, fontWeight: "700", marginTop: 13 },
   meta: { color: "#64748B", fontSize: 9, marginTop: 7 },
   ohlc: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginTop: 12 },
