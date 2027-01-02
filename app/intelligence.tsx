@@ -31,7 +31,7 @@ export default function IntelligenceScreen() {
   useEffect(() => { load(); }, [load]);
 
   const marketCategories = Array.from(new Set((data?.instruments ?? []).map(item => item.asset_class.toLowerCase()))).sort();
-  const marketLabels: Record<string, string> = { forex: "Forex", crypto: "Crypto", commodity: "Commodities", commodities: "Commodities", indices: "Indices", stocks: "Stocks" };
+  const marketLabels: Record<string, string> = { forex: "Forex", crypto: "Crypto", commodity: "Commodities", commodities: "Commodities", index: "Indices", indices: "Indices", stock: "Stocks", stocks: "Stocks" };
   const filteredInstruments = (data?.instruments ?? []).filter(item =>
     (selectedMarket === "all" || item.asset_class.toLowerCase() === selectedMarket) &&
     (!marketSearch.trim() || item.symbol.toLowerCase().includes(marketSearch.trim().toLowerCase()) ||
