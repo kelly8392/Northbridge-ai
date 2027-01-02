@@ -33,13 +33,13 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
   const catalogue=await catalogueResponse.json();
   let symbolRows=Array.isArray(catalogue)?catalogue:Array.isArray(catalogue?.symbols)?catalogue.symbols:Array.isArray(catalogue?.data)?catalogue.data:Array.isArray(catalogue?.items)?catalogue.items:[];
   if(!symbolRows.length){
-   const fallbackResponse=await fetch("https://biquote.io/api/symbols",{headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000)});
+   const fallbackResponse=await fetch("https://biquote.io/api/active?quotedWithinDays=7",{headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000)});
    if(!fallbackResponse.ok)throw new Error("Biquote symbols fallback HTTP "+fallbackResponse.status);
    const fallback=await fallbackResponse.json();
    const fallbackRows=Array.isArray(fallback)?fallback:Array.isArray(fallback?.symbols)?fallback.symbols:Array.isArray(fallback?.data)?fallback.data:Array.isArray(fallback?.items)?fallback.items:[];
-   symbolRows=fallbackRows.filter((row:any)=>String(row?.source??"").toUpperCase()==="MT5");
+   symbolRows=fallbackRows;
   }
-  if(!symbolRows.length)throw new Error("Biquote returned no MT5 catalogue instruments.");
+  if(!symbolRows.length)throw new Error("Biquote returned no instruments from either its symbol catalogue or seven-day active-symbol fallback.");
   const supportedBySymbol=new Map<string,any>();
   for(const row of symbolRows){
     const symbol=String(row?.name??row?.symbol??"").trim();
