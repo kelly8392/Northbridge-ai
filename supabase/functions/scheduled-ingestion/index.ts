@@ -83,7 +83,7 @@ async function syncGdeltNews(ctx:any){
  }catch(error){failed.push(error instanceof Error?error.message:String(error));}
  const unique=new Map<string,any>();
  for(const article of all){
-  if(typeof article?.url!=="string"||!/^https?:\\/\\//i.test(article.url)||typeof article?.title!=="string"||!article.title.trim())continue;
+  if(typeof article?.url!=="string"||!(article.url.startsWith("https://")||article.url.startsWith("http://"))||typeof article?.title!=="string"||!article.title.trim())continue;
   const externalId=await sha256(article.url);
   const text=(String(article.title)+" "+String(article.domain??"")).toLowerCase(),tags:string[]=[];
   if(/inflation|interest rate|central bank|federal reserve|\\bfed\\b|\\becb\\b|bank of england|gdp|employment|cpi|jobs report/.test(text))tags.push("macro","central_banks","economic_data");
