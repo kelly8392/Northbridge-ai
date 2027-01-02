@@ -7,7 +7,7 @@ const departments=[
 {number:"02",title:"Market Intelligence",detail:"Market conditions, watchlists and approved central Research outputs.",tag:"ANALYSIS",route:"/intelligence",scope:"market_intelligence"},
 {number:"03",title:"Signals & Automation",detail:"Trade ideas with linked Research evidence, risk validation and future broker execution tools.",tag:"EXECUTION",route:"/signals",scope:"signals"},
 {number:"04",title:"Research & Fundamental Intelligence",detail:"Central research outputs, fundamental news, Alchemist/MSNR and quantitative testing.",tag:"RESEARCH",route:"/research",scope:"quant_lab"},
-{number:"05",title:"Education Centre",detail:"Administrator-published videos, PDFs, courses and learning resources.",tag:"LEARNING",route:"/education",scope:"education"}];
+{number:"05",title:"Education Centre",detail:"Administrator-published videos, PDFs, courses and learning resources.",tag:"LEARNING",route:"/education",scope:"education"},{number:"06",title:"Trading Journal",detail:"Record trades, review execution and measure personal performance.",tag:"PERFORMANCE",route:"/journal",scope:"signals"}];
 export default function DashboardScreen(){const router=useRouter();const[checking,setChecking]=useState(true);const[scope,setScope]=useState("full_ecosystem");const[error,setError]=useState("");
 useEffect(()=>{let live=true;validateStoredSession().then(x=>{if(!live)return;if(!x.valid){router.replace("/");return;}setScope(x.scope);setChecking(false);}).catch(e=>{if(!live)return;setError(e instanceof Error?e.message:"Access verification failed.");setChecking(false);});return()=>{live=false;};},[router]);
 if(checking)return <View style={s.loading}><ActivityIndicator color="#2456A6"/><Text style={s.loadingText}>VERIFYING PRIVATE ACCESS</Text></View>;
