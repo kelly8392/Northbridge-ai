@@ -224,7 +224,7 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 
 - GitHub Actions run `53284036418` for commit `0757f07fad94dc69b6d1b419b10ddee976aec746`: **success**. TypeScript check, backtest engine tests and desktop web export all completed successfully.
 - GitHub Actions run `53284022102` for commit `5a9c0e324f842237b4271333c06ef47690fe9568`: **success**.
-- Supabase `get-market-overview` Edge Function: deployed version **21**. The deployed bundle contains the shared per-instrument freshness classifier, per-timeframe response status, provider-mapping candle filter and last-success timestamp preference.
+- Supabase `get-market-overview` Edge Function: deployed version **22**. The deployed bundle reads per-instrument feed-health records and returns per-timeframe freshness states.
 - Supabase security audit still reports leaked-password protection disabled. This is an owner-controlled Auth setting and remains a release warning. RLS-enabled tables with no policies require table-by-table review; no blanket policies were added because that could expose private data.
 - Deployment verification confirms version 21 and the expected helper imports/logic are stored by Supabase. Authenticated endpoint integration, device-session cases and live market-state validation remain outstanding; deployment alone is not a passing end-to-end test.
 - GitHub Actions run `53288702419` for commit `8ee6c07138d7a1eecc682c26b8cd94a59b0ba4a8`: **success**. TypeScript check, all `lib/*.test.mjs` engine tests (including market freshness) and desktop web export passed.
@@ -233,8 +233,8 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 - Database migration `20270102111003_replace_delisted_ton_spot_symbol_with_gram` applied and committed to the repository. Verification confirms the instrument and enabled Binance Spot mapping now use `GRAMUSDT`; scheduled ingestion subsequently stored 600 candles across all six configured timeframes.
 - Scheduled Binance ingestion at 11:15 UTC reported 17 supported crypto instruments, 10,200 candles ingested, and zero failures. Database verification then found 20 mapped instruments with stored candles and 30,242 final candle rows in total.
 
-- Supabase `ingest-binance-market-data` Edge Function version **6** deployed with dynamic all-supported-USDT-crypto ingestion; JWT verification remains enabled.
-- Supabase `ingest-official-news` version **5** and `scheduled-ingestion` version **15** deployed with the shared five-feed official RSS bundle; the scheduled-ingestion cron secret check remains in place and JWT verification remains disabled as required by its own authentication handler.
+- Supabase `ingest-binance-market-data` Edge Function version **8** deployed with dynamic all-supported-USDT-crypto ingestion and per-instrument feed-health writes; JWT verification remains enabled.
+- Supabase `ingest-official-news` version **7** and `scheduled-ingestion` version **19** deployed with the shared five-feed official RSS bundle and BLS calendar ingestion; the scheduled-ingestion cron secret check remains in place and JWT verification remains disabled as required by its own authentication handler.
 
 
 - Supabase `scheduled-ingestion` Edge Function version **19** deployed with official RSS, BLS calendar ingestion and per-instrument Binance health. The 11:45 UTC run stored 73 BLS events and verified all 17 Binance Spot instruments healthy.
