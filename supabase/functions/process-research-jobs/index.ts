@@ -40,10 +40,10 @@ const specialistSchema={type:"object",additionalProperties:false,required:["obse
 }};
 async function hashText(value:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,"0")).join("");}
 async function runResearchAgent(ctx:any,jobId:string,agentName:string,model:string,apiKey:string,systemPrompt:string,input:unknown,formatSchema:any){
- const inputText=JSON.stringify(input),inputHash=await hashText(inputText),now=new Date().toISOString();
- const {data:existing,error:existingError}=await ctx.supabaseAdmin.from("research_agent_runs").select("id,status,model,output").eq("job_id",jobId).eq("agent_name",agentName).maybeSingle();
+ const inputText=JSON.stringify(input),inputHash=await hashText(JSON.stringify({input,systemPrompt,formatSchema})),now=new Date().toISOString();
+ const {data:existing,error:existingError}=await ctx.supabaseAdmin.from("research_agent_runs").select("id,status,model,output,input_hash").eq("job_id",jobId).eq("agent_name",agentName).maybeSingle();
  if(existingError)throw existingError;
- if(existing?.status==="completed"&&existing.model===model&&existing.output)return existing.output;
+ if(existing?.status==="completed"&&existing.model===model&&existing.input_hash===inputHash&&existing.output)return existing.output;
  let runId:string;
  if(existing){
   const {data,error}=await ctx.supabaseAdmin.from("research_agent_runs").update({status:"running",model,input_hash:inputHash,output:null,error_summary:null,started_at:now,completed_at:null,updated_at:now}).eq("id",existing.id).select("id").single();
