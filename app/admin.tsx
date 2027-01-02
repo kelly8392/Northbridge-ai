@@ -204,8 +204,9 @@ export default function AdminWorkspace() {
   async function syncOfficialNews() {
     setBusy(true); setMessage("");
     try {
-      const result = await ownerRequest<{ provider:string; articles_received:number; articles_inserted:number; status:string; failed_feeds:string[] }>("ingest-official-news", {});
-      setMessage(result.provider + " sync: " + result.articles_received + " official releases scanned, " + result.articles_inserted + " new records stored. " + (result.failed_feeds.length ? "Feed warnings: " + result.failed_feeds.join("; ") : "All official feeds healthy."));
+      const result = await ownerRequest<{ provider:string; articles_received:number; articles_inserted:number; status:string; failed_feeds:string[]; economic_calendar?:{status:string;events_received:number;events_upserted:number} }>("ingest-official-news", {});
+      const calendar = result.economic_calendar ? " BLS calendar: " + result.economic_calendar.events_received + " events checked, " + result.economic_calendar.events_upserted + " stored (" + result.economic_calendar.status + ")." : "";
+      setMessage(result.provider + " sync: " + result.articles_received + " official releases scanned, " + result.articles_inserted + " new records stored. " + (result.failed_feeds.length ? "Feed warnings: " + result.failed_feeds.join("; ") : "Official feeds healthy.") + calendar);
     } catch (e) { setMessage(e instanceof Error ? e.message : "News ingestion failed."); }
     finally { setBusy(false); }
   }
@@ -290,8 +291,8 @@ export default function AdminWorkspace() {
         <Text style={s.label}>PUBLICATION STATE</Text><Choice values={["draft", "active"]} selected={signalStatus} onSelect={setSignalStatus} />
       </> : module === "news" ? <>
         <Text style={s.section}>ADD FUNDAMENTAL NEWS</Text>
-        <Text style={s.helper}>Official Federal Reserve, ECB and Bank of England releases plus a separate GDELT global-headline feed. GDELT supplies headline metadata and source links, not full article text or verified market-impact labels.</Text>
-        <Pressable onPress={syncOfficialNews} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC OFFICIAL CENTRAL-BANK RELEASES</Text></Pressable>
+        <Text style={s.helper}>Official Federal Reserve, ECB, Bank of England, U.S. BLS and BEA releases, plus the verified U.S. BLS economic-release calendar. A separate GDELT global-headline feed supplies headline metadata and source links, not full article text or verified market-impact labels.</Text>
+        <Pressable onPress={syncOfficialNews} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC OFFICIAL NEWS + U.S. ECONOMIC CALENDAR</Text></Pressable>
         <Pressable onPress={syncGdeltNews} disabled={busy} style={s.workflowButton}><Text style={s.workflowText}>SYNC GDELT GLOBAL HEADLINES</Text></Pressable>
         <Field label="HEADLINE" value={headline} onChangeText={setHeadline} placeholder="News headline" />
         <Field label="SUMMARY / MARKET IMPLICATION" value={summary} onChangeText={setSummary} placeholder="Explain what happened and why markets may care..." multiline />
