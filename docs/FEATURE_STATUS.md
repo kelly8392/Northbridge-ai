@@ -34,8 +34,8 @@ The database catalogue contains **66 instruments**. Catalogue presence is not pr
 
 | Market group | Registered | Current availability |
 |---|---:|---|
-| Forex | 16 | **[IN PROGRESS]** EURUSD and GBPUSD have stored candles. Dynamic Biquote MT5 symbol discovery is deployed; additional pair coverage awaits its first successful scheduled sync. |
-| Precious metals | 5 | **[IN PROGRESS]** XAUUSD has stored candles. Dynamic Biquote coverage for other metals awaits its first successful scheduled sync. |
+| Forex | 16 | **[AVAILABLE]** Dynamic Biquote catalogue sync mapped 55 instruments and imported candles across six timeframes; per-symbol health shows 16 healthy and 39 market-closed at the latest successful sync. Current market-open freshness still varies by instrument. |
+| Precious metals | 5 | **[AVAILABLE]** Biquote catalogue and OHLC ingestion cover registered metals where mapped; market-closed and live states remain per-symbol. |
 | Crypto | 17 | **[IN PROGRESS]** All 17 registered symbols now have stored Binance Spot candles across six configured timeframes. |
 | Indices | 9 | **[REGISTERED ONLY]** No candle rows in the audit. |
 | Stocks | 10 | **[REGISTERED ONLY]** No candle rows in the audit. |
@@ -49,7 +49,7 @@ The database catalogue contains **66 instruments**. Catalogue presence is not pr
 - **Forex (2):** EURUSD, GBPUSD.
 - **Precious metals (1):** XAUUSD.
 
-The latest database audit found **20 instruments with stored candle rows** (17 Binance Spot crypto instruments plus EURUSD, GBPUSD and XAUUSD), **20 enabled provider mappings** and **30,888 final candle rows**. Binance Spot's scheduled ingestion completed for all 17 supported crypto symbols with no failures at 11:45 UTC, and all 17 now have per-instrument health rows marked healthy. Biquote's first dynamic catalogue attempt returned no symbols because the query applied a weekend quote-recency filter; that filter has been removed and per-symbol quote validation is deployed in Edge Function version 11. Its next scheduled runtime test is pending. Stored rows do not by themselves prove live streaming quotes, complete history or executable prices. The app must show source, timestamp, timeframe freshness and provider health before describing a market as live.
+The latest database audit found **56 distinct instruments with final candle rows** and **63,298 final candle rows** across six timeframes. Binance Spot contributes 22,956 rows across 17 crypto instruments. Biquote contributes 40,342 rows across 55 mapped instruments; its latest successful sync classified 16 instruments healthy and 39 as market-closed (weekend/session status), with no feed errors. The 55 Biquote mappings include overlaps with Binance symbols, hence 56 distinct instruments overall. This is stored OHLC coverage, not a claim of 56 simultaneous live quotes, complete history or executable prices. The app must show source, timestamp, timeframe freshness and provider health before describing a market as live.
 
 ### Market data components
 
@@ -60,7 +60,7 @@ The latest database audit found **20 instruments with stored candle rows** (17 B
 - XAUUSD stored candle coverage: **[AWAITING VERIFICATION]** current provider freshness and sustained ingestion.
 - Binance Spot and USD-M perpetual order-flow snapshots: **[AVAILABLE]** as periodic REST snapshots, not a real-time WebSocket feed.
 - Broad multi-venue order flow: **[NOT AVAILABLE]**
-- Biquote multi-market MT5 discovery/ingestion: **[AWAITING VERIFICATION]** dynamic catalogue mapping, quote-age validation, six-timeframe OHLC ingestion and per-instrument health are deployed; first successful sync is pending.
+- Biquote multi-market discovery/ingestion: **[AVAILABLE]** first successful sync mapped 55 registered instruments, imported 40,342 final candles across six timeframes, and wrote per-instrument health (16 healthy, 39 market-closed). Sustained repeatability and current live freshness remain under monitoring.
 - Indices, stocks, energy and wider commodities live providers: **[IN PROGRESS]** Biquote supports a wider catalogue, but registered symbols must be matched and validated before they can be shown as available.
 - All-market live streaming: **[NOT AVAILABLE]**
 - Multi-timeframe charts and OCL display: **[IN PROGRESS]** UI exists; Android rendering and data freshness still need verification.
@@ -104,7 +104,7 @@ The latest database audit found **20 instruments with stored candle rows** (17 B
 | Education tutor | **[AWAITING VERIFICATION]** Deployed; member end-to-end test and full source-material grounding remain outstanding. |
 | Trade-journal reviewer | **[AWAITING VERIFICATION]** Deployed; real member journal review test remains outstanding. |
 | Member support assistant | **[IN PROGRESS]** Licence/support foundation exists; full workflow not verified. |
-| Eleven-agent autonomous research network | **[IN PROGRESS]** Eleven unique specialist roles are implemented, deployed in worker version 16 and undergoing a live 11-agent runtime test. |
+| Eleven-agent autonomous research network | **[IN PROGRESS]** Eleven unique specialist roles are implemented and deployed in worker version 19; live end-to-end runtime validation is still in progress. |
 
 ### Research pipeline audit
 
@@ -240,8 +240,11 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 - Supabase `scheduled-ingestion` Edge Function version **19** deployed with official RSS, BLS calendar ingestion and per-instrument Binance health. The 11:45 UTC run stored 73 BLS events and verified all 17 Binance Spot instruments healthy.
 - Supabase `market-news-status` version **6** deployed; it returns upcoming BLS events and reports the calendar as unavailable if the latest provider check fails.
 - Supabase `ingest-official-news` version **7** deployed. The owner-side manual action now syncs official RSS feeds and the BLS calendar; the owner check was corrected to match the actual `owner_admins` schema.
-- Supabase `ingest-oracle-market-data` version **12** deployed with dynamic Biquote catalogue discovery, alternate response-shape handling and per-symbol quote checks. Its 11:45 UTC run returned HTTP 500 because the previous `quotedWithinDays` filter produced an empty symbol list. That filter has been removed; the next scheduled run is pending.
+- Supabase `ingest-oracle-market-data` version **13** deployed with dynamic catalogue discovery, seven-day active-symbol fallback, per-symbol quote checks and six-timeframe OHLC ingestion. Manual runtime sync succeeded at 12:58 UTC: 55 Biquote mappings, 40,342 final candle rows, 16 healthy instruments and 39 market-closed instruments.
 - Database migrations added `market_economic_events`, `market_calendar_sync_runs`, `market_instrument_feed_health` and the eleven-agent role constraint. These tables have RLS enabled and no direct `anon`/`authenticated` table grants.
-- Supabase `process-research-jobs` version **16** is deployed with eleven agent roles, OpenRouter model routing, prompt/schema-sensitive output hashes, empty-output sanitation and bounded output/context for free-model reliability. The first live eleven-agent job has encountered one model timeout and is being retried; runtime completion is not yet verified.
-- GitHub Actions run `53293418588` for the Biquote catalogue and research-worker reliability updates: **success**. TypeScript, Deno Edge Function checks, research-agent tests, backtest tests and desktop web export passed.
+- Supabase `process-research-jobs` version **19** is deployed with eleven agent roles, OpenRouter response-format parsing, prompt/schema-sensitive output hashes, empty-output sanitation and compact output schemas to prevent free-model truncation. The latest live run successfully completed the evidence extractor; the data-quality specialist is running and the full eleven-agent job is not yet complete.
+- GitHub Actions run `53300587644` for the Biquote seven-day active-symbol fallback: **success**. TypeScript, Deno Edge Function checks, research-agent tests, backtest tests and desktop web export passed. GitHub Actions run `53300652952` for compact research schemas is still in progress.
 - GitHub Actions Android preview build run `53291533825`: **success**. EAS build `69e233e9-294f-482d-89bc-1416f04bc95f` finished at 11:51 UTC and produced the [preview APK](https://expo.dev/artifacts/eas/b3z3DhMtpyZzTMZmBEC8dITy0j4Xo6COzRwQt2qrxXg.apk). This is still not proof of physical-device installation or member end-to-end testing.
+
+- Supabase `process-research-jobs` version **19** deployed after the free model returned `incomplete/max_output_tokens` even at the earlier output cap. The output schemas were reduced to bounded evidence and specialist summaries; the new run completed the evidence extractor successfully and progressed to the data-quality specialist. Full eleven-agent completion remains pending.
+- Supabase `ingest-oracle-market-data` version **13** runtime verification succeeded at 12:58 UTC: 55 provider mappings, 40,342 final candles, six timeframes, 16 healthy instruments and 39 market-closed instruments. Combined with Binance, the database now contains 56 distinct instruments and 63,298 final candle rows.
