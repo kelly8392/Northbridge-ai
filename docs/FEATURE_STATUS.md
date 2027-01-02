@@ -26,7 +26,7 @@ Northbridge AI is a private, Android-first market-intelligence and trading-resea
 5. Education, trade journal and member support.
 6. Owner administration, licensing, security and notifications.
 
-**Operating boundary:** OpenAI may explain sourced evidence, research outputs, validated signals, education material and journal patterns. OpenAI must not invent market prices, independently originate trade signals, set position sizes or risk limits, or place/execute trades. Any future execution capability requires separate authorisation, engineering, safeguards and testing. It is not currently available.
+**Operating boundary:** The AI research layer may explain sourced evidence, research outputs, validated signals, education material and journal patterns. AI models must not invent market prices, independently originate trade signals, set position sizes or risk limits, or place/execute trades. Any future execution capability requires separate authorisation, engineering, safeguards and testing. It is not currently available.
 
 ## 2. Market catalogue and live data
 
@@ -109,13 +109,13 @@ The latest database audit found **56 distinct instruments with final candle rows
 ### Research pipeline audit
 
 - Research job queue and worker: **[AVAILABLE]** infrastructure deployed.
-- Real stored Binance order-flow test job: **[AVAILABLE]** one end-to-end run completed using OpenRouter `openrouter/free`; output remains a draft and its limited evidence scope is explicitly marked low quality.
-- Successful end-to-end AI research run: **[AVAILABLE]** two successful three-stage OpenRouter runs confirm repeatability; an eleven-agent runtime test is now in progress.
+- Real stored Binance order-flow test job: **[AVAILABLE]** one end-to-end run completed using the previous hosted AI provider; output remains a draft and its limited evidence scope is explicitly marked low quality.
+- Successful end-to-end AI research run: **[AVAILABLE]** two successful three-stage previous hosted-model runs confirm repeatability; an eleven-agent runtime test is now in progress.
 - Published research output from that test: **[NOT AVAILABLE]**; the successful output remains a private draft.
 - Autonomous trade-signal generation by AI: **[NOT AVAILABLE]** and prohibited by the product boundary.
 - Research must remain private/draft until evidence, citations, reviewer checks and publication permissions pass.
 
-**Current state:** Two three-stage runs using OpenRouter `openrouter/free` completed successfully and produced private, low-quality drafts from narrow Binance BTCUSDT aggregate-trade samples. The deployed eleven-agent pipeline now adds data-quality, regime, price-structure, liquidity/order-flow, volatility, fundamental/news, cross-asset and risk-scenario specialists between extraction, adversarial review and synthesis. The live eleven-agent test is progressing through the stages; no result is published or treated as a signal.
+**Current state:** Two three-stage runs using the previous hosted AI provider completed successfully and produced private, low-quality drafts from narrow Binance BTCUSDT aggregate-trade samples. The deployed eleven-agent pipeline now adds data-quality, regime, price-structure, liquidity/order-flow, volatility, fundamental/news, cross-asset and risk-scenario specialists between extraction, adversarial review and synthesis. The live eleven-agent test is progressing through the stages; no result is published or treated as a signal.
 
 ## 5. Quantitative Lab and deterministic signals
 
@@ -161,7 +161,7 @@ No signal should appear as active unless it comes from a validated deterministic
 - Security monitoring/alerting: **[IN PROGRESS]**
 - Public self-registration: **[NOT AVAILABLE]** intentionally excluded from the private licensing model.
 
-Never place service-role keys, OpenAI API keys, broker secrets or other privileged credentials in the mobile bundle or Git repository.
+Never place service-role keys, AI provider credentials, broker secrets or other privileged credentials in the mobile bundle or Git repository.
 
 ## 8. App platforms, themes and release
 
@@ -194,7 +194,7 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 
 | Priority | Work item | Status |
 |---|---|---|
-| P0 | Repeat the successful OpenRouter research run and broaden evidence coverage | **[IN PROGRESS]** |
+| P0 | Repeat the successful the previous hosted AI provider research run and broaden evidence coverage | **[IN PROGRESS]** |
 | P0 | Install latest APK and test on physical Android | **[AWAITING VERIFICATION]** |
 | P0 | Verify member login, licence activation and owner login on device | **[AWAITING VERIFICATION]** |
 | P0 | Complete real push notification test | **[AWAITING VERIFICATION]** |
@@ -242,7 +242,7 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 - Supabase `ingest-official-news` version **7** deployed. The owner-side manual action now syncs official RSS feeds and the BLS calendar; the owner check was corrected to match the actual `owner_admins` schema.
 - Supabase `ingest-oracle-market-data` version **13** deployed with dynamic catalogue discovery, seven-day active-symbol fallback, per-symbol quote checks and six-timeframe OHLC ingestion. Manual runtime sync succeeded at 12:58 UTC: 55 Biquote mappings, 40,342 final candle rows, 16 healthy instruments and 39 market-closed instruments.
 - Database migrations added `market_economic_events`, `market_calendar_sync_runs`, `market_instrument_feed_health` and the eleven-agent role constraint. These tables have RLS enabled and no direct `anon`/`authenticated` table grants.
-- Supabase `process-research-jobs` version **19** is deployed with eleven agent roles, OpenRouter response-format parsing, prompt/schema-sensitive output hashes, empty-output sanitation and compact output schemas to prevent free-model truncation. The latest live run successfully completed the evidence extractor; the data-quality specialist is running and the full eleven-agent job is not yet complete.
+- Supabase `process-research-jobs` version **19** is deployed with eleven agent roles, Ollama structured-output parsing, prompt/schema-sensitive output hashes, empty-output sanitation and compact output schemas to prevent free-model truncation. The latest live run successfully completed the evidence extractor; the data-quality specialist is running and the full eleven-agent job is not yet complete.
 - GitHub Actions run `53300587644` for the Biquote seven-day active-symbol fallback: **success**. TypeScript, Deno Edge Function checks, research-agent tests, backtest tests and desktop web export passed. GitHub Actions run `53300652952` for compact research schemas is still in progress.
 - GitHub Actions Android preview build run `53291533825`: **success**. EAS build `69e233e9-294f-482d-89bc-1416f04bc95f` finished at 11:51 UTC and produced the [preview APK](https://expo.dev/artifacts/eas/b3z3DhMtpyZzTMZmBEC8dITy0j4Xo6COzRwQt2qrxXg.apk). This is still not proof of physical-device installation or member end-to-end testing.
 
