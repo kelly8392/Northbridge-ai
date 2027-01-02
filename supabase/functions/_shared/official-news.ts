@@ -3,7 +3,9 @@ export type OfficialFeed = { key:string; name:string; url:string; region:string;
 const FEEDS:OfficialFeed[]=[
  {key:"fed-press",name:"Federal Reserve Board",url:"https://www.federalreserve.gov/feeds/press_all.xml",region:"United States",country:"US",tags:["macro","central_banks","usd","forex"]},
  {key:"ecb-press",name:"European Central Bank",url:"https://www.ecb.europa.eu/rss/press.html",region:"Euro Area",country:"EU",tags:["macro","central_banks","eur","forex"]},
- {key:"boe-news",name:"Bank of England",url:"https://www.bankofengland.co.uk/rss/news",region:"United Kingdom",country:"GB",tags:["macro","central_banks","gbp","forex"]}
+ {key:"boe-news",name:"Bank of England",url:"https://www.bankofengland.co.uk/rss/news",region:"United Kingdom",country:"GB",tags:["macro","central_banks","gbp","forex"]},
+ {key:"bls-latest",name:"U.S. Bureau of Labor Statistics",url:"https://www.bls.gov/feed/bls_latest.rss",region:"United States",country:"US",tags:["macro","economic_data","employment","inflation","usd"]},
+ {key:"bea-news",name:"U.S. Bureau of Economic Analysis",url:"https://apps.bea.gov/rss/rss.xml",region:"United States",country:"US",tags:["macro","economic_data","gdp","usd"]}
 ];
 
 const sha256=async(value:string)=>{
