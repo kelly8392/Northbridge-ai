@@ -57,4 +57,4 @@ jobs:
         run: npx expo-doctor
 
       - name: Build Android APK
-        run: eas build --platform android --profile preview --non-interactive --verbose-logs --clear-cache --message "Northbridge AI theme, market news, MSNR OCL, trading journal and admin security"
+        run: eas build --platform android --profile preview --non-interactive --verbose-logs --clear-cache --message "Northbridge AI theme, market news, MSNR OCL, trading journal and admin security and latest OHLC display"
