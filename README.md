@@ -11,6 +11,10 @@ A private, Android-first financial market intelligence application with four int
 
 Access is controlled through owner-issued activation licences. There is no public registration or ordinary end-user login.
 
+## Blueprint and availability
+
+See [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md) for the audited product blueprint and feature-by-feature availability register. It distinguishes implemented, deployed, connected, tested and production-ready capabilities, and records known blockers and remaining work. Status labels are evidence-based and must be updated after each material release.
+
 ## Project status
 
 **Mobile and desktop foundation:** Expo SDK 58 app scaffold and platform-specific session storage are committed. GitHub Actions run [#54](https://github.com/kelly8392/Northbridge-ai/actions/runs/52858689193) passed TypeScript, all 11 engine tests and the desktop web export. The first Vercel deployment reached READY and remains protected by team SSO. Android APK builds are manually controlled through GitHub Actions.
