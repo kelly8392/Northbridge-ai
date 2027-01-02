@@ -73,7 +73,7 @@ async function runResearchAgent(ctx:any,jobId:string,agentName:string,model:stri
   if(error)throw error;runId=data.id;
  }
  try{
-  const maxOutputTokens=agentName==="evidence_extractor"?1200:agentName==="adversarial_reviewer"?1200:agentName==="research_synthesizer"?1000:1000;
+  const maxOutputTokens=agentName==="evidence_extractor"?3200:agentName==="adversarial_reviewer"?2800:agentName==="research_synthesizer"?2200:2400;
   const response=await fetch("https://openrouter.ai/api/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},signal:AbortSignal.timeout(110_000),body:JSON.stringify({
    model,input:[{role:"system",content:[{type:"input_text",text:systemPrompt}]},{role:"user",content:[{type:"input_text",text:inputText}]}],
    max_output_tokens:maxOutputTokens,temperature:0.1,
