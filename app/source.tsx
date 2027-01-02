@@ -38,7 +38,7 @@ export default function SourceScreen() {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [licenses, setLicenses] = useState<Licence[]>([]);
+  const [licenses, setLicenses] = useState<Licence[]>([]);\n  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [label, setLabel] = useState("");
   const [scope, setScope] = useState("full_ecosystem");
   const [deviceLimit, setDeviceLimit] = useState("1");
@@ -54,7 +54,7 @@ export default function SourceScreen() {
   useEffect(() => {
     let active = true;
     ownerRequest<LicenceResponse>("list-licenses", {}).then((data) => {
-      if (active) { setLicenses(data.licenses ?? []); setSignedIn(true); }
+      if (active) { setLicenses(data.licenses ?? []); setAuditEvents(data.audit_events ?? []); setSignedIn(true); }
     }).catch(() => {
       if (active) setSignedIn(false);
     });
@@ -96,6 +96,13 @@ export default function SourceScreen() {
       await loadLicences();
     } catch (e) { setError(e instanceof Error ? e.message : "Could not issue licence."); }
     finally { setLoading(false); }
+  }
+
+  async function revokeDevice(item:Licence,device:Device){
+    Alert.alert("Revoke registered device","This immediately revokes the device session. The member must activate again on an authorised device.",[
+      {text:"Cancel",style:"cancel"},
+      {text:"Revoke device",style:"destructive",onPress:async()=>{setLoading(true);setError("");try{await ownerRequest("manage-licenses",{action:"revoke_device",license_id:item.id,device_id:device.id});await loadLicences();}catch(e){setError(e instanceof Error?e.message:"Could not revoke device.");}finally{setLoading(false);}}}
+    ]);
   }
 
   async function changeStatus(item: Licence, status: "active" | "suspended" | "revoked") {
@@ -173,9 +180,11 @@ export default function SourceScreen() {
           <Text style={styles.licenseName}>{item.label || "Unlabelled licence"}</Text>
           <Text style={styles.licenseMeta}>{scopes.find(s => s[0] === item.scope)?.[1] ?? item.scope} · {item.max_devices} device(s)</Text>
           <Text style={styles.licenseMeta}>Expires: {item.expires_at ? new Date(item.expires_at).toLocaleDateString() : "Never"}</Text>
+          {!!item.devices?.length && <View style={styles.deviceBlock}><Text style={styles.section}>REGISTERED DEVICES</Text>{item.devices.map(device=><View key={device.id} style={styles.deviceRow}><View style={{flex:1}}><Text style={styles.deviceName}>{device.device_label||"Member device"}</Text><Text style={styles.licenseMeta}>Last seen: {new Date(device.last_seen_at).toLocaleString()}</Text><Text style={styles.licenseMeta}>{device.revoked_at?"REVOKED":"ACTIVE"} · Activated {new Date(device.activated_at).toLocaleDateString()}</Text></View>{!device.revoked_at&&<ActionButton title="REVOKE DEVICE" muted onPress={()=>revokeDevice(item,device)}/>}</View>)}</View>}
           {item.status !== "revoked" && <View style={styles.actions}>{item.status === "active" ? <ActionButton title="SUSPEND" muted onPress={() => changeStatus(item, "suspended")} /> : <ActionButton title="REACTIVATE" onPress={() => changeStatus(item, "active")} />}<ActionButton title="REVOKE" muted onPress={() => changeStatus(item, "revoked")} /></View>}
         </View>
       ))}
+      <View style={styles.auditBlock}><Text style={styles.section}>RECENT ADMIN AUDIT</Text>{auditEvents.length?auditEvents.map(event=><View key={event.id} style={styles.auditRow}><Text style={styles.auditType}>{event.event_type.replaceAll("_"," ").toUpperCase()}</Text><Text style={styles.licenseMeta}>{new Date(event.created_at).toLocaleString()}</Text><Text style={styles.licenseMeta}>{event.license_id?"Licence "+event.license_id.slice(0,8):"Platform event"}</Text></View>):<Text style={styles.helper}>No administrative events recorded yet.</Text>}</View>
       <Text style={styles.footer}>MARKETS. INTELLIGENCE. DISCIPLINE.</Text>
     </ScrollView>
   );
@@ -218,7 +227,7 @@ const styles = StyleSheet.create({
   action: { borderWidth: 1, borderColor: GOLD, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 4 },
   actionMuted: { borderColor: "#48546A" },
   actionText: { color: GOLD, fontSize: 8, fontWeight: "800", letterSpacing: 1 },
-  licenseCard: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, padding: 15, marginTop: 9 },
+  deviceBlock:{marginTop:14,borderTopWidth:1,borderTopColor:"#DCE3EC",paddingTop:10},deviceRow:{flexDirection:"row",alignItems:"center",gap:8,paddingVertical:8,borderBottomWidth:1,borderBottomColor:"#E2E8F0"},deviceName:{color:"#17243A",fontSize:11,fontWeight:"800"},auditBlock:{marginTop:20,backgroundColor:PANEL,borderWidth:1,borderColor:"#E2E8F0",borderRadius:6,padding:14},auditRow:{paddingVertical:9,borderBottomWidth:1,borderBottomColor:"#E2E8F0"},auditType:{color:"#17243A",fontSize:10,fontWeight:"800"},licenseCard: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, padding: 15, marginTop: 9 },
   licenseTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   codePrefix: { color: GOLD, fontSize: 12, fontWeight: "700", letterSpacing: 1 },
   status: { fontSize: 8, fontWeight: "800", letterSpacing: 1 },
