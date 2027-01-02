@@ -115,7 +115,7 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
         ? result.output.filter((item: any) => item.type === "message")
           .flatMap((item: any) => item.content ?? [])
           .filter((part: any) => part.type === "output_text" && typeof part.text === "string")
-          .map((part: any) => part.text).join("\\n").trim()
+          .map((part: any) => part.text).join("\n").trim()
         : "";
     if (!answer) return reply({ error: "The Education AI tutor returned an empty answer. Please try again." }, 502);
     return reply({ answer, model: "gpt-4.1-mini", context_items: lessonContext.length });
