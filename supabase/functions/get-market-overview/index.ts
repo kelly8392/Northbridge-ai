@@ -45,6 +45,11 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       .order("symbol");
     if (instrumentsError) throw instrumentsError;
 
+    const { data: providerSymbols, error: providerSymbolsError } = await ctx.supabaseAdmin
+      .from("market_provider_symbols")
+      .select("instrument_id,source_id,provider_symbol");
+    if (providerSymbolsError) throw providerSymbolsError;
+
     const { data: sources, error: sourcesError } = await ctx.supabaseAdmin
       .from("market_data_sources")
       .select("id,source_key,display_name,is_enabled")
@@ -86,16 +91,25 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       }
     }
     const marketStatusFor = (instrument:any) => {
-      const sourceKey = instrument.asset_class === "crypto" ? "binance-spot-public" : "biquote-public-mt5";
-      const source:any = enrichedSources.find((item:any) => item.source_key === sourceKey);
-      if (!source?.is_enabled) return "provider_not_configured";
-      const health = source.health;
-      if (!health) return "awaiting_data";
-      if (health.status === "market_closed") return "market_closed";
-      if (health.status === "healthy") return "live";
-      if (health.status === "delayed") return "delayed";
-      if (health.status === "degraded") return health.last_error?.toLowerCase().includes("quote stale") ? "delayed" : "degraded";
-      return "feed_error";
+      const mappings = (providerSymbols ?? []).filter((row:any) => row.instrument_id === instrument.id);
+      if (!mappings.length) return "provider_not_configured";
+      const mappedSources = mappings
+        .map((mapping:any) => enrichedSources.find((source:any) => source.id === mapping.source_id))
+        .filter((source:any) => !!source && source.is_enabled);
+      if (!mappedSources.length) return "provider_not_configured";
+      const statuses = mappedSources.map((source:any) => source.health?.status ?? "awaiting_data");
+      if (statuses.some((status:string) => status === "healthy")) {
+        const hasCandles = timeframes.some((timeframe:string) => latestByInstrumentTimeframe.has(instrument.id + "|" + timeframe));
+        return hasCandles ? "live" : "awaiting_data";
+      }
+      if (statuses.every((status:string) => status === "market_closed")) return "market_closed";
+      if (statuses.some((status:string) => status === "delayed")) return "delayed";
+      if (statuses.some((status:string) => status === "degraded")) {
+        const stale = mappedSources.some((source:any) => source.health?.status === "degraded" && source.health?.last_error?.toLowerCase().includes("quote stale"));
+        return stale ? "delayed" : "degraded";
+      }
+      if (statuses.some((status:string) => status === "offline")) return "feed_error";
+      return "awaiting_data";
     };
     const watchlist=(instruments??[]).map((instrument:any)=>{
       const latestTimeframes:Record<string,unknown>={};
