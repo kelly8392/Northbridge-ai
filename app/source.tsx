@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Share,
-  StyleSheet, Text, TextInput, View,
-} from "react-native";
+  ActivityIndicator, Alert, RefreshControl, Share, StyleSheet } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "../lib/theme-ui";
 import { useRouter } from "expo-router";
 import { ownerRequest, ownerSignIn, ownerSignOut } from "../lib/owner";
 
