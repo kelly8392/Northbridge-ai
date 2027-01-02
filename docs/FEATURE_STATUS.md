@@ -168,7 +168,7 @@ Never place service-role keys, OpenAI API keys, broker secrets or other privileg
 - Expo Android/iOS codebase: **[AVAILABLE]** project foundation exists.
 - Desktop web export: **[AVAILABLE]** automated export check previously passed.
 - Windows/macOS packaged desktop application: **[IN PROGRESS]** packaging configuration exists; release verification remains.
-- Android APK artifact: **[IN PROGRESS]**. Previous preview build run `53290271731` completed successfully and includes the news calendar screen. A newer build run `53291533825` includes the owner-side manual news/calendar sync action and is still running. Physical-device installation and end-to-end verification remain **[NOT AVAILABLE]**.
+- Android APK artifact: **[AVAILABLE]**. Latest preview build run `53291533825` completed successfully from commit `531ff567995f4e1320b8de8ef516b3c0a15a1cb5`; it includes the news calendar screen and owner-side manual news/calendar sync action. [Download the preview APK](https://expo.dev/artifacts/eas/b3z3DhMtpyZzTMZmBEC8dITy0j4Xo6COzRwQt2qrxXg.apk). Physical-device installation and end-to-end verification remain **[NOT AVAILABLE]**.
 - APK installed/tested on physical Android: **[NOT AVAILABLE]**
 - Light/Dark/System theme across every screen: **[IN PROGRESS]** not verified end-to-end, including login, activation and admin.
 - Persisted theme preference: **[AWAITING VERIFICATION]**
@@ -195,7 +195,7 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 | Priority | Work item | Status |
 |---|---|---|
 | P0 | Repeat the successful OpenRouter research run and broaden evidence coverage | **[IN PROGRESS]** |
-| P0 | Finish APK build and install/test on physical Android | **[IN PROGRESS]** |
+| P0 | Install latest APK and test on physical Android | **[AWAITING VERIFICATION]** |
 | P0 | Verify member login, licence activation and owner login on device | **[AWAITING VERIFICATION]** |
 | P0 | Complete real push notification test | **[AWAITING VERIFICATION]** |
 | P1 | Verify candle freshness/provider health for every displayed instrument | **[IN PROGRESS]** |
@@ -244,4 +244,4 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 - Database migrations added `market_economic_events`, `market_calendar_sync_runs`, `market_instrument_feed_health` and the eleven-agent role constraint. These tables have RLS enabled and no direct `anon`/`authenticated` table grants.
 - Supabase `process-research-jobs` version **15** is deployed with eleven agent roles, OpenRouter model routing, prompt/schema-sensitive output hashes and empty-output sanitation. The first live eleven-agent job is progressing; runtime completion is not yet verified.
 - GitHub Actions run `53292898103` for the Biquote catalogue fix: **success**. TypeScript, Deno Edge Function checks, research-agent tests, backtest tests and desktop web export passed.
-- GitHub Actions Android preview build run `53291533825` remains in progress; a successful cloud build is not yet an installed-device test.
+- GitHub Actions Android preview build run `53291533825`: **success**. EAS build `69e233e9-294f-482d-89bc-1416f04bc95f` finished at 11:51 UTC and produced the [preview APK](https://expo.dev/artifacts/eas/b3z3DhMtpyZzTMZmBEC8dITy0j4Xo6COzRwQt2qrxXg.apk). This is still not proof of physical-device installation or member end-to-end testing.
