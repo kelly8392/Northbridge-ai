@@ -21,31 +21,49 @@ async function authorizeCron(req:Request,ctx:any){
 
 async function syncMarketData(ctx:any){
  const {data:source,error:sourceError}=await ctx.supabaseAdmin.from("market_data_sources").select("id,is_enabled").eq("source_key","binance-spot-public").maybeSingle();
- if(sourceError)throw sourceError;
- if(!source||!source.is_enabled)throw new Error("Binance Spot source is disabled or missing.");
- const {data:instrument,error:instrumentError}=await ctx.supabaseAdmin.from("market_instruments").select("id,symbol").eq("symbol","BTCUSDT").eq("is_active",true).maybeSingle();
+ if(sourceError)throw sourceError;if(!source?.is_enabled)throw new Error("Binance Spot source is disabled or missing.");
+ const infoResponse=await fetch("https://data-api.binance.vision/api/v3/exchangeInfo",{headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000)});
+ if(!infoResponse.ok)throw new Error("Binance exchangeInfo HTTP "+infoResponse.status);
+ const info=await infoResponse.json();
+ if(!Array.isArray(info?.symbols))throw new Error("Binance exchangeInfo response was invalid.");
+ const supported=new Set(info.symbols.filter((x:any)=>x.status==="TRADING"&&x.quoteAsset==="USDT"&&x.isSpotTradingAllowed!==false).map((x:any)=>String(x.symbol)));
+ const {data:instruments,error:instrumentError}=await ctx.supabaseAdmin.from("market_instruments").select("id,symbol").eq("asset_class","crypto").eq("is_active",true).order("symbol");
  if(instrumentError)throw instrumentError;
- if(!instrument)throw new Error("BTCUSDT is not registered.");
- const {data:mapping,error:mappingError}=await ctx.supabaseAdmin.from("market_provider_symbols").select("provider_symbol").eq("instrument_id",instrument.id).eq("source_id",source.id).maybeSingle();
+ const targets=(instruments??[]).filter((x:any)=>supported.has(x.symbol));
+ if(!targets.length)throw new Error("No registered crypto instruments are currently supported by Binance Spot.");
+ const mappings=targets.map((x:any)=>({instrument_id:x.id,source_id:source.id,provider_symbol:x.symbol}));
+ const {error:mappingError}=await ctx.supabaseAdmin.from("market_provider_symbols").upsert(mappings,{onConflict:"instrument_id,source_id"});
  if(mappingError)throw mappingError;
- if(!mapping)throw new Error("BTCUSDT provider mapping is missing.");
- const intervals=["1m","5m","15m","1h","4h","1d"];let total=0;const failures:string[]=[];
- for(const interval of intervals){
-  try{
-   const url="https://data-api.binance.vision/api/v3/klines?symbol="+encodeURIComponent(mapping.provider_symbol)+"&interval="+interval+"&limit=500";
-   const response=await fetch(url,{headers:{Accept:"application/json"}});
-   if(!response.ok)throw new Error("Binance HTTP "+response.status);
-   const payload=await response.json();
-   if(!Array.isArray(payload))throw new Error("Unexpected candle payload.");
-   const rows=payload.map((k:any)=>({instrument_id:instrument.id,source_id:source.id,timeframe:interval,candle_open:new Date(Number(k[0])).toISOString(),open:String(k[1]),high:String(k[2]),low:String(k[3]),close:String(k[4]),volume:String(k[5]),is_final:Number(k[6])<Date.now(),ingested_at:new Date().toISOString()}));
-   for(let i=0;i<rows.length;i+=250){const {error}=await ctx.supabaseAdmin.from("market_candles").upsert(rows.slice(i,i+250),{onConflict:"instrument_id,source_id,timeframe,candle_open"});if(error)throw error;}
-   total+=rows.length;
-  }catch(error){failures.push(interval+": "+(error instanceof Error?error.message:"failed"));}
+ const intervals=["1m","5m","15m","1h","4h","1d"],failures:string[]=[];
+ let total=0,next=0;
+ const results:any[]=[];
+ async function worker(){
+  while(true){
+   const index=next++;if(index>=targets.length)return;
+   const instrument:any=targets[index];let symbolCandles=0;const symbolFailures:string[]=[];
+   await Promise.all(intervals.map(async interval=>{
+    try{
+     const url="https://data-api.binance.vision/api/v3/klines?symbol="+encodeURIComponent(instrument.symbol)+"&interval="+interval+"&limit=500";
+     const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(15000)});
+     if(!response.ok)throw new Error("Binance HTTP "+response.status);
+     const payload=await response.json();if(!Array.isArray(payload))throw new Error("Unexpected candle payload.");
+     const rows=payload.map((k:any)=>({instrument_id:instrument.id,source_id:source.id,timeframe:interval,candle_open:new Date(Number(k[0])).toISOString(),open:String(k[1]),high:String(k[2]),low:String(k[3]),close:String(k[4]),volume:String(k[5]),is_final:Number(k[6])<Date.now(),ingested_at:new Date().toISOString()}));
+     for(let i=0;i<rows.length;i+=250){const {error}=await ctx.supabaseAdmin.from("market_candles").upsert(rows.slice(i,i+250),{onConflict:"instrument_id,source_id,timeframe,candle_open"});if(error)throw error;}
+     symbolCandles+=rows.length;
+    }catch(error){symbolFailures.push(interval+": "+(error instanceof Error?error.message:"ingestion failed"));}
+   }));
+   total+=symbolCandles;
+   if(symbolFailures.length)failures.push(instrument.symbol+": "+symbolFailures.join("; "));
+   results.push({symbol:instrument.symbol,candles_ingested:symbolCandles,status:symbolFailures.length?"degraded":"healthy",failures:symbolFailures});
+  }
  }
+ await Promise.all(Array.from({length:Math.min(4,targets.length)},()=>worker()));
  const now=new Date().toISOString(),status=failures.length===0?"healthy":total>0?"degraded":"offline";
- await ctx.supabaseAdmin.from("market_feed_health").upsert({source_id:source.id,status,last_success_at:total>0?now:null,last_error:failures.length?failures.join("; ").slice(0,2000):null,updated_at:now},{onConflict:"source_id"});
- await ctx.supabaseAdmin.from("audit_events").insert({actor_user_id:null,event_type:"scheduled_market_data_ingestion",details:{provider:"binance-spot-public",instrument:instrument.symbol,candles:total,intervals,failures}});
- return {provider:"Binance Spot",symbol:instrument.symbol,candles_ingested:total,status,failures};
+ const {error:healthError}=await ctx.supabaseAdmin.from("market_feed_health").upsert({source_id:source.id,status,last_success_at:total>0?now:null,last_error:failures.length?failures.join(" | ").slice(0,2000):null,updated_at:now},{onConflict:"source_id"});
+ if(healthError)throw healthError;
+ const {error:auditError}=await ctx.supabaseAdmin.from("audit_events").insert({actor_user_id:null,event_type:"scheduled_market_data_ingestion",details:{provider:"binance-spot-public",market_group:"crypto",registered_instruments:(instruments??[]).length,supported_instruments:targets.length,supported_symbols:targets.map((x:any)=>x.symbol),candles:total,intervals,results,failures}});
+ if(auditError)throw auditError;
+ return {provider:"Binance Spot",market_group:"crypto",registered_instruments:(instruments??[]).length,supported_instruments:targets.length,candles_ingested:total,status,results,failures};
 }
 
 async function syncOrderFlow(ctx:any){
