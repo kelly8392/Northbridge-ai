@@ -7,12 +7,23 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "northbridge",
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      "expo-notifications"
+    ],
     "android": {
       "package": "com.northbridge.marketecosystem",
-      "adaptiveIcon": { "backgroundColor": "#F5F7FA" }
+      "adaptiveIcon": {
+        "backgroundColor": "#F5F7FA"
+      }
     },
-    "extra": { "eas": { "projectId": "2074e416-a7a9-4e88-952a-5af30a44769e" } },
-    "web": { "bundler": "metro" }
+    "extra": {
+      "eas": {
+        "projectId": "2074e416-a7a9-4e88-952a-5af30a44769e"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
   }
 }
