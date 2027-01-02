@@ -26,7 +26,7 @@ function CandlestickChart({ candles }: { candles: MarketCandle[] }) {
   const low = Math.min(...rows.map(c => Number(c.low)));
   const span = Math.max(high - low, Number.EPSILON);
   const height = 150;
-  const oclLevels = findOclLevels(rows);
+  const oclLevels = findOclLevels(candles);
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View style={s.chartPlot}>
