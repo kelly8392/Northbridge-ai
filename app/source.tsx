@@ -6,10 +6,10 @@ import {
 import { useRouter } from "expo-router";
 import { ownerRequest, ownerSignIn, ownerSignOut } from "../lib/owner";
 
-const GOLD = "#D5AD62";
-const BG = "#080D18";
-const PANEL = "#0D1422";
-const MUTED = "#8792A6";
+const GOLD = "#2563EB";
+const BG = "#F5F7FA";
+const PANEL = "#FFFFFF";
+const MUTED = "#64748B";
 const scopes = [
   ["full_ecosystem", "Full ecosystem"],
   ["market_intelligence", "Market intelligence"],
@@ -130,9 +130,9 @@ export default function SourceScreen() {
       <Text style={styles.subtitle}>Private control of licences, activation and platform access.</Text>
       <View style={styles.rule} />
       <Text style={styles.fieldLabel}>OWNER EMAIL</Text>
-      <TextInput value={email} onChangeText={setEmail} placeholder="owner@northbridge..." placeholderTextColor="#657086" autoCapitalize="none" keyboardType="email-address" style={styles.input} />
+      <TextInput value={email} onChangeText={setEmail} placeholder="owner@northbridge..." placeholderTextColor="#94A3B8" autoCapitalize="none" keyboardType="email-address" style={styles.input} />
       <Text style={styles.fieldLabel}>PASSWORD</Text>
-      <TextInput value={password} onChangeText={setPassword} placeholder="Enter owner password" placeholderTextColor="#657086" secureTextEntry style={styles.input} onSubmitEditing={signIn} />
+      <TextInput value={password} onChangeText={setPassword} placeholder="Enter owner password" placeholderTextColor="#94A3B8" secureTextEntry style={styles.input} onSubmitEditing={signIn} />
       {!!error && <Text style={styles.error}>{error}</Text>}
       <Pressable onPress={signIn} disabled={loading} style={styles.primary}>{loading ? <ActivityIndicator color={BG} /> : <Text style={styles.primaryText}>SECURE SIGN IN</Text>}</Pressable>
       <Text style={styles.footnote}>Access is restricted to accounts explicitly authorised in the Northbridge owner registry. Ordinary activation codes cannot access this console.</Text>
@@ -156,13 +156,13 @@ export default function SourceScreen() {
         <Text style={styles.section}>ISSUE ACTIVATION LICENCE</Text>
         <Text style={styles.helper}>Create a unique, device-bound access code for a customer or cohort.</Text>
         <Text style={styles.fieldLabel}>CLIENT / COHORT LABEL</Text>
-        <TextInput value={label} onChangeText={setLabel} placeholder="e.g. Private Client 001" placeholderTextColor="#657086" style={styles.input} />
+        <TextInput value={label} onChangeText={setLabel} placeholder="e.g. Private Client 001" placeholderTextColor="#94A3B8" style={styles.input} />
         <Text style={styles.fieldLabel}>ACCESS SCOPE</Text>
         <View style={styles.scopeGrid}>{scopes.map(([value, title]) => <Pressable key={value} onPress={() => setScope(value)} style={[styles.scopeChip, scope === value && styles.scopeSelected]}><Text style={[styles.scopeText, scope === value && styles.scopeTextSelected]}>{title}</Text></Pressable>)}</View>
         <Text style={styles.fieldLabel}>MAXIMUM DEVICES (1–20)</Text>
-        <TextInput value={deviceLimit} onChangeText={setDeviceLimit} keyboardType="number-pad" style={styles.input} placeholderTextColor="#657086" />
+        <TextInput value={deviceLimit} onChangeText={setDeviceLimit} keyboardType="number-pad" style={styles.input} placeholderTextColor="#94A3B8" />
         <Text style={styles.fieldLabel}>EXPIRY DATE (OPTIONAL, YYYY-MM-DD)</Text>
-        <TextInput value={expiry} onChangeText={setExpiry} placeholder="Leave blank for no expiry" placeholderTextColor="#657086" style={styles.input} autoCapitalize="none" />
+        <TextInput value={expiry} onChangeText={setExpiry} placeholder="Leave blank for no expiry" placeholderTextColor="#94A3B8" style={styles.input} autoCapitalize="none" />
         {!!error && <Text style={styles.error}>{error}</Text>}
         <Pressable onPress={issueLicence} disabled={loading} style={styles.primary}>{loading ? <ActivityIndicator color={BG} /> : <Text style={styles.primaryText}>GENERATE ACTIVATION CODE</Text>}</Pressable>
       </View>
@@ -190,42 +190,42 @@ const styles = StyleSheet.create({
   mark: { width: 54, height: 54, borderWidth: 1, borderColor: GOLD, alignItems: "center", justifyContent: "center", marginBottom: 20 },
   markN: { color: GOLD, fontSize: 32, fontWeight: "300" },
   eyebrow: { color: GOLD, fontSize: 9, fontWeight: "700", letterSpacing: 2.2 },
-  title: { color: "#F4F1E9", fontSize: 30, fontWeight: "700", marginTop: 8 },
+  title: { color: "#0F172A", fontSize: 30, fontWeight: "700", marginTop: 8 },
   subtitle: { color: MUTED, fontSize: 12, lineHeight: 19, marginTop: 8 },
-  rule: { height: 1, backgroundColor: "#263044", marginVertical: 28 },
-  fieldLabel: { color: "#B8C0CE", fontSize: 9, fontWeight: "700", letterSpacing: 1.4, marginTop: 17, marginBottom: 8 },
-  input: { minHeight: 49, borderWidth: 1, borderColor: "#354157", borderRadius: 5, color: "#F4F1E9", paddingHorizontal: 13, backgroundColor: PANEL, fontSize: 13 },
+  rule: { height: 1, backgroundColor: "#E2E8F0", marginVertical: 28 },
+  fieldLabel: { color: "#475569", fontSize: 9, fontWeight: "700", letterSpacing: 1.4, marginTop: 17, marginBottom: 8 },
+  input: { minHeight: 49, borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 5, color: "#0F172A", paddingHorizontal: 13, backgroundColor: PANEL, fontSize: 13 },
   primary: { minHeight: 52, backgroundColor: GOLD, borderRadius: 5, alignItems: "center", justifyContent: "center", marginTop: 18 },
   primaryText: { color: BG, fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
-  footnote: { color: "#68758A", fontSize: 10, lineHeight: 16, marginTop: 24 },
+  footnote: { color: "#64748B", fontSize: 10, lineHeight: 16, marginTop: 24 },
   error: { color: "#F0A29A", fontSize: 11, lineHeight: 17, marginTop: 12 },
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   signOut: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.2 },
   statsRow: { flexDirection: "row", gap: 9, marginTop: 24, marginBottom: 18 },
-  stat: { flex: 1, backgroundColor: PANEL, borderWidth: 1, borderColor: "#263247", padding: 13, borderRadius: 5 },
+  stat: { flex: 1, backgroundColor: PANEL, borderWidth: 1, borderColor: "#E2E8F0", padding: 13, borderRadius: 5 },
   statValue: { color: GOLD, fontSize: 23, fontWeight: "700" },
   statLabel: { color: MUTED, fontSize: 8, letterSpacing: 1, marginTop: 5 },
-  panel: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#263247", borderRadius: 6, padding: 16, marginTop: 12 },
-  section: { color: "#F4F1E9", fontSize: 11, fontWeight: "800", letterSpacing: 1.3 },
+  panel: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, padding: 16, marginTop: 12 },
+  section: { color: "#0F172A", fontSize: 11, fontWeight: "800", letterSpacing: 1.3 },
   helper: { color: MUTED, fontSize: 10, lineHeight: 16, marginTop: 8 },
   scopeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  scopeChip: { borderWidth: 1, borderColor: "#354157", borderRadius: 4, paddingHorizontal: 10, paddingVertical: 9 },
-  scopeSelected: { borderColor: GOLD, backgroundColor: "#282317" },
+  scopeChip: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 4, paddingHorizontal: 10, paddingVertical: 9 },
+  scopeSelected: { borderColor: GOLD, backgroundColor: "#DBEAFE" },
   scopeText: { color: MUTED, fontSize: 9 },
   scopeTextSelected: { color: GOLD, fontWeight: "700" },
-  codePanel: { backgroundColor: "#201B10", borderWidth: 1, borderColor: GOLD, borderRadius: 6, padding: 16, marginTop: 14 },
+  codePanel: { backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: GOLD, borderRadius: 6, padding: 16, marginTop: 14 },
   code: { color: GOLD, fontSize: 19, fontWeight: "800", letterSpacing: 1.2, marginTop: 12, marginBottom: 4 },
   listHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 28, marginBottom: 8 },
   action: { borderWidth: 1, borderColor: GOLD, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 4 },
   actionMuted: { borderColor: "#48546A" },
   actionText: { color: GOLD, fontSize: 8, fontWeight: "800", letterSpacing: 1 },
-  licenseCard: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#263247", borderRadius: 6, padding: 15, marginTop: 9 },
+  licenseCard: { backgroundColor: PANEL, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, padding: 15, marginTop: 9 },
   licenseTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   codePrefix: { color: GOLD, fontSize: 12, fontWeight: "700", letterSpacing: 1 },
   status: { fontSize: 8, fontWeight: "800", letterSpacing: 1 },
   active: { color: "#7BC6A1" }, suspended: { color: "#E5BD72" }, revoked: { color: "#E58D8D" },
-  licenseName: { color: "#F4F1E9", fontSize: 14, fontWeight: "600", marginTop: 12 },
+  licenseName: { color: "#0F172A", fontSize: 14, fontWeight: "600", marginTop: 12 },
   licenseMeta: { color: MUTED, fontSize: 10, marginTop: 5 },
   actions: { flexDirection: "row", gap: 8, marginTop: 14 },
-  footer: { color: "#657086", fontSize: 9, textAlign: "center", letterSpacing: 1.5, marginTop: 30 },
+  footer: { color: "#94A3B8", fontSize: 9, textAlign: "center", letterSpacing: 1.5, marginTop: 30 },
 });
