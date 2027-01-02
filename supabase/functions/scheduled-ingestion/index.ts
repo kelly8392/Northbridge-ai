@@ -43,7 +43,7 @@ async function syncMarketData(ctx:any){
    const instrument:any=targets[index];let symbolCandles=0;const symbolFailures:string[]=[];
    await Promise.all(intervals.map(async interval=>{
     try{
-     const url="https://data-api.binance.vision/api/v3/klines?symbol="+encodeURIComponent(instrument.symbol)+"&interval="+interval+"&limit=500";
+     const url="https://data-api.binance.vision/api/v3/klines?symbol="+encodeURIComponent(instrument.symbol)+"&interval="+interval+"&limit=100";
      const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(15000)});
      if(!response.ok)throw new Error("Binance HTTP "+response.status);
      const payload=await response.json();if(!Array.isArray(payload))throw new Error("Unexpected candle payload.");
