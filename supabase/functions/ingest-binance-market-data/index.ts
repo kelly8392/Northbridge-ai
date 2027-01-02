@@ -20,7 +20,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
 
   try {
     const { data: owner, error: ownerError } = await ctx.supabaseAdmin
-      .from("owner_admins").select("user_id").eq("user_id", actor).eq("is_active", true).maybeSingle();
+      .from("owner_admins").select("user_id").eq("user_id", actor).maybeSingle();
     if (ownerError) throw ownerError;
     if (!owner) return reply({ error: "Owner-console access is not authorised." }, 403);
 
