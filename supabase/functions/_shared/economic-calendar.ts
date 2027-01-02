@@ -142,7 +142,8 @@ export async function syncBlsEconomicCalendar(ctx: any) {
     const events = parseBlsCalendarIcs(raw);
     if (!events.length) throw new Error("BLS calendar returned no upcoming events in the supported window.");
     const now = new Date().toISOString();
-    const horizon = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString();
+    const coverageEndMs = Math.max(...events.map((event:any)=>Date.parse(event.scheduled_at)));
+    const horizon = new Date(coverageEndMs).toISOString();
     const { error: cancelError } = await ctx.supabaseAdmin.from("market_economic_events")
       .update({ is_cancelled: true, updated_at: now })
       .eq("provider_key", "bls-calendar").gte("scheduled_at", now).lte("scheduled_at", horizon);
