@@ -96,7 +96,7 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
 
     const input = [
       { role: "system", content: [{ type: "input_text", text: system }] },
-      ...history.map((item: any) => ({ role: item.role, content: [{ type: "input_text", text: item.content }] })),
+      ...history.map((item: any) => ({ role: item.role, content: [{ type: item.role === "assistant" ? "output_text" : "input_text", text: item.content }] })),
       { role: "user", content: [{ type: "input_text", text: JSON.stringify({ question: message, published_education_context: lessonContext }) }] }
     ];
     const response = await fetch("https://api.openai.com/v1/responses", {
