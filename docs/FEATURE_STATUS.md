@@ -34,8 +34,8 @@ The database catalogue contains **66 instruments**. Catalogue presence is not pr
 
 | Market group | Registered | Current availability |
 |---|---:|---|
-| Forex | 16 | **[IN PROGRESS]** EURUSD and GBPUSD have stored candles; the remaining symbols have no candle rows in the audit. |
-| Precious metals | 5 | **[IN PROGRESS]** XAUUSD has stored candles; the other metals are registered only. |
+| Forex | 16 | **[IN PROGRESS]** EURUSD and GBPUSD have stored candles. Dynamic Biquote MT5 symbol discovery is deployed; additional pair coverage awaits its first successful scheduled sync. |
+| Precious metals | 5 | **[IN PROGRESS]** XAUUSD has stored candles. Dynamic Biquote coverage for other metals awaits its first successful scheduled sync. |
 | Crypto | 17 | **[IN PROGRESS]** All 17 registered symbols now have stored Binance Spot candles across six configured timeframes. |
 | Indices | 9 | **[REGISTERED ONLY]** No candle rows in the audit. |
 | Stocks | 10 | **[REGISTERED ONLY]** No candle rows in the audit. |
@@ -49,21 +49,22 @@ The database catalogue contains **66 instruments**. Catalogue presence is not pr
 - **Forex (2):** EURUSD, GBPUSD.
 - **Precious metals (1):** XAUUSD.
 
-The latest database audit found **20 instruments with stored candle rows** (17 Binance Spot crypto instruments plus EURUSD, GBPUSD and XAUUSD), **20 enabled provider mappings** and **30,242 final candle rows**. Binance Spot's scheduled ingestion completed for all 17 supported crypto symbols with no failures at 11:15 UTC. The Biquote FX/metal provider correctly reported market-closed at the same check. Stored rows do not by themselves prove live streaming quotes, complete history or executable prices. The app must show source, timestamp, timeframe freshness and provider health before describing a market as live.
+The latest database audit found **20 instruments with stored candle rows** (17 Binance Spot crypto instruments plus EURUSD, GBPUSD and XAUUSD), **20 enabled provider mappings** and **30,888 final candle rows**. Binance Spot's scheduled ingestion completed for all 17 supported crypto symbols with no failures at 11:45 UTC, and all 17 now have per-instrument health rows marked healthy. Biquote's first dynamic catalogue attempt returned no symbols because the query applied a weekend quote-recency filter; that filter has been removed and per-symbol quote validation is deployed in Edge Function version 11. Its next scheduled runtime test is pending. Stored rows do not by themselves prove live streaming quotes, complete history or executable prices. The app must show source, timestamp, timeframe freshness and provider health before describing a market as live.
 
 ### Market data components
 
 - Instrument registry and multi-market catalogue: **[AVAILABLE]**
 - Market Explorer category selection/search: **[AVAILABLE]**
-- Binance crypto candle ingestion: **[AVAILABLE]** scheduled ingestion verified for all 17 currently supported registered USDT Spot symbols across six timeframes; manual owner-triggered endpoint version 6 now uses the same exchangeInfo-driven coverage and is deployed.
+- Binance crypto candle ingestion: **[AVAILABLE]** scheduled ingestion verified for all 17 currently supported registered USDT Spot symbols across six timeframes; manual owner-triggered endpoint version 8 and scheduled per-instrument health reporting are deployed.
 - EURUSD/GBPUSD stored candle coverage: **[AWAITING VERIFICATION]** current provider freshness and sustained ingestion.
 - XAUUSD stored candle coverage: **[AWAITING VERIFICATION]** current provider freshness and sustained ingestion.
 - Binance Spot and USD-M perpetual order-flow snapshots: **[AVAILABLE]** as periodic REST snapshots, not a real-time WebSocket feed.
 - Broad multi-venue order flow: **[NOT AVAILABLE]**
-- Indices, stocks, energy and wider commodities live providers: **[NOT AVAILABLE]**
+- Biquote multi-market MT5 discovery/ingestion: **[AWAITING VERIFICATION]** dynamic catalogue mapping, quote-age validation, six-timeframe OHLC ingestion and per-instrument health are deployed; first successful sync is pending.
+- Indices, stocks, energy and wider commodities live providers: **[IN PROGRESS]** Biquote supports a wider catalogue, but registered symbols must be matched and validated before they can be shown as available.
 - All-market live streaming: **[NOT AVAILABLE]**
 - Multi-timeframe charts and OCL display: **[IN PROGRESS]** UI exists; Android rendering and data freshness still need verification.
-- Per-instrument/per-timeframe freshness classification: **[AWAITING VERIFICATION]** classifier and UI are committed; `get-market-overview` Edge Function version 20 is deployed with per-timeframe status. Authenticated endpoint behaviour and representative instrument states still require live integration tests.
+- Per-instrument/per-timeframe freshness classification: **[AWAITING VERIFICATION]** classifier and UI are committed; `get-market-overview` Edge Function version 22 reads the new `market_instrument_feed_health` table and exposes per-timeframe status. Authenticated endpoint behaviour and representative instrument states still require live integration tests.
 - Full Alchemist/MSNR interpretation: **[IN PROGRESS]** current OCL helper is an approximation, not a complete implementation of the full methodology.
 
 ### Market display rules
@@ -76,12 +77,12 @@ The latest database audit found **20 instruments with stored candle rows** (17 B
 
 ## 3. Fundamental news and event awareness
 
-- Official institutional/economic RSS ingestion (Federal Reserve, ECB, Bank of England, U.S. BLS and BEA): **[IN PROGRESS]** five public official feeds are deployed; the next scheduled run must verify the two new feeds and provider freshness.
-- GDELT ingestion: **[IN PROGRESS]** deployed with a one-hour cooldown; rate limits and malformed responses have occurred.
+- Official institutional/economic RSS ingestion (Federal Reserve, ECB, Bank of England, U.S. BLS and BEA): **[AVAILABLE]** five public official feeds returned 137 articles and inserted 52 new records at 11:30 UTC; the 11:45 check returned 137 with zero new records and healthy status.
+- GDELT ingestion: **[IN PROGRESS]** deployed with a one-hour cooldown; latest provider check returned HTTP 429 and remains offline.
 - News status endpoint: **[AVAILABLE]** distinguishes new news, no new news after a successful check, and provider-check failure.
 - In-app news status/provider timestamps: **[AVAILABLE]** in source; Android end-to-end verification pending.
 - Member news notifications: **[AWAITING VERIFICATION]** event creation and dispatch code deployed; real member-device receipt not confirmed.
-- Verified economic calendar with event times, impact and country: **[NOT AVAILABLE]**
+- Verified U.S. BLS economic release calendar: **[AVAILABLE]** 73 scheduled events imported successfully at 11:45 UTC with source timezone conversion and cancellation tracking. Event impact remains explicitly unrated; this is not a global calendar.
 - Official holiday calendar integration: **[NOT AVAILABLE]**
 - Broad licensed financial-news provider: **[NOT AVAILABLE]**
 - News-to-instrument impact mapping with cited evidence: **[IN PROGRESS]**
@@ -103,18 +104,18 @@ The latest database audit found **20 instruments with stored candle rows** (17 B
 | Education tutor | **[AWAITING VERIFICATION]** Deployed; member end-to-end test and full source-material grounding remain outstanding. |
 | Trade-journal reviewer | **[AWAITING VERIFICATION]** Deployed; real member journal review test remains outstanding. |
 | Member support assistant | **[IN PROGRESS]** Licence/support foundation exists; full workflow not verified. |
-| Eleven-agent autonomous research network | **[NOT AVAILABLE]** Planned architecture; not the same as the current three-stage research pipeline. |
+| Eleven-agent autonomous research network | **[IN PROGRESS]** Eleven unique specialist roles are implemented, deployed in worker version 15 and undergoing a live 11-agent runtime test. |
 
 ### Research pipeline audit
 
 - Research job queue and worker: **[AVAILABLE]** infrastructure deployed.
 - Real stored Binance order-flow test job: **[AVAILABLE]** one end-to-end run completed using OpenRouter `openrouter/free`; output remains a draft and its limited evidence scope is explicitly marked low quality.
-- Successful end-to-end AI research run: **[AVAILABLE]** one successful three-stage run; repeatability testing remains outstanding.
+- Successful end-to-end AI research run: **[AVAILABLE]** two successful three-stage OpenRouter runs confirm repeatability; an eleven-agent runtime test is now in progress.
 - Published research output from that test: **[NOT AVAILABLE]**; the successful output remains a private draft.
 - Autonomous trade-signal generation by AI: **[NOT AVAILABLE]** and prohibited by the product boundary.
 - Research must remain private/draft until evidence, citations, reviewer checks and publication permissions pass.
 
-**Current state:** The worker completed one three-stage run using OpenRouter `openrouter/free` (evidence extractor, adversarial reviewer and research synthesizer). The resulting draft contains 15 observations from a narrow Binance BTCUSDT aggregate-trade sample and is correctly rated low quality. It is not a trading signal or broad order-flow representation. Repeatability, broader evidence coverage and publication checks remain outstanding. The worker must continue to label weak evidence honestly.
+**Current state:** Two three-stage runs using OpenRouter `openrouter/free` completed successfully and produced private, low-quality drafts from narrow Binance BTCUSDT aggregate-trade samples. The deployed eleven-agent pipeline now adds data-quality, regime, price-structure, liquidity/order-flow, volatility, fundamental/news, cross-asset and risk-scenario specialists between extraction, adversarial review and synthesis. The live eleven-agent test is progressing through the stages; no result is published or treated as a signal.
 
 ## 5. Quantitative Lab and deterministic signals
 
@@ -167,7 +168,7 @@ Never place service-role keys, OpenAI API keys, broker secrets or other privileg
 - Expo Android/iOS codebase: **[AVAILABLE]** project foundation exists.
 - Desktop web export: **[AVAILABLE]** automated export check previously passed.
 - Windows/macOS packaged desktop application: **[IN PROGRESS]** packaging configuration exists; release verification remains.
-- Android APK artifact: **[AVAILABLE]**. GitHub Actions run `53271984756` built the installable preview APK successfully from commit `b849ed44`; the APK is published in the Northbridge Android GitHub Release. It predates the 2 January 2027 market-freshness changes, so a fresh APK is required before physical-device verification of the latest code. Physical-device installation and end-to-end verification remain **[NOT AVAILABLE]**.
+- Android APK artifact: **[IN PROGRESS]**. Previous preview build run `53290271731` completed successfully and includes the news calendar screen. A newer build run `53291533825` includes the owner-side manual news/calendar sync action and is still running. Physical-device installation and end-to-end verification remain **[NOT AVAILABLE]**.
 - APK installed/tested on physical Android: **[NOT AVAILABLE]**
 - Light/Dark/System theme across every screen: **[IN PROGRESS]** not verified end-to-end, including login, activation and admin.
 - Persisted theme preference: **[AWAITING VERIFICATION]**
@@ -198,14 +199,14 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 | P0 | Verify member login, licence activation and owner login on device | **[AWAITING VERIFICATION]** |
 | P0 | Complete real push notification test | **[AWAITING VERIFICATION]** |
 | P1 | Verify candle freshness/provider health for every displayed instrument | **[IN PROGRESS]** |
-| P1 | Connect/validate missing Forex, metals, indices, stocks and commodities providers | **[NOT AVAILABLE]** |
-| P1 | Add verified economic calendar and holiday provider | **[NOT AVAILABLE]** |
+| P1 | Validate expanded Biquote coverage across Forex, metals, indices, stocks and commodities | **[IN PROGRESS]** |
+| P1 | Extend the verified calendar beyond the U.S. BLS feed and add an official holiday provider | **[IN PROGRESS]** |
 | P1 | Complete theme persistence across every screen | **[IN PROGRESS]** |
 | P1 | Validate AI tutor and journal review with a real member session | **[AWAITING VERIFICATION]** |
 | P2 | Persistent Quant Lab reports and dataset lifecycle management | **[NOT AVAILABLE]** |
 | P2 | Broader licensed news and multi-venue order-flow sources | **[NOT AVAILABLE]** |
 | P2 | Full Alchemist/MSNR methodology implementation and validation | **[IN PROGRESS]** |
-| P2 | Eleven-agent architecture, after the current pipeline is reliable | **[NOT AVAILABLE]** |
+| P2 | Complete and repeatably validate the eleven-agent research pipeline | **[IN PROGRESS]** |
 | P3 | Broker linking and execution functionality | **[NOT AVAILABLE]**; requires separate approval, safeguards and testing. |
 
 ## 11. Audit and status-change rules
@@ -234,3 +235,13 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 
 - Supabase `ingest-binance-market-data` Edge Function version **6** deployed with dynamic all-supported-USDT-crypto ingestion; JWT verification remains enabled.
 - Supabase `ingest-official-news` version **5** and `scheduled-ingestion` version **15** deployed with the shared five-feed official RSS bundle; the scheduled-ingestion cron secret check remains in place and JWT verification remains disabled as required by its own authentication handler.
+
+
+- Supabase `scheduled-ingestion` Edge Function version **19** deployed with official RSS, BLS calendar ingestion and per-instrument Binance health. The 11:45 UTC run stored 73 BLS events and verified all 17 Binance Spot instruments healthy.
+- Supabase `market-news-status` version **6** deployed; it returns upcoming BLS events and reports the calendar as unavailable if the latest provider check fails.
+- Supabase `ingest-official-news` version **7** deployed. The owner-side manual action now syncs official RSS feeds and the BLS calendar; the owner check was corrected to match the actual `owner_admins` schema.
+- Supabase `ingest-oracle-market-data` version **11** deployed with dynamic Biquote catalogue discovery and per-symbol quote checks. Its 11:45 UTC run returned HTTP 500 because the previous `quotedWithinDays` filter produced an empty symbol list. That filter has been removed; the next scheduled run is pending.
+- Database migrations added `market_economic_events`, `market_calendar_sync_runs`, `market_instrument_feed_health` and the eleven-agent role constraint. These tables have RLS enabled and no direct `anon`/`authenticated` table grants.
+- Supabase `process-research-jobs` version **15** is deployed with eleven agent roles, OpenRouter model routing, prompt/schema-sensitive output hashes and empty-output sanitation. The first live eleven-agent job is progressing; runtime completion is not yet verified.
+- GitHub Actions run `53292898103` for the Biquote catalogue fix: **success**. TypeScript, Deno Edge Function checks, research-agent tests, backtest tests and desktop web export passed.
+- GitHub Actions Android preview build run `53291533825` remains in progress; a successful cloud build is not yet an installed-device test.
