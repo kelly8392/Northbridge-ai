@@ -46,6 +46,15 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
    await ctx.supabaseAdmin.from("audit_events").insert({event_type:"member_trade_journal_created",details:{device_id:access.deviceId,trade_id:trade.id,symbol,direction}});
    return reply({trade},201);
   }
+  if(action==="close"){
+   if(typeof body.trade_id!=="string")return reply({error:"Trade ID is required."},400);
+   const exit=Number(body.exit_price);
+   if(!Number.isFinite(exit)||exit<=0)return reply({error:"Enter a valid positive exit price."},400);
+   const {data:trade,error}=await ctx.supabaseAdmin.from("member_trade_journal").update({exit_price:exit,closed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",body.trade_id).eq("device_id",access.deviceId).is("exit_price",null).select("*").maybeSingle();
+   if(error)throw error;if(!trade)return reply({error:"Open trade not found. It may already be closed."},404);
+   await ctx.supabaseAdmin.from("audit_events").insert({event_type:"member_trade_journal_closed",details:{device_id:access.deviceId,trade_id:trade.id,exit_price:exit}});
+   return reply({trade});
+  }
   if(action==="delete"){
    if(typeof body.trade_id!=="string")return reply({error:"Trade ID is required."},400);
    const {data:trade,error}=await ctx.supabaseAdmin.from("member_trade_journal").delete().eq("id",body.trade_id).eq("device_id",access.deviceId).select("id").maybeSingle();
