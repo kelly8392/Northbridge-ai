@@ -86,3 +86,10 @@ The repository now includes a methodology-neutral research record contract and v
 Not yet established by those foundations: live provider ingestion, automatic full-Alchemist/MSNR detection, multi-agent orchestration, broad fundamental/news ingestion, cross-asset scanning, strategy optimisation, persisted research jobs or live execution.
 
 A screen or documented interface is not proof that its underlying capability is operational. Each capability must be implemented, tested and verified before it is presented as live.
+
+
+## AI model runtime
+
+The research worker, Education AI tutor and member journal AI review use Ollama's native `/api/chat` API with JSON-schema structured output. Configure `OLLAMA_BASE_URL` to a network-reachable HTTPS Ollama endpoint and `OLLAMA_MODEL` to a model installed on that server. `OLLAMA_API_KEY` is optional and is intended for an authenticated reverse proxy. A Supabase-hosted Edge Function cannot reach an Ollama process bound only to a user's device or to its own localhost. Keep the endpoint behind TLS and access controls. See [OLLAMA_SETUP.md](./OLLAMA_SETUP.md) for deployment requirements.
+
+AI output remains advisory research material. Market data ingestion, deterministic calculations, signal validation, risk controls and execution permissions remain independent of the model runtime.

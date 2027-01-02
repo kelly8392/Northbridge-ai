@@ -35,7 +35,7 @@ This note records verified repository, CI, Supabase and Vercel findings from the
 
 ### Research and AI
 - Research job/agent schema and the deployed worker and research Edge Functions exist.
-- The live project has no entries in Supabase Vault at audit time, so no OpenAI provider secret is configured there.
+- The live project has no entries in Supabase Vault at audit time, so no AI provider endpoint/credential is configured there.
 - There are no research-agent run records. A cancelled internal worker-claim validation job is not a completed research run.
 - A real source-grounded research job and its three-agent workflow remain unverified.
 
@@ -55,7 +55,7 @@ This note records verified repository, CI, Supabase and Vercel findings from the
 2. Add a secure, owner-authorized ingestion trigger or scheduler and run the Binance/GDELT ingestion once; verify stored rows and feed-health updates.
 3. Add persistent Quant Lab datasets and connect imported candles to the existing backtester and research job pipeline.
 4. Expand Order Flow only with clearly labelled venue-specific feeds; add streaming and historical depth only after their sequence and retention semantics are tested.
-5. Configure the OpenAI secret through the Supabase dashboard/secure secret manager, then run and validate a real research job with adversarial review and human approval.
+5. Configure the Ollama endpoint/model secrets through the Supabase dashboard/secure secret manager, then run and validate a real research job with adversarial review and human approval.
 6. Enable leaked-password protection, complete activation abuse controls and desktop session hardening, and run Android/desktop end-to-end tests.
 7. Verify the exact tested Vercel commit before any production promotion.
 
@@ -98,7 +98,7 @@ The following changes were made after the initial audit. They supersede the earl
 - Changes are collected in [Pull Request #3](https://github.com/kelly8392/Northbridge-ai/pull/3).
 - A clean mobile-check workflow run is still pending; earlier runs were cancelled while the branch was being updated, and one earlier run remained stuck in progress.
 - Vercel reported deployment rate-limited for 24 hours. No new production deployment or promotion was performed.
-- The OpenAI research secret is still not configured in Supabase Edge Function secrets. No real multi-agent research run has been completed.
+- The Ollama endpoint was not configured at the time of this audit. No real multi-agent research run had been completed.
 - The Windows desktop build fix still requires a fresh successful CI run and installer artifact.
 
 
@@ -135,7 +135,7 @@ Follow-up table counts:
 - No continuous WebSocket tick/order-book stream; the scheduled pipeline is a 15-minute REST snapshot.
 - Only BTCUSDT is enabled. Gold and Forex broker feeds, additional crypto symbols and additional venues are not connected.
 - The official RSS sources are institutional announcements, not a broad licensed financial-news service.
-- No model-provider secret has been configured and no real AI research-agent run has completed.
+- No Ollama endpoint has been configured and no real AI research-agent run has completed.
 - Quant Lab persistence is deployed, but no user dataset has yet been saved and reloaded end-to-end.
 - Physical Android/Windows device tests remain pending. Vercel was rate-limited for 24 hours and production was not promoted.
 

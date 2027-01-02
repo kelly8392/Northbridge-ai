@@ -37,7 +37,7 @@ This plan distinguishes implemented code from tested, operational services. A sc
 - [x] Human approval required; AI worker creates drafts only and cannot publish.
 - [x] Alchemist/MSNR remains one methodology, including annotated OCL, A/V, SBR/RBS and freshness fields.
 - [x] CSV OHLCV parser and deterministic backtest foundation with spread, slippage, commission and risk metrics.
-- [ ] Configure OpenAI API secret and process the first real, source-grounded Research job.
+- [ ] Configure the Ollama endpoint/model secrets and process the first real, source-grounded Research job.
 - [ ] Build specialist domain engines, out-of-sample/walk-forward testing and forecast/outcome scoring.
 - [ ] Validate the three-agent workflow with real datasets and adversarial test cases.
 

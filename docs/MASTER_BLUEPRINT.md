@@ -153,7 +153,7 @@ Client: Expo, React Native, TypeScript and Expo Router. Secure local session sto
 
 Backend: Supabase Postgres, Edge Functions for privileged APIs/provider adapters/orchestration/notifications, Cron for scheduled jobs, Storage for private assets when implemented. RLS on exposed schemas; least-privilege grants. SECURITY DEFINER functions are exceptional and tightly restricted.
 
-AI: OpenRouter is the selected gateway. The openrouter/free model is provider-dependent and not guaranteed. Store the key only as a Supabase secret. AI failure must not break deterministic app functions.
+AI: Ollama is the selected model runtime. Supabase Edge Functions call a network-reachable Ollama server through `OLLAMA_BASE_URL` and use `OLLAMA_MODEL` (default `qwen2.5:7b`). Keep the endpoint private behind HTTPS and access controls; optionally configure `OLLAMA_API_KEY` for an authenticated reverse proxy. AI failure must not break deterministic app functions.
 
 Source/deployment: GitHub is canonical source. Every change is committed. CI evidence is tied to exact commit. Supabase migrations and function deployments are documented and reproducible. Separate environments where available.
 
@@ -255,7 +255,7 @@ These are 2 January 2027 audit facts, not permanent guarantees:
 - Order-flow was periodic Binance Spot and USD-M perpetual REST snapshots, not multi-venue streaming.
 - RSS/GDELT ingestion existed but reliability/freshness needed testing.
 - No verified economic calendar or official holiday provider was connected.
-- One successful OpenRouter three-stage research run exists; it produced a low-quality private draft from a narrow BTCUSDT sample. Repeatability remains outstanding.
+- One successful previous-provider three-stage research run exists; it produced a low-quality private draft from a narrow BTCUSDT sample. Repeatability remains outstanding.
 - Deterministic backtest engine/tests exist; persistent reports and dataset lifecycle remain outstanding.
 - Signal validation exists; publication/member display need end-to-end verification.
 - Notification trigger permissions were hardened; no device token or confirmed handset delivery existed.

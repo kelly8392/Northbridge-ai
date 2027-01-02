@@ -79,8 +79,17 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       lessonContext = (courses ?? []).map((course: any) => ({ kind: "published_course_metadata", ...course }));
     }
 
-    const apiKey = Deno.env.get("OPENAI_API_KEY");
-    if (!apiKey) return reply({ error: "The Education AI tutor is not configured yet." }, 503);
+    const ollamaBaseUrl = (Deno.env.get("OLLAMA_BASE_URL") ?? "").trim();
+    if (!ollamaBaseUrl) return reply({ error: "The Education AI tutor is not configured yet. Set OLLAMA_BASE_URL to a reachable Ollama server." }, 503);
+    let parsedOllamaUrl: URL;
+    try { parsedOllamaUrl = new URL(ollamaBaseUrl); }
+    catch { return reply({ error: "The Ollama endpoint is not a valid URL." }, 503); }
+    if (!["https:", "http:"].includes(parsedOllamaUrl.protocol) || parsedOllamaUrl.username || parsedOllamaUrl.password
+      || (parsedOllamaUrl.protocol !== "https:" && !["localhost", "127.0.0.1", "::1"].includes(parsedOllamaUrl.hostname))) {
+      return reply({ error: "The Ollama endpoint must use HTTPS when remotely hosted and must not contain credentials." }, 503);
+    }
+    const ollamaApiKey = (Deno.env.get("OLLAMA_API_KEY") ?? "").trim();
+    const model = Deno.env.get("OLLAMA_MODEL") ?? "qwen2.5:7b";
     const system = [
       "You are the Northbridge Education Tutor.",
       "Teach clearly and patiently. Use structured explanations, examples, short recaps, and practical exercises.",
@@ -94,31 +103,28 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       "Keep answers concise but useful. Ask at most one clarifying question when truly necessary."
     ].join("\n");
 
-    const input = [
-      { role: "system", content: [{ type: "input_text", text: system }] },
-      ...history.map((item: any) => ({ role: item.role, content: [{ type: item.role === "assistant" ? "output_text" : "input_text", text: item.content }] })),
-      { role: "user", content: [{ type: "input_text", text: JSON.stringify({ question: message, published_education_context: lessonContext }) }] }
+    const ollamaEndpoint = ollamaBaseUrl.endsWith("/") ? ollamaBaseUrl.slice(0, -1) : ollamaBaseUrl;
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (ollamaApiKey) headers["Authorization"] = `Bearer ${ollamaApiKey}`;
+    const messages = [
+      { role: "system", content: system },
+      ...history.map((item: any) => ({ role: item.role, content: item.content })),
+      { role: "user", content: JSON.stringify({ question: message, published_education_context: lessonContext }) }
     ];
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch(ollamaEndpoint + "/api/chat", {
       method: "POST",
-      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "gpt-4.1-mini", input, max_output_tokens: 900 }),
+      headers,
+      signal: AbortSignal.timeout(90_000),
+      body: JSON.stringify({ model, messages, stream: false, options: { num_predict: 900, temperature: 0.3 } }),
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-      console.error("Education tutor OpenAI request failed", response.status, result?.error?.code ?? "unknown");
+      console.error("Education tutor Ollama request failed", response.status);
       return reply({ error: "The Education AI tutor could not answer right now. Please try again." }, 502);
     }
-    const answer = typeof result.output_text === "string"
-      ? result.output_text.trim()
-      : Array.isArray(result.output)
-        ? result.output.filter((item: any) => item.type === "message")
-          .flatMap((item: any) => item.content ?? [])
-          .filter((part: any) => part.type === "output_text" && typeof part.text === "string")
-          .map((part: any) => part.text).join("\n").trim()
-        : "";
+    const answer = typeof result?.message?.content === "string" ? result.message.content.trim() : "";
     if (!answer) return reply({ error: "The Education AI tutor returned an empty answer. Please try again." }, 502);
-    return reply({ answer, model: "gpt-4.1-mini", context_items: lessonContext.length });
+    return reply({ answer, model, context_items: lessonContext.length });
   } catch (error) {
     console.error("Education tutor error", error);
     return reply({ error: "The Education AI tutor could not complete this request." }, 500);

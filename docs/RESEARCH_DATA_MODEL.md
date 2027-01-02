@@ -76,7 +76,7 @@ The `research_jobs` table now includes attempt counters, maximum attempts, prior
 ### `process-research-jobs` (JWT required)
 
 - Owner allowlist is checked before processing.
-- Checks for `OPENAI_API_KEY` before claiming a job, so missing configuration does not consume an attempt.
+- Checks for `OLLAMA_BASE_URL` before claiming a job, so missing configuration does not consume an attempt.
 - Supports `generate_research_draft` jobs with 1–20 HTTPS source excerpts and a 40,000-character aggregate excerpt limit.
 - Uses the selected, versioned methodology and structured JSON output.
 - Validates all evidence source keys against the supplied source list.
@@ -84,11 +84,11 @@ The `research_jobs` table now includes attempt counters, maximum attempts, prior
 - Failures are retried with bounded exponential backoff; after the configured attempt limit, the job becomes failed.
 - The owner Admin workspace can queue a job and manually process the next job. A scheduled trigger is not yet configured.
 
-Required Supabase Edge Function secrets for generation: `OPENAI_API_KEY`; optional `RESEARCH_MODEL` selects the model (default `gpt-4.1-mini`). Do not put these values in client code or GitHub source.
+Required Supabase Edge Function secret for generation: `OLLAMA_BASE_URL`, set to a reachable HTTPS Ollama endpoint. Optional `OLLAMA_MODEL` selects an installed model (default `qwen2.5:7b`); optional `OLLAMA_API_KEY` supplies a bearer token for an authenticated reverse proxy. Do not put these values in client code or GitHub source.
 
 ## Current operational limits
 
-- No Research jobs have been processed yet; the provider key is not configured.
+- The Ollama endpoint is not yet configured in the deployed environment, so the new integration has not been verified end to end.
 - Source excerpts are currently supplied by an owner. Automated web/news ingestion and specialist research agents remain future work.
 - Owner approval remains a separate human action; the worker cannot publish its own output.
 
@@ -103,4 +103,4 @@ Each `generate_research_draft` job runs three sequential, auditable agents:
 
 Outputs are stored in `research_agent_runs` with model, input hash, status, output and error details. Completed stages are reused on retry when the model is unchanged, avoiding unnecessary repeat calls. The final record combines source-linked evidence from the extractor and counter-evidence from the reviewer. The worker creates drafts only; an owner must review and publish.
 
-The default model is `gpt-4.1-mini`. Three model calls are made per new Research job. Configure `OPENAI_API_KEY` as a Supabase Edge Function secret; do not store it in the app, GitHub source or chat. No real Research job has yet completed because the provider secret and first live run remain pending.
+The default model is `qwen2.5:7b`. The current worker orchestrates eleven research-agent roles using Ollama's native `/api/chat` endpoint and JSON-schema structured output. Configure `OLLAMA_BASE_URL` and `OLLAMA_MODEL` as Supabase Edge Function secrets; optionally configure `OLLAMA_API_KEY` when the endpoint is protected by an authenticated reverse proxy. Do not store endpoint credentials in the app, GitHub source or chat. The new Ollama integration still requires deployment and a complete live eleven-agent validation run.
