@@ -22,6 +22,7 @@ export type MarketInstrument = {
   id: string;
   symbol: string;
   asset_class: string;
+  market_group: string;
   base_asset: string | null;
   quote_asset: string | null;
   market_status: "live" | "market_closed" | "delayed" | "degraded" | "feed_error" | "awaiting_data" | "provider_not_configured";
