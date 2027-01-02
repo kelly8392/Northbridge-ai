@@ -36,7 +36,7 @@ The database catalogue contains **66 instruments**. Catalogue presence is not pr
 |---|---:|---|
 | Forex | 16 | **[IN PROGRESS]** EURUSD and GBPUSD have stored candles; the remaining symbols have no candle rows in the audit. |
 | Precious metals | 5 | **[IN PROGRESS]** XAUUSD has stored candles; the other metals are registered only. |
-| Crypto | 17 | **[IN PROGRESS]** 16 symbols have stored candles; TONUSDT has none in the audit. |
+| Crypto | 17 | **[IN PROGRESS]** All 17 registered symbols now have stored Binance Spot candles across six configured timeframes. |
 | Indices | 9 | **[REGISTERED ONLY]** No candle rows in the audit. |
 | Stocks | 10 | **[REGISTERED ONLY]** No candle rows in the audit. |
 | Energy and commodities | 9 | **[REGISTERED ONLY]** No candle rows in the audit. |
@@ -44,12 +44,12 @@ The database catalogue contains **66 instruments**. Catalogue presence is not pr
 
 ### Symbols with candle rows in the database audit
 
-- **Crypto (16 with stored candles):** ADAUSDT, AVAXUSDT, BCHUSDT, BNBUSDT, BTCUSDT, DASHUSDT, DOGEUSDT, DOTUSDT, ETHUSDT, HYPEUSDT, LINKUSDT, LTCUSDT, SOLUSDT, SUIUSDT, TRXUSDT, XRPUSDT.
-- **New mapping:** GRAMUSDT is now mapped to Binance Spot following Binance's 2026 TON-to-GRAM rebrand; initial candle ingestion is pending.
+- **Crypto (17 with stored candles):** ADAUSDT, AVAXUSDT, BCHUSDT, BNBUSDT, BTCUSDT, DASHUSDT, DOGEUSDT, DOTUSDT, ETHUSDT, GRAMUSDT, HYPEUSDT, LINKUSDT, LTCUSDT, SOLUSDT, SUIUSDT, TRXUSDT, XRPUSDT.
+- **GRAMUSDT:** 600 stored candles across 1m, 5m, 15m, 1h, 4h and 1d; latest candle open at 11:15 UTC on 2 January 2027.
 - **Forex (2):** EURUSD, GBPUSD.
 - **Precious metals (1):** XAUUSD.
 
-The audit found candle rows for 19 instruments. A further GRAMUSDT instrument/provider mapping has since been added, bringing enabled mappings to 20 instruments; its first stored candle has not yet been verified. Stored rows do not by themselves prove fresh quotes, complete history, all timeframes or executable prices. The app must show source, timestamp, freshness and health before describing a market as live.
+The latest database audit found **20 instruments with stored candle rows** (17 Binance Spot crypto instruments plus EURUSD, GBPUSD and XAUUSD), **20 enabled provider mappings** and **30,242 final candle rows**. Binance Spot's scheduled ingestion completed for all 17 supported crypto symbols with no failures at 11:15 UTC. The Biquote FX/metal provider correctly reported market-closed at the same check. Stored rows do not by themselves prove live streaming quotes, complete history or executable prices. The app must show source, timestamp, timeframe freshness and provider health before describing a market as live.
 
 ### Market data components
 
@@ -228,4 +228,5 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 - Deployment verification confirms version 21 and the expected helper imports/logic are stored by Supabase. Authenticated endpoint integration, device-session cases and live market-state validation remain outstanding; deployment alone is not a passing end-to-end test.
 - GitHub Actions run `53288702419` for commit `8ee6c07138d7a1eecc682c26b8cd94a59b0ba4a8`: **success**. TypeScript check, all `lib/*.test.mjs` engine tests (including market freshness) and desktop web export passed.
 
-- Database migration `20270102111003_replace_delisted_ton_spot_symbol_with_gram` applied and committed to the repository. Verification confirms the instrument and enabled Binance Spot mapping now use `GRAMUSDT`; first candle ingestion remains to be observed.
+- Database migration `20270102111003_replace_delisted_ton_spot_symbol_with_gram` applied and committed to the repository. Verification confirms the instrument and enabled Binance Spot mapping now use `GRAMUSDT`; scheduled ingestion subsequently stored 600 candles across all six configured timeframes.
+- Scheduled Binance ingestion at 11:15 UTC reported 17 supported crypto instruments, 10,200 candles ingested, and zero failures. Database verification then found 20 mapped instruments with stored candles and 30,242 final candle rows in total.
