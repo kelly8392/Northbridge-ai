@@ -24,7 +24,7 @@ jobs:
       - name: Install project dependencies
         run: npm install --no-audit --no-fund
       - name: List recent Android builds with metadata
-        run: eas build:list --platform android --limit 10 --json > builds.json
+        run: eas build:list --platform android --limit 15 --json > builds.json
       - name: Summarise recent Android build status
         run: |
           node -e 'const x=JSON.parse(require("fs").readFileSync("builds.json","utf8"));const rows=Array.isArray(x)?x:(x.builds||[]);console.log(JSON.stringify(rows.map(b=>({id:b.id,status:b.status,createdAt:b.createdAt,completedAt:b.completedAt,profile:b.buildProfile,gitCommitHash:b.gitCommitHash,applicationArchiveUrl:b.artifacts?.applicationArchiveUrl})),null,2));'
