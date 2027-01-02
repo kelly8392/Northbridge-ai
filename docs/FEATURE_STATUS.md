@@ -1,6 +1,6 @@
 # Northbridge AI — Blueprint & Feature Availability Register
 
-**Last audited:** 2 January 2027  
+**Last audited:** 2 January 2027 (latest CI and deployment audit)  
 **Repository:** https://github.com/kelly8392/Northbridge-ai  
 **Purpose:** Source of truth for what exists, what is connected, what has passed a real test, and what remains planned.
 
@@ -62,6 +62,7 @@ The audit found candle rows for 19 instruments. This confirms stored records, no
 - Indices, stocks, energy and wider commodities live providers: **[NOT AVAILABLE]**
 - All-market live streaming: **[NOT AVAILABLE]**
 - Multi-timeframe charts and OCL display: **[IN PROGRESS]** UI exists; Android rendering and data freshness still need verification.
+- Per-instrument/per-timeframe freshness classification: **[AWAITING VERIFICATION]** classifier and UI are committed; `get-market-overview` Edge Function version 20 is deployed with per-timeframe status. Authenticated endpoint behaviour and representative instrument states still require live integration tests.
 - Full Alchemist/MSNR interpretation: **[IN PROGRESS]** current OCL helper is an approximation, not a complete implementation of the full methodology.
 
 ### Market display rules
@@ -165,7 +166,7 @@ Never place service-role keys, OpenAI API keys, broker secrets or other privileg
 - Expo Android/iOS codebase: **[AVAILABLE]** project foundation exists.
 - Desktop web export: **[AVAILABLE]** automated export check previously passed.
 - Windows/macOS packaged desktop application: **[IN PROGRESS]** packaging configuration exists; release verification remains.
-- Latest Android APK cloud build: **[IN PROGRESS]** GitHub Actions run 53271984756 had completed setup, dependency installation, TypeScript, engine tests, web export and Expo Doctor; EAS Android build was still running at audit time.
+- Latest recorded Android APK cloud build: **[AVAILABLE]** GitHub Actions run 53271984874 completed successfully; physical-device installation and end-to-end verification remain **[NOT AVAILABLE]**.
 - APK installed/tested on physical Android: **[NOT AVAILABLE]**
 - Light/Dark/System theme across every screen: **[IN PROGRESS]** not verified end-to-end, including login, activation and admin.
 - Persisted theme preference: **[AWAITING VERIFICATION]**
@@ -215,3 +216,12 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 - An Expo push ticket is not evidence of handset delivery.
 - A queued research job is not evidence of a successful AI run.
 - Re-audit after material deployments and at least once per release.
+
+
+## 12. Latest execution evidence (2 January 2027)
+
+- GitHub Actions run `53284036418` for commit `0757f07fad94dc69b6d1b419b10ddee976aec746`: **success**. TypeScript check, backtest engine tests and desktop web export all completed successfully.
+- GitHub Actions run `53284022102` for commit `5a9c0e324f842237b4271333c06ef47690fe9568`: **success**.
+- Supabase `get-market-overview` Edge Function: deployed version **20**. The deployed bundle contains the shared per-instrument freshness classifier and per-timeframe response status.
+- Supabase security audit still reports leaked-password protection disabled. This is an owner-controlled Auth setting and remains a release warning. RLS-enabled tables with no policies require table-by-table review; no blanket policies were added because that could expose private data.
+- Deployment verification confirms the new bundle is stored by Supabase. Authenticated endpoint integration, device-session cases and live market-state validation remain outstanding; deployment alone is not a passing end-to-end test.
