@@ -77,6 +77,7 @@ export function parseBlsCalendarIcs(raw: string, nowMs = Date.now()) {
         const uid = propertyValue(current, "UID");
         const description = propertyValue(current, "DESCRIPTION");
         const url = propertyValue(current, "URL");
+        const status = propertyValue(current, "STATUS");
         if (summary && start) {
           const parsed = parseIcsStart(start);
           const scheduledMs = Date.parse(parsed.scheduledAt);
@@ -96,6 +97,7 @@ export function parseBlsCalendarIcs(raw: string, nowMs = Date.now()) {
               currency: ["USD"],
               event_type: "economic_release",
               importance: "unrated",
+              is_cancelled: status?.value.toUpperCase() === "CANCELLED",
               source_url: sourceUrl.startsWith("https://") ? sourceUrl : BLS_SCHEDULE_URL,
               description: description ? decodeIcsText(description.value).slice(0, 2000) : null,
             });
@@ -128,6 +130,12 @@ export async function syncBlsEconomicCalendar(ctx: any) {
     const raw = await response.text();
     const events = parseBlsCalendarIcs(raw);
     if (!events.length) throw new Error("BLS calendar returned no upcoming events in the supported window.");
+    const now = new Date().toISOString();
+    const horizon = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString();
+    const { error: cancelError } = await ctx.supabaseAdmin.from("market_economic_events")
+      .update({ is_cancelled: true, updated_at: now })
+      .eq("provider_key", "bls-calendar").gte("scheduled_at", now).lte("scheduled_at", horizon);
+    if (cancelError) throw cancelError;
     let upserted = 0;
     for (let offset = 0; offset < events.length; offset += 100) {
       const { error } = await ctx.supabaseAdmin.from("market_economic_events")
