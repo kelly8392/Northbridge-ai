@@ -28,6 +28,7 @@ export type MarketInstrument = {
   latest_1h: MarketCandle | null;
   latest_timeframes: Record<string, MarketCandle | null>;
   timeframe_metrics: Record<string, MarketTimeframeMetric | null>;
+  chart_candles: Record<string, MarketCandle[]>;
 };
 
 export type MarketResearchOutput = {
