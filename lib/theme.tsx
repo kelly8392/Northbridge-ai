@@ -8,7 +8,7 @@ const KEY="northbridge_theme_mode";
 export function ThemeProvider({children}:{children:React.ReactNode}){
  const system=useColorScheme(),[mode,setModeState]=useState<ThemeMode>("system");
  useEffect(()=>{let live=true;SecureStore.getItemAsync(KEY).then(value=>{if(live&&["light","dark","system"].includes(value??""))setModeState(value as ThemeMode);}).catch(()=>{});return()=>{live=false;};},[]);
- useEffect(()=>{Appearance.setColorScheme(mode==="system"?null:mode);SecureStore.setItemAsync(KEY,mode).catch(()=>{});},[mode]);
+ useEffect(()=>{Appearance.setColorScheme(mode==="system"?"unspecified":mode);SecureStore.setItemAsync(KEY,mode).catch(()=>{});},[mode]);
  const value=useMemo(()=>({mode,isDark:mode==="dark"||(mode==="system"&&system==="dark"),setMode:setModeState}),[mode,system]);
  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
