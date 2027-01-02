@@ -8,6 +8,17 @@ function price(value: number | string) {
   return Number(value).toLocaleString(undefined, { maximumFractionDigits: 8 });
 }
 
+type OclLevel={kind:"A-shaped resistance"|"V-shaped support";firstClose:number;secondOpen:number;time:string};
+function findOclLevels(candles:MarketCandle[]):OclLevel[]{
+ const rows=candles.slice(0,48).reverse(),levels:OclLevel[]=[];
+ for(let i=1;i<rows.length;i++){
+  const first=rows[i-1],second=rows[i],firstOpen=Number(first.open),firstClose=Number(first.close),secondOpen=Number(second.open),secondClose=Number(second.close);
+  if(firstClose>firstOpen&&secondClose<secondOpen)levels.push({kind:"A-shaped resistance",firstClose,secondOpen,time:second.candle_open});
+  else if(firstClose<firstOpen&&secondClose>secondOpen)levels.push({kind:"V-shaped support",firstClose,secondOpen,time:second.candle_open});
+ }
+ return levels.slice(-6);
+}
+
 function CandlestickChart({ candles }: { candles: MarketCandle[] }) {
   const rows = candles.slice(0, 48).reverse();
   if (!rows.length) return <Text style={s.note}>No validated candles for this instrument and timeframe yet.</Text>;
@@ -15,6 +26,7 @@ function CandlestickChart({ candles }: { candles: MarketCandle[] }) {
   const low = Math.min(...rows.map(c => Number(c.low)));
   const span = Math.max(high - low, Number.EPSILON);
   const height = 150;
+  const oclLevels = findOclLevels(rows);
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View style={s.chartPlot}>
@@ -66,6 +78,7 @@ export default function IntelligenceScreen() {
   const marketLabels: Record<string, string> = { forex: "Forex", crypto: "Crypto", precious_metals: "Precious Metals", energy_commodities: "Energy & Commodities", commodity: "Commodities", commodities: "Commodities", index: "Indices", indices: "Indices", stock: "Stocks", stocks: "Stocks", other: "Other" };
   const activeChartInstrument = (data?.instruments ?? []).find(item => item.symbol === selectedInstrument) ?? data?.instruments?.[0] ?? null;
   const activeChartCandles = activeChartInstrument?.chart_candles?.[selectedTimeframe] ?? [];
+  const activeOclLevels = findOclLevels(activeChartCandles);
 
   const filteredInstruments = (data?.instruments ?? []).filter(item =>
     (selectedMarket === "all" || (item.market_group ?? item.asset_class).toLowerCase() === selectedMarket) &&
