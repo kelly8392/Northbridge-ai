@@ -24,6 +24,14 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: TypeScript check
         run: npm run typecheck
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check deployed Edge Function sources
+        run: deno check supabase/functions/get-market-overview/index.ts supabase/functions/ingest-binance-market-data/index.ts supabase/functions/scheduled-ingestion/index.ts
       - name: Backtest engine tests
         run: npm run test:engines
       - name: Export desktop web build
