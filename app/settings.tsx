@@ -3,7 +3,7 @@ import {useRouter} from "expo-router";
 import {clearStoredSession} from "../lib/activation";
 import {ownerSignOut} from "../lib/owner";
 import {useAppTheme,ThemeMode} from "../lib/theme";
-export default function SettingsScreen(){const router=useRouter(),{mode,isDark,setMode}=useAppTheme();async function signOut(){await Promise.all([clearStoredSession(),ownerSignOut()]);router.replace("/");}
+export default function SettingsScreen(){const router=useRouter(),{mode,isDark,setMode}=useAppTheme();async function signOut(){await Promise.allSettled([clearStoredSession(),ownerSignOut()]);router.replace("/");}
  return <ScrollView style={[s.screen,isDark&&s.darkScreen]} contentContainerStyle={s.content}>
   <Pressable onPress={()=>router.back()}><Text style={s.back}>‹ DASHBOARD</Text></Pressable>
   <Text style={[s.eyebrow,isDark&&s.darkMuted]}>NORTHBRIDGE · PREFERENCES</Text><Text style={[s.title,isDark&&s.darkText]}>Settings</Text>
