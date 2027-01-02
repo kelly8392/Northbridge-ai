@@ -67,6 +67,9 @@ async function syncMarketData(ctx:any){
 }
 
 async function syncGdeltNews(ctx:any){
+ const {data:lastRun,error:lastRunError}=await ctx.supabaseAdmin.from("market_news_ingestion_runs").select("started_at,status").eq("provider_key","gdelt-doc-2").order("started_at",{ascending:false}).limit(1).maybeSingle();
+ if(lastRunError)throw lastRunError;
+ if(lastRun&&Date.now()-Date.parse(lastRun.started_at)<60*60*1000)return {provider:"GDELT DOC 2.0",status:"deferred",reason:"Rate-limit protection: next scheduled check is delayed to one hour after the previous attempt.",last_attempt_at:lastRun.started_at};
  const {data:run,error:runError}=await ctx.supabaseAdmin.from("market_news_ingestion_runs").insert({provider_key:"gdelt-doc-2",status:"offline"}).select("id").single();
  if(runError)throw runError;
  const runId=run.id,failed:string[]=[],all:any[]=[];
@@ -155,7 +158,7 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
   const failed=[market,orderFlow,news,gdelt].filter(x=>x.status==="rejected").length;
   const componentsHealthy=market.status==="fulfilled"&&market.value.status==="healthy"
     &&orderFlow.status==="fulfilled"&&orderFlow.value.every((item:any)=>item.status==="healthy")
-    &&news.status==="fulfilled"&&news.value.status==="healthy"&&gdelt.status==="fulfilled"&&gdelt.value.status==="healthy";
+    &&news.status==="fulfilled"&&news.value.status==="healthy"&&gdelt.status==="fulfilled"&&["healthy","deferred"].includes(gdelt.value.status);
   return reply({status:componentsHealthy?"healthy":"degraded",completed_at:new Date().toISOString(),results},failed===3?502:200);
  }catch(error){console.error("scheduled ingestion error",error);return reply({error:"Scheduled ingestion failed."},500);}
 }));
