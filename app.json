@@ -5,7 +5,7 @@
     "owner": "corporals-team",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "scheme": "northbridge",
     "plugins": ["expo-router"],
     "android": {
