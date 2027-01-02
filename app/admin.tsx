@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, StyleSheet } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "../lib/theme-ui";
 import { useRouter } from "expo-router";
 import { ownerRequest } from "../lib/owner";
 import { validateSignalDraft } from "../lib/signal-risk";
