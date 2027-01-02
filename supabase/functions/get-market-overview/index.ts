@@ -72,10 +72,20 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       if(error)throw error;
       candles=data??[];
     }
-    const timeframeMetrics=buildTimeframeMetrics(candles,20);
     const sourceById=new Map(enrichedSources.map((source:any)=>[source.id,source]));
+    const mappedSourceIdsByInstrument = new Map<string, Set<string>>();
+    for (const mapping of providerSymbols ?? []) {
+      const source:any = sourceById.get(mapping.source_id);
+      if (!source?.is_enabled) continue;
+      const ids = mappedSourceIdsByInstrument.get(mapping.instrument_id) ?? new Set<string>();
+      ids.add(mapping.source_id);
+      mappedSourceIdsByInstrument.set(mapping.instrument_id, ids);
+    }
+    // Ignore candles from providers no longer mapped to the instrument.
+    const mappedCandles = candles.filter((candle:any) => mappedSourceIdsByInstrument.get(candle.instrument_id)?.has(candle.source_id));
+    const timeframeMetrics=buildTimeframeMetrics(mappedCandles,20);
     const latestByInstrumentTimeframe=new Map<string,Record<string,unknown>>();
-    for(const candle of candles){
+    for(const candle of mappedCandles){
       const key=candle.instrument_id+"|"+candle.timeframe;
       if(candle.is_final && !latestByInstrumentTimeframe.has(key)){
         const source:any=sourceById.get(candle.source_id);
@@ -83,7 +93,7 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       }
     }
     const candlesByInstrumentTimeframe = new Map<string,Record<string,unknown>[]>();
-    for (const candle of candles) {
+    for (const candle of mappedCandles) {
       if (!candle.is_final) continue;
       const key = candle.instrument_id + "|" + candle.timeframe;
       const rows = candlesByInstrumentTimeframe.get(key) ?? [];
