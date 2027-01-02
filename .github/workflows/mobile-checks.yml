@@ -31,7 +31,7 @@ jobs:
           deno-version: v2.x
 
       - name: Check deployed Edge Function sources
-        run: deno check supabase/functions/get-market-overview/index.ts supabase/functions/ingest-binance-market-data/index.ts supabase/functions/scheduled-ingestion/index.ts supabase/functions/market-news-status/index.ts supabase/functions/ingest-official-news/index.ts supabase/functions/_shared/economic-calendar.ts supabase/functions/process-research-jobs/index.ts supabase/functions/_shared/research-agent-plan.ts
+        run: deno check supabase/functions/get-market-overview/index.ts supabase/functions/ingest-binance-market-data/index.ts supabase/functions/scheduled-ingestion/index.ts supabase/functions/market-news-status/index.ts supabase/functions/ingest-official-news/index.ts supabase/functions/ingest-oracle-market-data/index.ts supabase/functions/_shared/economic-calendar.ts supabase/functions/process-research-jobs/index.ts supabase/functions/_shared/research-agent-plan.ts
       - name: Backtest engine tests
         run: npm run test:engines
       - name: Export desktop web build
