@@ -61,13 +61,13 @@ export default function IntelligenceScreen() {
 
   useEffect(() => { load(); }, [load]);
 
-  const marketCategories = Array.from(new Set((data?.instruments ?? []).map(item => item.asset_class.toLowerCase()))).sort();
+  const marketCategories = Array.from(new Set((data?.instruments ?? []).map(item => (item.market_group ?? item.asset_class).toLowerCase()))).sort();
   const marketLabels: Record<string, string> = { forex: "Forex", crypto: "Crypto", commodity: "Commodities", commodities: "Commodities", index: "Indices", indices: "Indices", stock: "Stocks", stocks: "Stocks" };
   const activeChartInstrument = (data?.instruments ?? []).find(item => item.symbol === selectedInstrument) ?? data?.instruments?.[0] ?? null;
   const activeChartCandles = activeChartInstrument?.chart_candles?.[selectedTimeframe] ?? [];
 
   const filteredInstruments = (data?.instruments ?? []).filter(item =>
-    (selectedMarket === "all" || item.asset_class.toLowerCase() === selectedMarket) &&
+    (selectedMarket === "all" || (item.market_group ?? item.asset_class).toLowerCase() === selectedMarket) &&
     (!marketSearch.trim() || item.symbol.toLowerCase().includes(marketSearch.trim().toLowerCase()) ||
       (item.base_asset ?? "").toLowerCase().includes(marketSearch.trim().toLowerCase()) ||
       (item.quote_asset ?? "").toLowerCase().includes(marketSearch.trim().toLowerCase()))
@@ -176,7 +176,7 @@ export default function IntelligenceScreen() {
         <Pressable key={instrument.id} onPress={() => setSelectedInstrument(instrument.symbol)} style={[s.card, selectedInstrument === instrument.symbol && s.selectedMarketCard]}>
           <View style={s.row}>
             <Text style={s.symbol}>{instrument.symbol}</Text>
-            <Text style={s.asset}>{instrument.asset_class.toUpperCase()}</Text>
+            <Text style={s.asset}>{(marketLabels[instrument.market_group] ?? instrument.market_group ?? instrument.asset_class).toUpperCase()}</Text>
           </View>
           <Text style={[s.marketStatus, instrument.market_status === "live" ? s.live : instrument.market_status === "market_closed" ? s.closed : instrument.market_status === "feed_error" ? s.feedError : s.delayed]}>{instrument.market_status === "live" ? "● LIVE" : instrument.market_status === "market_closed" ? "◷ MARKET CLOSED" : instrument.market_status === "delayed" ? "◷ DELAYED" : instrument.market_status === "feed_error" ? "⚠ FEED ERROR" : instrument.market_status === "provider_not_configured" ? "PROVIDER NOT CONFIGURED" : instrument.market_status === "awaiting_data" ? "AWAITING DATA" : "DATA DEGRADED"}</Text>
           {instrument.latest_1h ? (
