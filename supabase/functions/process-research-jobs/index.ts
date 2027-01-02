@@ -39,6 +39,7 @@ const specialistSchema={type:"object",additionalProperties:false,required:["obse
  observations:{type:"array",items:evidenceSchema},gaps:{type:"array",items:{type:"string"}},caveats:{type:"array",items:{type:"string"}}
 }};
 async function hashText(value:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+const cleanTextList=(value:any,max=20)=>Array.isArray(value)?value.map((item:any)=>String(item??"").trim()).filter((item:string)=>item.length>0).slice(0,max):[];
 async function runResearchAgent(ctx:any,jobId:string,agentName:string,model:string,apiKey:string,systemPrompt:string,input:unknown,formatSchema:any){
  const inputText=JSON.stringify(input),inputHash=await hashText(JSON.stringify({input,systemPrompt,formatSchema})),now=new Date().toISOString();
  const {data:existing,error:existingError}=await ctx.supabaseAdmin.from("research_agent_runs").select("id,status,model,output,input_hash").eq("job_id",jobId).eq("agent_name",agentName).maybeSingle();
