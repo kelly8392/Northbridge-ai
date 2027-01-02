@@ -70,8 +70,12 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
         if (devicesError) throw devicesError;
         const ids = (devices ?? []).map((device: { id: string }) => device.id);
         if (ids.length) {
+          const revokedAt = new Date().toISOString();
+          const { error: deviceRevokeError } = await ctx.supabaseAdmin.from("license_devices")
+            .update({ revoked_at: revokedAt }).in("id", ids).is("revoked_at", null);
+          if (deviceRevokeError) throw deviceRevokeError;
           const { error: sessionsError } = await ctx.supabaseAdmin.from("device_sessions")
-            .update({ revoked_at: new Date().toISOString() }).in("device_id", ids).is("revoked_at", null);
+            .update({ revoked_at: revokedAt }).in("device_id", ids).is("revoked_at", null);
           if (sessionsError) throw sessionsError;
         }
       }
