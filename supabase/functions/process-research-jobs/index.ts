@@ -78,7 +78,8 @@ async function runResearchAgent(ctx:any,jobId:string,agentName:string,model:stri
   const maxOutputTokens=agentName==="evidence_extractor"?2500:agentName==="adversarial_reviewer"?2000:agentName==="research_synthesizer"?1500:1600;
   const headers:Record<string,string>={"Content-Type":"application/json"};
   if(ollamaApiKey)headers["Authorization"]="Bearer "+ollamaApiKey;
-  const response=await fetch(ollamaBaseUrl.replace(/\\/+$/,"")+"/api/chat",{method:"POST",headers,signal:AbortSignal.timeout(110_000),body:JSON.stringify({
+  const ollamaEndpoint=ollamaBaseUrl.endsWith("/")?ollamaBaseUrl.slice(0,-1):ollamaBaseUrl;
+  const response=await fetch(ollamaEndpoint+"/api/chat",{method:"POST",headers,signal:AbortSignal.timeout(110_000),body:JSON.stringify({
    model,messages:[{role:"system",content:systemPrompt},{role:"user",content:inputText}],
    stream:false,format:formatSchema,options:{num_predict:maxOutputTokens,temperature:0.1}
   })});
