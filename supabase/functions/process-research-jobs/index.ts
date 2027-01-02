@@ -42,20 +42,20 @@ function parseModelJson(text: string): any {
 }
 const evidenceSchema = {type:"object",additionalProperties:false,required:["id","kind","statement","sourceIds"],properties:{
   id:{type:"string"},kind:{type:"string",enum:["verified_fact","observation","interpretation","hypothesis","test_result"]},
-  statement:{type:"string",maxLength:350},sourceIds:{type:"array",items:{type:"string"},maxItems:2}
+  statement:{type:"string",maxLength:250},sourceIds:{type:"array",items:{type:"string"},maxItems:2}
 }};
 const extractionSchema={type:"object",additionalProperties:false,required:["facts","source_coverage","gaps"],properties:{
- facts:{type:"array",items:evidenceSchema,maxItems:20},source_coverage:{type:"array",items:{type:"string",maxLength:250},maxItems:10},gaps:{type:"array",items:{type:"string",maxLength:300},maxItems:10}
+ facts:{type:"array",items:evidenceSchema,maxItems:8},source_coverage:{type:"array",items:{type:"string",maxLength:180},maxItems:4},gaps:{type:"array",items:{type:"string",maxLength:220},maxItems:6}
 }};
 const challengeSchema={type:"object",additionalProperties:false,required:["counter_evidence","uncertainty","limitations","invalidation_conditions"],properties:{
- counter_evidence:{type:"array",items:evidenceSchema,maxItems:5},uncertainty:{type:"array",items:{type:"string",maxLength:300},maxItems:10},
- limitations:{type:"array",items:{type:"string",maxLength:300},maxItems:10},invalidation_conditions:{type:"array",items:{type:"string",maxLength:300},maxItems:10}
+ counter_evidence:{type:"array",items:evidenceSchema,maxItems:3},uncertainty:{type:"array",items:{type:"string",maxLength:220},maxItems:4},
+ limitations:{type:"array",items:{type:"string",maxLength:220},maxItems:4},invalidation_conditions:{type:"array",items:{type:"string",maxLength:220},maxItems:4}
 }};
 const synthesisSchema={type:"object",additionalProperties:false,required:["thesis","quality_label","quality_rationale"],properties:{
  thesis:{type:"string"},quality_label:{type:"string",enum:["low","moderate","high"]},quality_rationale:{type:"string"}
 }};
 const specialistSchema={type:"object",additionalProperties:false,required:["observations","gaps","caveats"],properties:{
- observations:{type:"array",items:evidenceSchema,maxItems:3},gaps:{type:"array",items:{type:"string",maxLength:300},maxItems:5},caveats:{type:"array",items:{type:"string",maxLength:300},maxItems:5}
+ observations:{type:"array",items:evidenceSchema,maxItems:2},gaps:{type:"array",items:{type:"string",maxLength:220},maxItems:3},caveats:{type:"array",items:{type:"string",maxLength:220},maxItems:3}
 }};
 async function hashText(value:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,"0")).join("");}
 const cleanTextList=(value:any,max=20)=>Array.isArray(value)?value.map((item:any)=>String(item??"").trim()).filter((item:string)=>item.length>0).slice(0,max):[];
@@ -73,7 +73,7 @@ async function runResearchAgent(ctx:any,jobId:string,agentName:string,model:stri
   if(error)throw error;runId=data.id;
  }
  try{
-  const maxOutputTokens=agentName==="evidence_extractor"?3200:agentName==="adversarial_reviewer"?2800:agentName==="research_synthesizer"?2200:2400;
+  const maxOutputTokens=agentName==="evidence_extractor"?2500:agentName==="adversarial_reviewer"?2000:agentName==="research_synthesizer"?1500:1600;
   const response=await fetch("https://openrouter.ai/api/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},signal:AbortSignal.timeout(110_000),body:JSON.stringify({
    model,input:[{role:"system",content:[{type:"input_text",text:systemPrompt}]},{role:"user",content:[{type:"input_text",text:inputText}]}],
    max_output_tokens:maxOutputTokens,temperature:0.1,
