@@ -1,5 +1,7 @@
 # Product Requirements — Northbridge AI Market Ecosystem
 
+> **Availability warning:** This document describes product requirements and intended behaviour. Requirements in this specification are not proof of implementation. Check the [Feature Availability Register](FEATURE_STATUS.md) for the current evidence-based status of every major capability.
+
 ## Product identity
 
 - Product: NORTHBRIDGE AI MARKET ECOSYSTEM
