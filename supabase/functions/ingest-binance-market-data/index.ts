@@ -55,6 +55,9 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
 
     const results: any[] = [];
     const failures: string[] = [];
+    const { data: previousInstrumentHealth, error: previousInstrumentHealthError } = await ctx.supabaseAdmin.from("market_instrument_feed_health").select("instrument_id,last_success_at").eq("source_id", sourceId);
+    if (previousInstrumentHealthError) throw previousInstrumentHealthError;
+    const previousByInstrument = new Map((previousInstrumentHealth ?? []).map((row: any) => [row.instrument_id, row.last_success_at]));
     let totalCandles = 0;
     let next = 0;
     async function worker() {
@@ -63,6 +66,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
         if (index >= targets.length) return;
         const instrument: any = targets[index];
         let symbolCandles = 0;
+        let latestOneMinuteOpen: string | null = null;
         const symbolFailures: string[] = [];
         await Promise.all(INTERVALS.map(async (interval) => {
           try {
@@ -91,6 +95,10 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
                 ingested_at: new Date().toISOString(),
               };
             }).filter((row: any) => row !== null);
+            if (interval === "1m") {
+              const latest = rows.filter((row: any) => row.is_final).sort((a: any, b: any) => Date.parse(b.candle_open) - Date.parse(a.candle_open))[0];
+              latestOneMinuteOpen = latest?.candle_open ?? null;
+            }
             if (!rows.length) throw new Error("No valid candle rows returned.");
             for (let offset = 0; offset < rows.length; offset += 250) {
               const { error } = await ctx.supabaseAdmin.from("market_candles")
@@ -103,11 +111,19 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
           }
         }));
         totalCandles += symbolCandles;
+        const candleAgeMs = latestOneMinuteOpen ? Date.now() - Date.parse(latestOneMinuteOpen) : Number.POSITIVE_INFINITY;
+        const instrumentStatus = symbolCandles === 0 ? "offline" : candleAgeMs > 20 * 60 * 1000 ? "delayed" : symbolFailures.length ? "degraded" : "healthy";
         if (symbolFailures.length) failures.push(instrument.symbol + ": " + symbolFailures.join("; "));
-        results.push({
-          symbol: instrument.symbol, candles_ingested: symbolCandles,
-          status: symbolFailures.length ? "degraded" : "healthy", failures: symbolFailures,
-        });
+        if (instrumentStatus === "delayed") failures.push(instrument.symbol + ": latest 1m candle stale or missing");
+        const instrumentNow = new Date().toISOString();
+        const { error: instrumentHealthError } = await ctx.supabaseAdmin.from("market_instrument_feed_health").upsert({
+          instrument_id: instrument.id, source_id: sourceId, status: instrumentStatus, last_quote_at: null,
+          quote_age_seconds: null, market_state: "open", last_success_at: symbolCandles > 0 ? instrumentNow : previousByInstrument.get(instrument.id) ?? null,
+          last_error: instrumentStatus === "delayed" ? "latest 1m candle stale or missing" : symbolFailures.length ? symbolFailures.join("; ").slice(0, 1000) : null,
+          updated_at: instrumentNow,
+        }, { onConflict: "instrument_id,source_id" });
+        if (instrumentHealthError) throw instrumentHealthError;
+        results.push({ symbol: instrument.symbol, candles_ingested: symbolCandles, status: instrumentStatus, latest_1m_candle: latestOneMinuteOpen, failures: symbolFailures });
       }
     }
     await Promise.all(Array.from({ length: Math.min(CONCURRENCY, targets.length) }, () => worker()));
