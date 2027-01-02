@@ -1,0 +1,60 @@
+name: Publish Northbridge Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/publish-android-apk.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish-android-apk:
+    name: Download verified EAS build and publish APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up EAS CLI
+        uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Download the existing Android build
+        run: eas build:download --build-id c2ff366c-7f0d-483a-80b6-b95dee700e78 --non-interactive
+
+      - name: Prepare APK asset
+        id: apk
+        run: |
+          APK_PATH="$(find . -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK_PATH" ]; then
+            echo "No APK was downloaded from the specified EAS build."
+            exit 1
+          fi
+          cp "$APK_PATH" Northbridge-Android.apk
+          echo "path=Northbridge-Android.apk" >> "$GITHUB_OUTPUT"
+          ls -lh Northbridge-Android.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: northbridge-android-2027-01-02
+          name: Northbridge Android
+          prerelease: true
+          generate_release_notes: false
+          body: |
+            Installable Android APK for Northbridge AI.
+            
+            Download Northbridge-Android.apk below and open it on your Android device.
+          files: Northbridge-Android.apk
