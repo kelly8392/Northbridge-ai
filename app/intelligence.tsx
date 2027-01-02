@@ -190,6 +190,7 @@ export default function IntelligenceScreen() {
           <Text style={s.note}>Purple line = first candle close. Blue line = second candle open. These are OCL reference levels, not trade signals. Freshness and entry validity are not inferred.</Text>
         </View>
         <Text style={s.note}>Tap any instrument below to load its chart. Only stored, validated OHLC candles are displayed.</Text>
+        {activeChartCandles[0]&&<><View style={s.ohlc}><Text style={s.ohlcText}>OPEN {price(activeChartCandles[0].open)}</Text><Text style={s.ohlcText}>HIGH {price(activeChartCandles[0].high)}</Text><Text style={s.ohlcText}>LOW {price(activeChartCandles[0].low)}</Text><Text style={s.ohlcText}>CLOSE {price(activeChartCandles[0].close)}</Text></View><Text style={s.meta}>Latest candle: {new Date(activeChartCandles[0].candle_open).toLocaleString()} · {selectedTimeframe.toUpperCase()}</Text></>}
       </View>
       {busy && !data ? <ActivityIndicator color="#2563EB" style={{ marginTop: 24 }} /> : null}
       {error ? <View style={s.card}><Text style={s.error}>{error}</Text><Text style={s.note}>Pull down to retry. No placeholder prices are shown.</Text></View> : null}
