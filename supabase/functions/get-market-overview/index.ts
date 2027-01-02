@@ -57,10 +57,13 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       .order("display_name");
     if (sourcesError) throw sourcesError;
 
-    const { data: healthRows, error: healthError } = await ctx.supabaseAdmin
-      .from("market_feed_health").select("source_id,status,last_success_at,last_error,updated_at");
-    if(healthError)throw healthError;
+    const [{data:healthRows,error:healthError},{data:instrumentHealthRows,error:instrumentHealthError}]=await Promise.all([
+      ctx.supabaseAdmin.from("market_feed_health").select("source_id,status,last_success_at,last_error,updated_at"),
+      ctx.supabaseAdmin.from("market_instrument_feed_health").select("instrument_id,source_id,status,last_quote_at,quote_age_seconds,market_state,last_success_at,last_error,updated_at"),
+    ]);
+    if(healthError)throw healthError;if(instrumentHealthError)throw instrumentHealthError;
     const healthBySource=new Map((healthRows??[]).map((row:any)=>[row.source_id,row]));
+    const instrumentHealthByKey=new Map((instrumentHealthRows??[]).map((row:any)=>[row.instrument_id+"|"+row.source_id,row]));
     const enrichedSources=(sources??[]).map((source:any)=>({...source,health:healthBySource.get(source.id)??null}));
     const enabledSourceIds=enrichedSources.filter((source:any)=>source.is_enabled).map((source:any)=>source.id);
     const timeframes=["1m","5m","15m","1h","4h","1d"];
@@ -104,22 +107,24 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       .filter((row:any) => row.instrument_id === instrument.id)
       .map((mapping:any) => enrichedSources.find((source:any) => source.id === mapping.source_id))
       .filter((source:any) => !!source && source.is_enabled);
+    const feedHealthFor = (instrument:any,mappedSources:any[]) => mappedSources.map((source:any)=>instrumentHealthByKey.get(instrument.id+"|"+source.id)??source.health??{status:"awaiting_data"});
     const marketStatusFor = (instrument:any) => {
       const mappedSources = mappedSourcesFor(instrument);
+      const feedHealth = feedHealthFor(instrument,mappedSources);
       const latestCandles = timeframes
         .map((timeframe:string) => latestByInstrumentTimeframe.get(instrument.id + "|" + timeframe))
         .filter((candle:any) => !!candle)
         .map((candle:any) => ({ timeframe: String(candle.timeframe), candle_open: String(candle.candle_open) }));
       return classifyInstrumentMarketStatus({
         hasEnabledMapping: mappedSources.length > 0,
-        feedHealth: mappedSources.map((source:any) => source.health ?? { status: "awaiting_data" }),
+        feedHealth,
         latestCandles,
       });
     };
     const watchlist=(instruments??[]).map((instrument:any)=>{
       const latestTimeframes:Record<string,unknown>={};
       const mappedSources = mappedSourcesFor(instrument);
-      const feedHealth = mappedSources.map((source:any) => source.health ?? { status: "awaiting_data" });
+      const feedHealth = feedHealthFor(instrument,mappedSources);
       const timeframeStatus:Record<string,string>={};
       for(const timeframe of timeframes) {
         const candle:any = latestByInstrumentTimeframe.get(instrument.id+"|"+timeframe)??null;
