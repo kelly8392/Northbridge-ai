@@ -55,7 +55,7 @@ The latest database audit found **20 instruments with stored candle rows** (17 B
 
 - Instrument registry and multi-market catalogue: **[AVAILABLE]**
 - Market Explorer category selection/search: **[AVAILABLE]**
-- Binance crypto candle ingestion: **[AVAILABLE]** for configured symbols; freshness and coverage still need monitoring.
+- Binance crypto candle ingestion: **[AVAILABLE]** scheduled ingestion verified for all 17 currently supported registered USDT Spot symbols across six timeframes; manual owner-triggered endpoint version 6 now uses the same exchangeInfo-driven coverage and is deployed.
 - EURUSD/GBPUSD stored candle coverage: **[AWAITING VERIFICATION]** current provider freshness and sustained ingestion.
 - XAUUSD stored candle coverage: **[AWAITING VERIFICATION]** current provider freshness and sustained ingestion.
 - Binance Spot and USD-M perpetual order-flow snapshots: **[AVAILABLE]** as periodic REST snapshots, not a real-time WebSocket feed.
@@ -76,7 +76,7 @@ The latest database audit found **20 instruments with stored candle rows** (17 B
 
 ## 3. Fundamental news and event awareness
 
-- Official institutional RSS ingestion (Federal Reserve, ECB and Bank of England sources): **[IN PROGRESS]** deployed; provider success and freshness vary.
+- Official institutional/economic RSS ingestion (Federal Reserve, ECB, Bank of England, U.S. BLS and BEA): **[IN PROGRESS]** five public official feeds are deployed; the next scheduled run must verify the two new feeds and provider freshness.
 - GDELT ingestion: **[IN PROGRESS]** deployed with a one-hour cooldown; rate limits and malformed responses have occurred.
 - News status endpoint: **[AVAILABLE]** distinguishes new news, no new news after a successful check, and provider-check failure.
 - In-app news status/provider timestamps: **[AVAILABLE]** in source; Android end-to-end verification pending.
@@ -227,6 +227,10 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 - Supabase security audit still reports leaked-password protection disabled. This is an owner-controlled Auth setting and remains a release warning. RLS-enabled tables with no policies require table-by-table review; no blanket policies were added because that could expose private data.
 - Deployment verification confirms version 21 and the expected helper imports/logic are stored by Supabase. Authenticated endpoint integration, device-session cases and live market-state validation remain outstanding; deployment alone is not a passing end-to-end test.
 - GitHub Actions run `53288702419` for commit `8ee6c07138d7a1eecc682c26b8cd94a59b0ba4a8`: **success**. TypeScript check, all `lib/*.test.mjs` engine tests (including market freshness) and desktop web export passed.
+- GitHub Actions run `53289567988` for commit `2742585fcc2b29021263bcab64cc865112ccbf37`: **success**. TypeScript, Deno checks for critical Supabase Edge Functions, quantitative/signal-risk/market-freshness engine tests and desktop web export passed.
 
 - Database migration `20270102111003_replace_delisted_ton_spot_symbol_with_gram` applied and committed to the repository. Verification confirms the instrument and enabled Binance Spot mapping now use `GRAMUSDT`; scheduled ingestion subsequently stored 600 candles across all six configured timeframes.
 - Scheduled Binance ingestion at 11:15 UTC reported 17 supported crypto instruments, 10,200 candles ingested, and zero failures. Database verification then found 20 mapped instruments with stored candles and 30,242 final candle rows in total.
+
+- Supabase `ingest-binance-market-data` Edge Function version **6** deployed with dynamic all-supported-USDT-crypto ingestion; JWT verification remains enabled.
+- Supabase `ingest-official-news` version **5** and `scheduled-ingestion` version **15** deployed with the shared five-feed official RSS bundle; the scheduled-ingestion cron secret check remains in place and JWT verification remains disabled as required by its own authentication handler.
