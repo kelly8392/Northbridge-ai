@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Linking, RefreshControl, StyleSheet } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "../lib/theme-ui";
 import { useRouter } from "expo-router";
 import { getPublicContent, postPublicContent } from "../lib/market";
 type Resource={id:string;title:string;description:string|null;content_type:string;external_url:string|null;storage_path:string|null;department:string;published_at:string|null;duration_minutes?:number|null;learning_objectives?:string[];lesson_order?:number;progress?:{status:string;progress_seconds:number;completed_at:string|null}};
