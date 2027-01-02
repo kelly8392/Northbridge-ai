@@ -90,11 +90,12 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       if (rows.length < 48) rows.push(candle);
       candlesByInstrumentTimeframe.set(key, rows);
     }
+    const mappedSourcesFor = (instrument:any) => (providerSymbols ?? [])
+      .filter((row:any) => row.instrument_id === instrument.id)
+      .map((mapping:any) => enrichedSources.find((source:any) => source.id === mapping.source_id))
+      .filter((source:any) => !!source && source.is_enabled);
     const marketStatusFor = (instrument:any) => {
-      const mappings = (providerSymbols ?? []).filter((row:any) => row.instrument_id === instrument.id);
-      const mappedSources = mappings
-        .map((mapping:any) => enrichedSources.find((source:any) => source.id === mapping.source_id))
-        .filter((source:any) => !!source && source.is_enabled);
+      const mappedSources = mappedSourcesFor(instrument);
       const latestCandles = timeframes
         .map((timeframe:string) => latestByInstrumentTimeframe.get(instrument.id + "|" + timeframe))
         .filter((candle:any) => !!candle)
@@ -107,14 +108,25 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
     };
     const watchlist=(instruments??[]).map((instrument:any)=>{
       const latestTimeframes:Record<string,unknown>={};
-      for(const timeframe of timeframes)latestTimeframes[timeframe]=latestByInstrumentTimeframe.get(instrument.id+"|"+timeframe)??null;
+      const mappedSources = mappedSourcesFor(instrument);
+      const feedHealth = mappedSources.map((source:any) => source.health ?? { status: "awaiting_data" });
+      const timeframeStatus:Record<string,string>={};
+      for(const timeframe of timeframes) {
+        const candle:any = latestByInstrumentTimeframe.get(instrument.id+"|"+timeframe)??null;
+        latestTimeframes[timeframe]=candle;
+        timeframeStatus[timeframe]=classifyInstrumentMarketStatus({
+          hasEnabledMapping: mappedSources.length > 0,
+          feedHealth,
+          latestCandles: candle ? [{ timeframe, candle_open: String(candle.candle_open) }] : [],
+        });
+      }
       const metricRows:Record<string,unknown>={};
       const chartCandles:Record<string,unknown[]>={};
       for(const timeframe of timeframes){
         metricRows[timeframe]=timeframeMetrics.get(instrument.id+"|"+timeframe)??null;
         chartCandles[timeframe]=candlesByInstrumentTimeframe.get(instrument.id+"|"+timeframe)??[];
       }
-      return {...instrument,market_status:marketStatusFor(instrument),latest_1h:latestTimeframes["1h"],latest_timeframes:latestTimeframes,timeframe_metrics:metricRows,chart_candles:chartCandles};
+      return {...instrument,market_status:marketStatusFor(instrument),timeframe_status:timeframeStatus,latest_1h:latestTimeframes["1h"],latest_timeframes:latestTimeframes,timeframe_metrics:metricRows,chart_candles:chartCandles};
     });
     const enabledSources=enrichedSources.filter((source:any)=>source.is_enabled);
     const hasPrices = watchlist.some((instrument: any) => instrument.latest_1h !== null);
