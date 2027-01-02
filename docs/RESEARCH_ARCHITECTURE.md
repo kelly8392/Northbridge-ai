@@ -90,6 +90,6 @@ A screen or documented interface is not proof that its underlying capability is 
 
 ## AI model runtime
 
-The research worker uses Ollama's native `/api/chat` API with JSON-schema structured output. Configure `OLLAMA_BASE_URL` to a network-reachable HTTPS Ollama endpoint and `OLLAMA_MODEL` to a model installed on that server. `OLLAMA_API_KEY` is optional and is intended for an authenticated reverse proxy. A Supabase-hosted Edge Function cannot reach an Ollama process bound only to a user's device or to its own localhost. Keep the endpoint behind TLS and access controls. See [OLLAMA_SETUP.md](./OLLAMA_SETUP.md) for deployment requirements.
+The research worker and Education AI tutor use Ollama's native `/api/chat` API with JSON-schema structured output. Configure `OLLAMA_BASE_URL` to a network-reachable HTTPS Ollama endpoint and `OLLAMA_MODEL` to a model installed on that server. `OLLAMA_API_KEY` is optional and is intended for an authenticated reverse proxy. A Supabase-hosted Edge Function cannot reach an Ollama process bound only to a user's device or to its own localhost. Keep the endpoint behind TLS and access controls. See [OLLAMA_SETUP.md](./OLLAMA_SETUP.md) for deployment requirements.
 
 AI output remains advisory research material. Market data ingestion, deterministic calculations, signal validation, risk controls and execution permissions remain independent of the model runtime.
