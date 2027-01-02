@@ -1,5 +1,6 @@
-import {useEffect,useState} from "react";
-import {ActivityIndicator,Alert,Keyboard,Pressable,SafeAreaView,StyleSheet,Text,TextInput,View} from "react-native";
+import { useEffect, useState} from "react";
+import {ActivityIndicator, Alert, Keyboard, StyleSheet } from "react-native";
+import { Pressable, SafeAreaView, Text, TextInput, View } from "../lib/theme-ui";
 import {useRouter} from "expo-router";
 import {activateWithCode,validateStoredSession} from "../lib/activation";
 export default function ActivationScreen(){
