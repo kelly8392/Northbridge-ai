@@ -23,27 +23,8 @@ jobs:
           packager: npm
       - name: Install project dependencies
         run: npm install --no-audit --no-fund
-      - name: List recent Android builds
-        run: eas build:list --platform android --limit 5
-
-      - name: Inspect the failed Android build
-        run: eas build:view 2392527a-65bd-4371-94eb-d19c577e7ad8 --json > build.json
-      - name: Extract full EAS build diagnostics
-        shell: bash
+      - name: List recent Android builds with metadata
+        run: eas build:list --platform android --limit 10 --json > builds.json
+      - name: Summarise recent Android build status
         run: |
-          node -e 'const b=require("./build.json"); const raw=b.logFileUrls; const urls=(Array.isArray(raw)?raw:Object.values(raw||{})).map(x=>typeof x==="string"?x:x?.url).filter(Boolean); console.log(JSON.stringify({buildFields:Object.keys(b),logCount:urls.length})); urls.forEach((u,i)=>require("fs").writeFileSync("/tmp/eas-log-url-"+i,u));'
-          for f in /tmp/eas-log-url-*; do
-            [ -f "$f" ] || continue
-            i="${f##*-}"
-            curl --compressed -fsSL "$(cat "$f")" -o "/tmp/eas-build-$i.raw"
-            file "/tmp/eas-build-$i.raw"
-            if gzip -t "/tmp/eas-build-$i.raw" 2>/dev/null; then
-              gzip -dc "/tmp/eas-build-$i.raw" > "/tmp/eas-build-$i.log"
-            elif command -v zstd >/dev/null 2>&1 && zstd -t "/tmp/eas-build-$i.raw" >/dev/null 2>&1; then
-              zstd -dc "/tmp/eas-build-$i.raw" > "/tmp/eas-build-$i.log"
-            else
-              cp "/tmp/eas-build-$i.raw" "/tmp/eas-build-$i.log"
-            fi
-            echo "===== EAS BUILD FAILURE DIAGNOSTICS $i ====="
-            node -e 'const fs=require("fs");const lines=fs.readFileSync("/tmp/eas-build-"+process.argv[1]+".log","utf8").split(/\\r?\\n/).filter(Boolean);const rows=lines.map(line=>{try{return JSON.parse(line)}catch{return {msg:line}}});const matches=rows.filter(x=>Number(x.level)>=40||/FAILURE:|What went wrong|Caused by:|Exception|error:|failed/i.test(String(x.msg||"")));const out=matches.slice(-100);console.log(out.map(x=>[x.time||"",x.source||"",x.level||"",x.msg||""].join(" ")).join("\\n"));' "$i"
-          done
+          node -e 'const x=JSON.parse(require("fs").readFileSync("builds.json","utf8"));const rows=Array.isArray(x)?x:(x.builds||[]);console.log(JSON.stringify(rows.map(b=>({id:b.id,status:b.status,createdAt:b.createdAt,completedAt:b.completedAt,profile:b.buildProfile,gitCommitHash:b.gitCommitHash,applicationArchiveUrl:b.artifacts?.applicationArchiveUrl})),null,2));'
