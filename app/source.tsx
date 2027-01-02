@@ -142,7 +142,7 @@ export default function SourceScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={GOLD} />}>
       <View style={styles.topRow}>
         <View><Text style={styles.eyebrow}>NORTHBRIDGE SOURCE</Text><Text style={styles.title}>Owner console</Text></View>
-        <Pressable onPress={signOut}><Text style={styles.signOut}>SIGN OUT</Text></Pressable>
+        <View style={styles.topActions}><Pressable onPress={()=>router.push("/settings")}><Text style={styles.signOut}>APPEARANCE</Text></Pressable><Pressable onPress={signOut}><Text style={styles.signOut}>SIGN OUT</Text></Pressable></View>
       </View>
       <Text style={styles.subtitle}>Licence administration · Private owner access</Text>
       <Pressable onPress={() => router.push("/admin")} style={[styles.primary, { marginTop: 16 }]}><Text style={styles.primaryText}>OPEN ADMIN WORKSPACE</Text></Pressable>
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   primaryText: { color: BG, fontSize: 10, fontWeight: "900", letterSpacing: 1.5 },
   footnote: { color: "#64748B", fontSize: 10, lineHeight: 16, marginTop: 24 },
   error: { color: "#F0A29A", fontSize: 11, lineHeight: 17, marginTop: 12 },
-  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" }, topActions:{flexDirection:"row",alignItems:"center",gap:12},
   signOut: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.2 },
   statsRow: { flexDirection: "row", gap: 9, marginTop: 24, marginBottom: 18 },
   stat: { flex: 1, backgroundColor: PANEL, borderWidth: 1, borderColor: "#E2E8F0", padding: 13, borderRadius: 5 },
