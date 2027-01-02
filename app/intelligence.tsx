@@ -44,6 +44,10 @@ function CandlestickChart({ candles }: { candles: MarketCandle[] }) {
             </View>
           );
         })}
+        {oclLevels.flatMap((level,index)=>[
+          <View key={"ocl-close-"+index} style={[s.oclLine,{top:7+((high-level.firstClose)/span)*height,width:rows.length*10,backgroundColor:"#7C3AED"}]}/>,
+          <View key={"ocl-open-"+index} style={[s.oclLine,{top:7+((high-level.secondOpen)/span)*height,width:rows.length*10,backgroundColor:"#2563EB"}]}/>
+        ])}
       </View>
     </ScrollView>
   );
@@ -181,6 +185,10 @@ export default function IntelligenceScreen() {
           <Text style={s.meta}>BLUE · CLOSE ABOVE OPEN</Text>
           <Text style={s.meta}>SLATE · CLOSE BELOW OPEN</Text>
         </View>
+        <View style={s.oclPanel}><Text style={s.oclTitle}>ALCHEMIST / MSNR · OCL MARKINGS</Text>
+          {activeOclLevels.length ? activeOclLevels.slice().reverse().map((level,index)=><View key={level.time+index} style={s.oclRow}><Text style={s.oclKind}>{level.kind}</Text><Text style={s.oclValue}>First close {price(level.firstClose)} · Second open {price(level.secondOpen)}</Text><Text style={s.meta}>{new Date(level.time).toLocaleString()}</Text></View>) : <Text style={s.note}>No adjacent A-shaped resistance or V-shaped support pair detected in the latest 48 bars.</Text>}
+          <Text style={s.note}>Purple line = first candle close. Blue line = second candle open. These are OCL reference levels, not trade signals. Freshness and entry validity are not inferred.</Text>
+        </View>
         <Text style={s.note}>Tap any instrument below to load its chart. Only stored, validated OHLC candles are displayed.</Text>
       </View>
       {busy && !data ? <ActivityIndicator color="#2563EB" style={{ marginTop: 24 }} /> : null}
@@ -292,7 +300,13 @@ const s = StyleSheet.create({
   marketSearch: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 5, color: "#0F172A", paddingHorizontal: 11, paddingVertical: 10, fontSize: 12 },
   marketHint: { color: "#64748B", fontSize: 9, lineHeight: 15, marginTop: 8 },
   selectedMarketCard: { borderColor: "#2563EB", borderWidth: 2 },
-  chartPlot: { height: 164, flexDirection: "row", alignItems: "stretch", paddingHorizontal: 4, paddingTop: 7, gap: 3 },
+  chartPlot: { height: 164, flexDirection: "row", alignItems: "stretch", paddingHorizontal: 4, paddingTop: 7, gap: 3, position: "relative" },
+  oclLine:{position:"absolute",left:4,height:1,zIndex:3},
+  oclPanel:{marginTop:10,padding:10,backgroundColor:"#F8FAFC",borderWidth:1,borderColor:"#E2E8F0",borderRadius:5},
+  oclTitle:{color:"#1E293B",fontSize:9,fontWeight:"900",letterSpacing:1},
+  oclRow:{paddingVertical:7,borderBottomWidth:1,borderBottomColor:"#E2E8F0"},
+  oclKind:{color:"#1E293B",fontSize:10,fontWeight:"800"},
+  oclValue:{color:"#334155",fontSize:10,marginTop:3},
   candleColumn: { width: 7, height: 150, position: "relative" },
   candleWick: { position: "absolute", left: 3, width: 1 },
   candleBody: { position: "absolute", left: 1, width: 5, borderRadius: 1 },
