@@ -31,6 +31,7 @@ export function classifyInstrumentMarketStatus(input: {
 
   const healthy = feedHealth.filter((row) => row.status === "healthy");
   if (healthy.length) {
+    if (!latestCandles.length) return "awaiting_data";
     const healthFresh = healthy.some((row) => {
       const updatedAt = Date.parse(row.updated_at ?? row.last_success_at ?? "");
       return Number.isFinite(updatedAt) && now >= updatedAt - 60_000 && now - updatedAt <= 30 * 60_000;
