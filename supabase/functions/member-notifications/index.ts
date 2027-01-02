@@ -22,7 +22,7 @@ async function dispatch(ctx:any,req:Request){
  const {data:secret,error}=await ctx.supabaseAdmin.from("cron_job_secrets").select("secret_hash").eq("job_name","scheduled-ingestion").maybeSingle();
  if(error)throw error;
  if(!secret||secret.secret_hash!==await sha256(token))return reply({error:"Dispatch authentication failed."},401);
- const {data:pending,error:pendingError}=await ctx.supabaseAdmin.from("member_notifications").select("id,license_id,notification_type,title,body,data").is("push_sent_at",null).lt("push_attempts",8).order("created_at").limit(100);
+ const {data:pending,error:pendingError}=await ctx.supabaseAdmin.from("member_notifications").select("id,license_id,notification_type,title,body,data,push_attempts").is("push_sent_at",null).lt("push_attempts",8).order("created_at").limit(100);
  if(pendingError)throw pendingError;
  let sent=0,skipped=0,failed=0;
  for(const n of pending??[]){
