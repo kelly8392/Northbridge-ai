@@ -1,5 +1,6 @@
-import {useEffect,useState} from "react";
-import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
+import { useEffect, useState} from "react";
+import {ActivityIndicator, StyleSheet } from "react-native";
+import { Pressable, ScrollView, Text, View } from "../lib/theme-ui";
 import {useRouter} from "expo-router";
 import {validateStoredSession} from "../lib/activation";
 const departments=[
