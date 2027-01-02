@@ -60,11 +60,20 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
     const timeframes=["1m","5m","15m","1h","4h","1d"];
     let candles:any[]=[];
     if(enabledSourceIds.length){
-      const {data,error}=await ctx.supabaseAdmin.from("market_candles")
-        .select("instrument_id,source_id,timeframe,candle_open,open,high,low,close,volume,is_final")
-        .in("timeframe",timeframes).in("source_id",enabledSourceIds)
-        .order("candle_open",{ascending:false}).limit(2500);
-      if(error)throw error;candles=data??[];
+      const pageSize=1000;
+      const maxRows=20000;
+      for(let offset=0;offset<maxRows;offset+=pageSize){
+        const {data,error}=await ctx.supabaseAdmin.from("market_candles")
+          .select("instrument_id,source_id,timeframe,candle_open,open,high,low,close,volume,is_final")
+          .in("timeframe",timeframes).in("source_id",enabledSourceIds)
+          .order("candle_open",{ascending:false}).order("instrument_id",{ascending:true})
+          .order("timeframe",{ascending:true}).order("source_id",{ascending:true})
+          .range(offset,offset+pageSize-1);
+        if(error)throw error;
+        const page=data??[];
+        candles.push(...page);
+        if(page.length<pageSize)break;
+      }
     }
     const timeframeMetrics=buildTimeframeMetrics(candles,20);
     const sourceById=new Map(enrichedSources.map((source:any)=>[source.id,source]));
@@ -76,12 +85,24 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
         latestByInstrumentTimeframe.set(key,{...candle,source_key:source?.source_key??null,source_name:source?.display_name??null});
       }
     }
+    const marketStatusFor = (instrument:any) => {
+      const sourceKey = instrument.asset_class === "crypto" ? "binance-spot-public" : "biquote-public-mt5";
+      const source:any = enrichedSources.find((item:any) => item.source_key === sourceKey);
+      if (!source?.is_enabled) return "provider_not_configured";
+      const health = source.health;
+      if (!health) return "awaiting_data";
+      if (health.status === "market_closed") return "market_closed";
+      if (health.status === "healthy") return "live";
+      if (health.status === "delayed") return "delayed";
+      if (health.status === "degraded") return health.last_error?.toLowerCase().includes("quote stale") ? "delayed" : "degraded";
+      return "feed_error";
+    };
     const watchlist=(instruments??[]).map((instrument:any)=>{
       const latestTimeframes:Record<string,unknown>={};
       for(const timeframe of timeframes)latestTimeframes[timeframe]=latestByInstrumentTimeframe.get(instrument.id+"|"+timeframe)??null;
       const metricRows:Record<string,unknown>={};
       for(const timeframe of timeframes)metricRows[timeframe]=timeframeMetrics.get(instrument.id+"|"+timeframe)??null;
-      return {...instrument,latest_1h:latestTimeframes["1h"],latest_timeframes:latestTimeframes,timeframe_metrics:metricRows};
+      return {...instrument,market_status:marketStatusFor(instrument),latest_1h:latestTimeframes["1h"],latest_timeframes:latestTimeframes,timeframe_metrics:metricRows};
     });
     const enabledSources=enrichedSources.filter((source:any)=>source.is_enabled);
     const hasPrices = watchlist.some((instrument: any) => instrument.latest_1h !== null);
