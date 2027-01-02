@@ -1,5 +1,7 @@
 # Northbridge Architecture
 
+> **Implementation status:** This document describes the target architecture and boundaries. Do not assume every component is connected or production-ready. See the [Feature Availability Register](FEATURE_STATUS.md) for the current verified implementation state and blockers.
+
 ## Product boundaries
 
 Northbridge is one private market-intelligence ecosystem with four user-facing departments:
