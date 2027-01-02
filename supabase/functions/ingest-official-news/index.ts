@@ -20,7 +20,7 @@ Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
  if(!owner)return reply({error:"Owner access required."},403);
  try{
   const [newsResult,calendarResult]=await Promise.all([syncOfficialNews(ctx,actorUserId),syncBlsEconomicCalendar(ctx)]);
-  const status=newsResult.status==="offline"||calendarResult.status==="offline"?"degraded":newsResult.status;
+  const status=newsResult.status==="healthy"&&calendarResult.status==="healthy"?"healthy":newsResult.status==="offline"&&calendarResult.status==="offline"?"offline":"degraded";
   return reply({...newsResult,status,economic_calendar:calendarResult},status==="offline"?502:200);
  }catch(error){
   console.error("official news sync failed",error);
