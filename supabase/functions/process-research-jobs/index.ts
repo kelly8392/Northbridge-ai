@@ -23,7 +23,7 @@ function responseText(payload: any): string {
   const choice = payload?.choices?.[0]?.message?.content;
   if (typeof choice === "string" && choice.trim()) return choice;
   if (Array.isArray(choice)) {
-    const text = choice.map((part: any) => typeof part?.text === "string" ? part.text : "").join("\\n").trim();
+    const text = choice.map((part: any) => typeof part?.text === "string" ? part.text : "").join("\n").trim();
     if (text) return text;
   }
   const direct = payload?.result?.text ?? payload?.data?.text;
@@ -33,7 +33,7 @@ function responseText(payload: any): string {
   throw new Error("AI provider returned no usable text (status=" + status + ", detail=" + String(detail).slice(0,160) + ").");
 }
 function parseModelJson(text: string): any {
-  const cleaned = text.trim().replace(/^\u0060{3}(?:json)?\\s*/i, "").replace(/\\s*\u0060{3}$/i, "");
+  const cleaned = text.trim().replace(/^\u0060{3}(?:json)?\s*/i, "").replace(/\s*\u0060{3}$/i, "");
   try { return JSON.parse(cleaned); } catch {
     const first = cleaned.indexOf("{"), last = cleaned.lastIndexOf("}");
     if (first >= 0 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
@@ -125,7 +125,7 @@ Deno.serve(withSupabase({auth:"none"}, async (req,ctx) => {
     const cronAuthorized = await authorizeResearchCron(req,ctx);
     let actor: string | null = null;
     if (!cronAuthorized) {
-      const bearer = /^Bearer\\s+(.+)$/i.exec(req.headers.get("Authorization") ?? "");
+      const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.get("Authorization") ?? "");
       if (!bearer) return reply({error:"Authentication required."},401);
       const {data:userData,error:userError}=await ctx.supabaseAdmin.auth.getUser(bearer[1]);
       if(userError || !userData?.user) return reply({error:"Authentication required."},401);
