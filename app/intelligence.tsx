@@ -180,6 +180,7 @@ export default function IntelligenceScreen() {
             </Pressable>
           ))}
         </ScrollView>
+        {activeChartInstrument ? <Text style={s.note}>Selected timeframe status: {(activeChartInstrument.timeframe_status?.[selectedTimeframe] ?? "awaiting_data").replaceAll("_", " ").toUpperCase()} · Chart data is historical candles, not a streaming quote.</Text> : null}
         {activeChartInstrument ? <CandlestickChart candles={activeChartCandles} /> : <Text style={s.note}>Select a market below to view its candles.</Text>}
         <View style={s.chartLegend}>
           <Text style={s.meta}>BLUE · CLOSE ABOVE OPEN</Text>
