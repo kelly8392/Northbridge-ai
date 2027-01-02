@@ -11,6 +11,10 @@ A private, Android-first financial market intelligence application with four int
 
 Access is controlled through owner-issued activation licences. There is no public registration or ordinary end-user login.
 
+## Master blueprint and completion contract
+
+See [docs/MASTER_BLUEPRINT.md](docs/MASTER_BLUEPRINT.md) for the complete 11-workstream product scope, architecture, acceptance criteria, testing gates and execution order. [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md) remains the evidence-based live status register. A feature is complete only after its applicable tests and verification pass.
+
 ## Blueprint and availability
 
 See [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md) for the audited product blueprint and feature-by-feature availability register. It distinguishes implemented, deployed, connected, tested and production-ready capabilities, and records known blockers and remaining work. Status labels are evidence-based and must be updated after each material release.
