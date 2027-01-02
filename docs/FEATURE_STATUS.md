@@ -166,7 +166,7 @@ Never place service-role keys, OpenAI API keys, broker secrets or other privileg
 - Expo Android/iOS codebase: **[AVAILABLE]** project foundation exists.
 - Desktop web export: **[AVAILABLE]** automated export check previously passed.
 - Windows/macOS packaged desktop application: **[IN PROGRESS]** packaging configuration exists; release verification remains.
-- Android APK artifact: **[NOT AVAILABLE]**. The recorded GitHub Actions run 53271984874 passed TypeScript, engine tests and web export, but did not produce an APK artifact. Physical-device installation and end-to-end verification remain **[NOT AVAILABLE]**.
+- Android APK artifact: **[AVAILABLE]**. GitHub Actions run `53271984756` built the installable preview APK successfully from commit `b849ed44`; the APK is published in the Northbridge Android GitHub Release. It predates the 2 January 2027 market-freshness changes, so a fresh APK is required before physical-device verification of the latest code. Physical-device installation and end-to-end verification remain **[NOT AVAILABLE]**.
 - APK installed/tested on physical Android: **[NOT AVAILABLE]**
 - Light/Dark/System theme across every screen: **[IN PROGRESS]** not verified end-to-end, including login, activation and admin.
 - Persisted theme preference: **[AWAITING VERIFICATION]**
@@ -222,6 +222,7 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 
 - GitHub Actions run `53284036418` for commit `0757f07fad94dc69b6d1b419b10ddee976aec746`: **success**. TypeScript check, backtest engine tests and desktop web export all completed successfully.
 - GitHub Actions run `53284022102` for commit `5a9c0e324f842237b4271333c06ef47690fe9568`: **success**.
-- Supabase `get-market-overview` Edge Function: deployed version **20**. The deployed bundle contains the shared per-instrument freshness classifier and per-timeframe response status.
+- Supabase `get-market-overview` Edge Function: deployed version **21**. The deployed bundle contains the shared per-instrument freshness classifier, per-timeframe response status, provider-mapping candle filter and last-success timestamp preference.
 - Supabase security audit still reports leaked-password protection disabled. This is an owner-controlled Auth setting and remains a release warning. RLS-enabled tables with no policies require table-by-table review; no blanket policies were added because that could expose private data.
-- Deployment verification confirms the new bundle is stored by Supabase. Authenticated endpoint integration, device-session cases and live market-state validation remain outstanding; deployment alone is not a passing end-to-end test.
+- Deployment verification confirms version 21 and the expected helper imports/logic are stored by Supabase. Authenticated endpoint integration, device-session cases and live market-state validation remain outstanding; deployment alone is not a passing end-to-end test.
+- GitHub Actions run `53288702419` for commit `8ee6c07138d7a1eecc682c26b8cd94a59b0ba4a8`: **success**. TypeScript check, all `lib/*.test.mjs` engine tests (including market freshness) and desktop web export passed.
