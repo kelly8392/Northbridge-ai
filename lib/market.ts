@@ -26,6 +26,7 @@ export type MarketInstrument = {
   base_asset: string | null;
   quote_asset: string | null;
   market_status: "live" | "market_closed" | "delayed" | "degraded" | "feed_error" | "awaiting_data" | "provider_not_configured";
+  timeframe_status: Record<string, "live" | "market_closed" | "delayed" | "degraded" | "feed_error" | "awaiting_data" | "provider_not_configured">;
   latest_1h: MarketCandle | null;
   latest_timeframes: Record<string, MarketCandle | null>;
   timeframe_metrics: Record<string, MarketTimeframeMetric | null>;
