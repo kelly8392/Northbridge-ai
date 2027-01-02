@@ -1,4 +1,5 @@
 name: Northbridge EAS Build Status
+# Read-only status probe for the latest Android preview artifact.
 
 on:
   workflow_dispatch:
