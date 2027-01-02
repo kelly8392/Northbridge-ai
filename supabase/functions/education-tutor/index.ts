@@ -109,7 +109,14 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
       console.error("Education tutor OpenAI request failed", response.status, result?.error?.code ?? "unknown");
       return reply({ error: "The Education AI tutor could not answer right now. Please try again." }, 502);
     }
-    const answer = typeof result.output_text === "string" ? result.output_text.trim() : "";
+    const answer = typeof result.output_text === "string"
+      ? result.output_text.trim()
+      : Array.isArray(result.output)
+        ? result.output.filter((item: any) => item.type === "message")
+          .flatMap((item: any) => item.content ?? [])
+          .filter((part: any) => part.type === "output_text" && typeof part.text === "string")
+          .map((part: any) => part.text).join("\\n").trim()
+        : "";
     if (!answer) return reply({ error: "The Education AI tutor returned an empty answer. Please try again." }, 502);
     return reply({ answer, model: "gpt-4.1-mini", context_items: lessonContext.length });
   } catch (error) {
