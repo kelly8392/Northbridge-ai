@@ -96,7 +96,7 @@ The audit found candle rows for 19 instruments. This confirms stored records, no
 | Evidence extractor | **[AVAILABLE]** One successful OpenRouter-backed end-to-end run is recorded; repeatability and broader source coverage still need verification. |
 | Adversarial reviewer | **[AVAILABLE]** Completed successfully in the recorded three-stage run; repeatability remains to be verified. |
 | Research synthesizer | **[AVAILABLE]** Completed successfully in the recorded three-stage run; repeatability remains to be verified. |
-| News/report explainer | **[IN PROGRESS]** News data/status exists; successful AI research run blocked by API quota. |
+| News/report explainer | **[IN PROGRESS]** News data/status exists; research explainer needs repeatability and member-facing verification. |
 | Validated signal explainer | **[AWAITING VERIFICATION]** Must only explain a deterministic, validated signal. |
 | Education tutor | **[AWAITING VERIFICATION]** Deployed; member end-to-end test and full source-material grounding remain outstanding. |
 | Trade-journal reviewer | **[AWAITING VERIFICATION]** Deployed; real member journal review test remains outstanding. |
@@ -191,7 +191,7 @@ Expo acceptance of a push request is not proof that the handset displayed the no
 
 | Priority | Work item | Status |
 |---|---|---|
-| P0 | Resolve OpenAI API quota, then rerun research job end-to-end | **[BLOCKED]** |
+| P0 | Repeat the successful OpenRouter research run and broaden evidence coverage | **[IN PROGRESS]** |
 | P0 | Finish APK build and install/test on physical Android | **[IN PROGRESS]** |
 | P0 | Verify member login, licence activation and owner login on device | **[AWAITING VERIFICATION]** |
 | P0 | Complete real push notification test | **[AWAITING VERIFICATION]** |
