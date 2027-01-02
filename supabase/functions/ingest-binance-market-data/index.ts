@@ -28,6 +28,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
       .from("market_data_sources").select("id,is_enabled").eq("source_key", "binance-spot-public").maybeSingle();
     if (sourceError) throw sourceError;
     if (!source?.is_enabled) return reply({ error: "Binance Spot feed is not enabled." }, 409);
+    const sourceId = source.id;
 
     const infoResponse = await fetch("https://data-api.binance.vision/api/v3/exchangeInfo", {
       headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000),
@@ -46,7 +47,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
     if (!targets.length) return reply({ error: "No registered crypto instruments are currently supported by Binance Spot." }, 409);
 
     const mappings = targets.map((row: any) => ({
-      instrument_id: row.id, source_id: source.id, provider_symbol: row.symbol,
+      instrument_id: row.id, source_id: sourceId, provider_symbol: row.symbol,
     }));
     const { error: mappingError } = await ctx.supabaseAdmin.from("market_provider_symbols")
       .upsert(mappings, { onConflict: "instrument_id,source_id" });
@@ -73,7 +74,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
             if (!response.ok) throw new Error("Binance HTTP " + response.status);
             const payload = await response.json();
             if (!Array.isArray(payload)) throw new Error("Unexpected candle payload.");
-            const rows = payload.map((k: any) => {
+            const rows: any[] = payload.map((k: any) => {
               if (!Array.isArray(k) || k.length < 7) return null;
               const openTime = Number(k[0]), closeTime = Number(k[6]);
               const open = Number(k[1]), high = Number(k[2]), low = Number(k[3]);
@@ -83,7 +84,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
                   open <= 0 || high <= 0 || low <= 0 || close <= 0 || volume < 0 ||
                   high < Math.max(open, close, low) || low > Math.min(open, close)) return null;
               return {
-                instrument_id: instrument.id, source_id: source.id, timeframe: interval,
+                instrument_id: instrument.id, source_id: sourceId, timeframe: interval,
                 candle_open: new Date(openTime).toISOString(),
                 open: String(k[1]), high: String(k[2]), low: String(k[3]), close: String(k[4]),
                 volume: String(k[5]), is_final: Number.isFinite(closeTime) && closeTime < Date.now(),
@@ -117,7 +118,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
       .from("market_feed_health").select("last_success_at").eq("source_id", source.id).maybeSingle();
     if (previousHealthError) throw previousHealthError;
     const { error: healthError } = await ctx.supabaseAdmin.from("market_feed_health").upsert({
-      source_id: source.id, status, last_success_at: totalCandles > 0 ? now : previousHealth?.last_success_at ?? null,
+      source_id: sourceId, status, last_success_at: totalCandles > 0 ? now : previousHealth?.last_success_at ?? null,
       last_error: failures.length ? failures.join(" | ").slice(0, 2000) : null, updated_at: now,
     }, { onConflict: "source_id" });
     if (healthError) throw healthError;
