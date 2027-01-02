@@ -31,6 +31,9 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
+      - name: Install project dependencies for Expo config resolution
+        run: npm install --no-audit --no-fund
+
       - name: Download the existing Android build
         run: eas build:download --build-id c2ff366c-7f0d-483a-80b6-b95dee700e78 --non-interactive
 
