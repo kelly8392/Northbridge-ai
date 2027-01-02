@@ -26,13 +26,20 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
   if(!source?.is_enabled)return reply({error:"Biquote source is not enabled."},409);
   const sourceId=source.id;
 
-  const catalogueResponse=await fetch("https://biquote.io/api/symbols?source=MT5&quotedWithinDays=7",{
+  const catalogueResponse=await fetch("https://biquote.io/api/symbols?source=MT5",{
     headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000),
   });
   if(!catalogueResponse.ok)throw new Error("Biquote symbols HTTP "+catalogueResponse.status);
   const catalogue=await catalogueResponse.json();
-  const symbolRows=Array.isArray(catalogue)?catalogue:Array.isArray(catalogue?.symbols)?catalogue.symbols:Array.isArray(catalogue?.data)?catalogue.data:[];
-  if(!symbolRows.length)throw new Error("Biquote returned no recently quoted MT5 instruments.");
+  let symbolRows=Array.isArray(catalogue)?catalogue:Array.isArray(catalogue?.symbols)?catalogue.symbols:Array.isArray(catalogue?.data)?catalogue.data:[];
+  if(!symbolRows.length){
+   const fallbackResponse=await fetch("https://biquote.io/api/symbols",{headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000)});
+   if(!fallbackResponse.ok)throw new Error("Biquote symbols fallback HTTP "+fallbackResponse.status);
+   const fallback=await fallbackResponse.json();
+   const fallbackRows=Array.isArray(fallback)?fallback:Array.isArray(fallback?.symbols)?fallback.symbols:Array.isArray(fallback?.data)?fallback.data:[];
+   symbolRows=fallbackRows.filter((row:any)=>String(row?.source??"").toUpperCase()==="MT5");
+  }
+  if(!symbolRows.length)throw new Error("Biquote returned no MT5 catalogue instruments.");
   const supportedBySymbol=new Map<string,any>();
   for(const row of symbolRows){
     const symbol=String(row?.name??row?.symbol??"").trim();
@@ -50,15 +57,6 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
   const {error:mappingError}=await ctx.supabaseAdmin.from("market_provider_symbols").upsert(mappings,{onConflict:"instrument_id,source_id"});
   if(mappingError)throw mappingError;
 
-  const quoteParams=new URLSearchParams();
-  for(const target of targets)quoteParams.append("symbols",target.symbol);
-  const quoteResponse=await fetch("https://biquote.io/api/latest?"+quoteParams.toString(),{
-    headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000),
-  });
-  if(!quoteResponse.ok)throw new Error("Biquote batch quote HTTP "+quoteResponse.status);
-  const quotes=await quoteResponse.json();
-  if(!quotes||typeof quotes!=="object"||Array.isArray(quotes))throw new Error("Biquote batch quote response was invalid.");
-
   const {data:previousHealth,error:previousHealthError}=await ctx.supabaseAdmin.from("market_instrument_feed_health")
     .select("instrument_id,last_success_at").eq("source_id",sourceId);
   if(previousHealthError)throw previousHealthError;
@@ -71,7 +69,13 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
    while(true){
     const index=next++;if(index>=targets.length)return;
     const instrument:any=targets[index];
-    const quote:any=quotes[instrument.symbol]??null;
+    let quote:any=null;let quoteError:string|null=null;
+    try{
+     const quoteResponse=await fetch("https://biquote.io/api/"+encodeURIComponent(instrument.symbol)+"?allowStale=true",{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});
+     if(!quoteResponse.ok)throw new Error("Biquote quote HTTP "+quoteResponse.status);
+     quote=await quoteResponse.json();
+     if(quote?.symbol!==instrument.symbol)throw new Error("Biquote quote symbol mismatch");
+    }catch(error){quoteError=error instanceof Error?error.message:"quote unavailable";}
     const quoteAt=quote?.timestamp?Date.parse(quote.timestamp):NaN;
     const quoteAgeMs=Number.isFinite(quoteAt)?Date.now()-quoteAt:NaN;
     const quoteFresh=Number.isFinite(quoteAgeMs)&&quoteAgeMs>=-60000&&quoteAgeMs<=5*60*1000&&quote?.stale!==true;
@@ -79,7 +83,7 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
     const marketClosed=["closed","market_closed","market-closed"].includes(marketState);
     let symbolCandles=0;
     const symbolFailures:string[]=[];
-    await Promise.all(INTERVALS.map(async(interval)=>{
+    if(quote)await Promise.all(INTERVALS.map(async(interval)=>{
      try{
       const url="https://biquote.io/api/"+encodeURIComponent(instrument.symbol)+"/ohlc?interval="+interval+"&limit="+CANDLE_LIMIT;
       const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(15000)});
@@ -103,10 +107,10 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
      }
     }));
     totalCandles+=symbolCandles;
-    const status=marketClosed?"market_closed":symbolFailures.length===0&&quoteFresh?"healthy":!quoteFresh&&symbolCandles>0&&marketState==="open"?"delayed":symbolCandles>0?"degraded":"offline";
+    const status=marketClosed?"market_closed":!quote?"offline":symbolFailures.length===0&&quoteFresh?"healthy":!quoteFresh&&symbolCandles>0?"delayed":symbolCandles>0?"degraded":"offline";
     const errorParts=[...symbolFailures];
-    if(!quoteFresh&&!marketClosed)errorParts.push("quote stale or unavailable");
-    if(!quote&& !marketClosed)errorParts.push("no quote returned");
+    if(quoteError)errorParts.push(quoteError);
+    if(!quoteFresh&&!marketClosed&&!quoteError)errorParts.push("quote stale or unavailable");
     if(errorParts.length)failures.push(instrument.symbol+": "+errorParts.join("; "));
     const now=new Date().toISOString();
     const {error:instrumentHealthError}=await ctx.supabaseAdmin.from("market_instrument_feed_health").upsert({
