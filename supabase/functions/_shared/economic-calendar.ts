@@ -98,6 +98,7 @@ export function parseBlsCalendarIcs(raw: string, nowMs = Date.now()) {
               event_type: "economic_release",
               importance: "unrated",
               is_cancelled: status?.value.toUpperCase() === "CANCELLED",
+              updated_at: new Date().toISOString(),
               source_url: sourceUrl.startsWith("https://") ? sourceUrl : BLS_SCHEDULE_URL,
               description: description ? decodeIcsText(description.value).slice(0, 2000) : null,
             });
