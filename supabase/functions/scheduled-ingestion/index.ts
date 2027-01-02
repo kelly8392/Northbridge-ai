@@ -36,12 +36,15 @@ async function syncMarketData(ctx:any){
  const {error:mappingError}=await ctx.supabaseAdmin.from("market_provider_symbols").upsert(mappings,{onConflict:"instrument_id,source_id"});
  if(mappingError)throw mappingError;
  const intervals=["1m","5m","15m","1h","4h","1d"],failures:string[]=[];
+ const {data:previousInstrumentHealth,error:previousInstrumentHealthError}=await ctx.supabaseAdmin.from("market_instrument_feed_health").select("instrument_id,last_success_at").eq("source_id",source.id);
+ if(previousInstrumentHealthError)throw previousInstrumentHealthError;
+ const previousByInstrument=new Map((previousInstrumentHealth??[]).map((row:any)=>[row.instrument_id,row.last_success_at]));
  let total=0,next=0;
  const results:any[]=[];
  async function worker(){
   while(true){
    const index=next++;if(index>=targets.length)return;
-   const instrument:any=targets[index];let symbolCandles=0;const symbolFailures:string[]=[];
+   const instrument:any=targets[index];let symbolCandles=0;let latestOneMinuteOpen:string|null=null;const symbolFailures:string[]=[];
    await Promise.all(intervals.map(async interval=>{
     try{
      const url="https://data-api.binance.vision/api/v3/klines?symbol="+encodeURIComponent(instrument.symbol)+"&interval="+interval+"&limit=100";
@@ -49,13 +52,24 @@ async function syncMarketData(ctx:any){
      if(!response.ok)throw new Error("Binance HTTP "+response.status);
      const payload=await response.json();if(!Array.isArray(payload))throw new Error("Unexpected candle payload.");
      const rows=payload.map((k:any)=>({instrument_id:instrument.id,source_id:source.id,timeframe:interval,candle_open:new Date(Number(k[0])).toISOString(),open:String(k[1]),high:String(k[2]),low:String(k[3]),close:String(k[4]),volume:String(k[5]),is_final:Number(k[6])<Date.now(),ingested_at:new Date().toISOString()}));
+     if(interval==="1m"){const latest=rows.filter((row:any)=>row.is_final).sort((a:any,b:any)=>Date.parse(b.candle_open)-Date.parse(a.candle_open))[0];latestOneMinuteOpen=latest?.candle_open??null;}
      for(let i=0;i<rows.length;i+=250){const {error}=await ctx.supabaseAdmin.from("market_candles").upsert(rows.slice(i,i+250),{onConflict:"instrument_id,source_id,timeframe,candle_open"});if(error)throw error;}
      symbolCandles+=rows.length;
     }catch(error){symbolFailures.push(interval+": "+(error instanceof Error?error.message:"ingestion failed"));}
    }));
    total+=symbolCandles;
+   const candleAgeMs=latestOneMinuteOpen?Date.now()-Date.parse(latestOneMinuteOpen):Number.POSITIVE_INFINITY;
+   const instrumentStatus=symbolCandles===0?"offline":candleAgeMs>20*60*1000?"delayed":symbolFailures.length?"degraded":"healthy";
    if(symbolFailures.length)failures.push(instrument.symbol+": "+symbolFailures.join("; "));
-   results.push({symbol:instrument.symbol,candles_ingested:symbolCandles,status:symbolFailures.length?"degraded":"healthy",failures:symbolFailures});
+   if(instrumentStatus==="delayed")failures.push(instrument.symbol+": latest 1m candle stale or missing");
+   const instrumentNow=new Date().toISOString();
+   const {error:instrumentHealthError}=await ctx.supabaseAdmin.from("market_instrument_feed_health").upsert({
+    instrument_id:instrument.id,source_id:source.id,status:instrumentStatus,last_quote_at:null,quote_age_seconds:null,market_state:"open",
+    last_success_at:symbolCandles>0?instrumentNow:previousByInstrument.get(instrument.id)??null,
+    last_error:instrumentStatus==="delayed"?"latest 1m candle stale or missing":symbolFailures.length?symbolFailures.join("; ").slice(0,1000):null,updated_at:instrumentNow,
+   },{onConflict:"instrument_id,source_id"});
+   if(instrumentHealthError)throw instrumentHealthError;
+   results.push({symbol:instrument.symbol,candles_ingested:symbolCandles,status:instrumentStatus,latest_1m_candle:latestOneMinuteOpen,failures:symbolFailures});
   }
  }
  await Promise.all(Array.from({length:Math.min(4,targets.length)},()=>worker()));
