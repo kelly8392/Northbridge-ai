@@ -74,5 +74,5 @@ Deno.serve(withSupabase({auth:"user"},async(req,ctx)=>{
    return Response.json({item:data});
   }
   return Response.json({error:"Unsupported action."},{status:400});
- }catch(e){console.error("market content management error",e);return Response.json({error:"Could not save market content."},{status:500})}
+ }catch(e){const code=typeof e==="object"&&e!==null&&"code" in e?String((e as any).code):"unknown";console.error("market content management error",code,e);return Response.json({error:"Could not save market content. Reference code: "+code+"."},{status:500})}
 }));
