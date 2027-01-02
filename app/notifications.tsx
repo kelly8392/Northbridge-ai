@@ -1,0 +1,36 @@
+import {useCallback,useEffect,useState} from "react";
+import {ActivityIndicator,Alert,RefreshControl,StyleSheet,Switch} from "react-native";
+import {useRouter} from "expo-router";
+import {Pressable,ScrollView,Text,View} from "../lib/theme-ui";
+import {getPublicContent,postPublicContent} from "../lib/market";
+import {enablePushNotifications,disablePushNotifications,MemberNotification,NotificationPreferences} from "../lib/notifications";
+import {useAppTheme} from "../lib/theme";
+type Response={notifications:MemberNotification[];unread_count:number;preferences:NotificationPreferences};
+const defaults:NotificationPreferences={in_app_enabled:true,push_enabled:false,news_enabled:true,signals_enabled:true,account_enabled:true};
+export default function NotificationsScreen(){
+ const router=useRouter(),{isDark}=useAppTheme();
+ const [items,setItems]=useState<MemberNotification[]>([]),[prefs,setPrefs]=useState(defaults),[busy,setBusy]=useState(true),[working,setWorking]=useState(false),[error,setError]=useState("");
+ const load=useCallback(async()=>{setBusy(true);setError("");try{const data=await getPublicContent<Response>("member-notifications");setItems(data.notifications??[]);setPrefs({...defaults,...data.preferences});}catch(e){setError(e instanceof Error?e.message:"Notifications could not be loaded.");}finally{setBusy(false);}},[]);
+ useEffect(()=>{load();},[load]);
+ async function savePreference(key:keyof NotificationPreferences,value:boolean){const next={...prefs,[key]:value};setPrefs(next);try{await postPublicContent("member-notifications",{action:"preferences",[key]:value});}catch(e){setPrefs(prefs);Alert.alert("Could not save",e instanceof Error?e.message:"Try again.");}}
+ async function push(){setWorking(true);try{await enablePushNotifications();setPrefs(p=>({...p,push_enabled:true}));Alert.alert("Notifications enabled","Northbridge can now send push alerts to this device.");}catch(e){Alert.alert("Push setup",e instanceof Error?e.message:"Push setup failed.");}finally{setWorking(false);}}
+ async function turnOffPush(){setWorking(true);try{await disablePushNotifications();setPrefs(p=>({...p,push_enabled:false}));}catch(e){Alert.alert("Could not disable",e instanceof Error?e.message:"Try again.");}finally{setWorking(false);}}
+ async function markRead(id:string){try{await postPublicContent("member-notifications",{action:"mark_read",id});setItems(rows=>rows.map(x=>x.id===id?{...x,read_at:new Date().toISOString()}:x));}catch(e){Alert.alert("Could not update",e instanceof Error?e.message:"Try again.");}}
+ async function markAll(){try{await postPublicContent("member-notifications",{action:"mark_all_read"});setItems(rows=>rows.map(x=>({...x,read_at:x.read_at??new Date().toISOString()})));}catch(e){Alert.alert("Could not update",e instanceof Error?e.message:"Try again.");}}
+ const card=[s.card,isDark&&s.darkCard],title=[s.cardTitle,isDark&&s.darkText],muted=[s.muted,isDark&&s.darkMuted];
+ return <ScrollView style={[s.screen,isDark&&s.darkScreen]} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={busy} onRefresh={load}/>}>
+  <Pressable onPress={()=>router.back()}><Text style={s.back}>‹ BACK</Text></Pressable>
+  <Text style={s.eyebrow}>NORTHBRIDGE · ALERT CENTRE</Text><Text style={[s.title,isDark&&s.darkText]}>Notifications</Text>
+  <View style={card}><Text style={title}>PUSH NOTIFICATIONS</Text><Text style={muted}>Receive important Northbridge alerts even when the app is closed. Android permission is required.</Text>
+   <Pressable disabled={working} onPress={prefs.push_enabled?turnOffPush:push} style={[s.primary,working&&{opacity:.5}]}><Text style={s.primaryText}>{working?"PLEASE WAIT":prefs.push_enabled?"DISABLE PUSH ALERTS":"ENABLE PUSH ALERTS"}</Text></Pressable>
+   <Text style={s.small}>{prefs.push_enabled?"Push is enabled for this device.":"Push is currently off. In-app alerts remain available."}</Text>
+  </View>
+  <View style={card}><Text style={title}>ALERT PREFERENCES</Text>
+   {([["news_enabled","Market news"],["signals_enabled","Published signals"],["account_enabled","Account and system alerts"],["in_app_enabled","In-app notification inbox"]] as [keyof NotificationPreferences,string][]).map(([key,label])=><View key={key} style={s.prefRow}><Text style={[s.prefLabel,isDark&&s.darkText]}>{label}</Text><Switch value={prefs[key]} onValueChange={v=>savePreference(key,v)} trackColor={{true:"#2456A6",false:"#94A3B8"}}/></View>)}
+  </View>
+  <View style={s.sectionRow}><Text style={[s.section,isDark&&s.darkText]}>RECENT ALERTS · {items.filter(x=>!x.read_at).length} UNREAD</Text><Pressable onPress={markAll}><Text style={s.action}>MARK ALL READ</Text></Pressable></View>
+  {!!error&&<Text style={s.error}>{error}</Text>}
+  {busy&&!items.length?<ActivityIndicator style={{marginTop:25}} color="#2456A6"/>:!items.length?<View style={card}><Text style={title}>No notifications yet</Text><Text style={muted}>New market news, published signals and account alerts will appear here.</Text></View>:items.map(item=><Pressable key={item.id} onPress={()=>!item.read_at&&markRead(item.id)} style={[...card,s.notification,!item.read_at&&s.unread]}><View style={s.row}><Text style={s.type}>{item.notification_type.replace("_"," ").toUpperCase()}</Text><Text style={s.date}>{new Date(item.created_at).toLocaleString()}</Text></View><Text style={title}>{item.title}</Text><Text style={muted}>{item.body}</Text>{!item.read_at&&<Text style={s.unreadLabel}>UNREAD · TAP TO MARK READ</Text>}</Pressable>)}
+ </ScrollView>
+}
+const s=StyleSheet.create({screen:{flex:1,backgroundColor:"#F5F7FA"},darkScreen:{backgroundColor:"#0B1220"},content:{padding:20,paddingTop:32,paddingBottom:45,width:"100%",maxWidth:820,alignSelf:"center"},back:{color:"#2456A6",fontSize:11,fontWeight:"800",marginBottom:24},eyebrow:{color:"#2456A6",fontSize:10,fontWeight:"800",letterSpacing:1.2},title:{color:"#17243A",fontSize:29,fontWeight:"800",marginTop:9,marginBottom:16},card:{backgroundColor:"#fff",borderWidth:1,borderColor:"#DCE3EC",borderRadius:11,padding:15,marginBottom:12},darkCard:{backgroundColor:"#172235",borderColor:"#334155"},cardTitle:{color:"#17243A",fontSize:12,fontWeight:"800",letterSpacing:.5},muted:{color:"#64748B",fontSize:11,lineHeight:17,marginTop:7},darkText:{color:"#F1F5F9"},darkMuted:{color:"#AAB8CA"},primary:{backgroundColor:"#2456A6",padding:13,borderRadius:8,alignItems:"center",marginTop:14},primaryText:{color:"#fff",fontSize:10,fontWeight:"800"},small:{color:"#64748B",fontSize:9,marginTop:9},prefRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingVertical:10,borderBottomWidth:1,borderBottomColor:"#E7EBF1"},prefLabel:{color:"#17243A",fontSize:11,fontWeight:"600"},sectionRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginTop:10,marginBottom:12,gap:8},section:{color:"#17243A",fontSize:10,fontWeight:"800",letterSpacing:.5},action:{color:"#2456A6",fontSize:9,fontWeight:"800"},notification:{padding:14},unread:{borderColor:"#2456A6",borderWidth:1.5},row:{flexDirection:"row",justifyContent:"space-between",gap:8,flexWrap:"wrap"},type:{color:"#2456A6",fontSize:9,fontWeight:"800"},date:{color:"#64748B",fontSize:9},unreadLabel:{color:"#2456A6",fontSize:8,fontWeight:"800",marginTop:9},error:{color:"#991B1B",fontSize:11,marginBottom:10}});
