@@ -1,10 +1,39 @@
 import { useCallback, useEffect, useState } from "react";
 import { Linking, ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
-import { getMarketOverview, MarketOverview } from "../lib/market";
+import { getMarketOverview, MarketOverview, MarketCandle } from "../lib/market";
 
 function price(value: number | string) {
   return Number(value).toLocaleString(undefined, { maximumFractionDigits: 8 });
+}
+
+function CandlestickChart({ candles }: { candles: MarketCandle[] }) {
+  const rows = candles.slice(0, 48).reverse();
+  if (!rows.length) return <Text style={s.note}>No validated candles for this instrument and timeframe yet.</Text>;
+  const high = Math.max(...rows.map(c => Number(c.high)));
+  const low = Math.min(...rows.map(c => Number(c.low)));
+  const span = Math.max(high - low, Number.EPSILON);
+  const height = 150;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <View style={s.chartPlot}>
+        {rows.map((candle, index) => {
+          const open = Number(candle.open), close = Number(candle.close);
+          const top = ((high - Math.max(open, close)) / span) * height;
+          const bodyHeight = Math.max(2, (Math.abs(close - open) / span) * height);
+          const wickTop = ((high - Number(candle.high)) / span) * height;
+          const wickHeight = Math.max(1, ((Number(candle.high) - Number(candle.low)) / span) * height);
+          const rising = close >= open;
+          return (
+            <View key={candle.candle_open + index} style={s.candleColumn}>
+              <View style={[s.candleWick, { top: wickTop, height: wickHeight, backgroundColor: rising ? "#2563EB" : "#64748B" }]} />
+              <View style={[s.candleBody, { top, height: bodyHeight, backgroundColor: rising ? "#2563EB" : "#64748B" }]} />
+            </View>
+          );
+        })}
+      </View>
+    </ScrollView>
+  );
 }
 
 export default function IntelligenceScreen() {
@@ -14,6 +43,8 @@ export default function IntelligenceScreen() {
   const [error, setError] = useState("");
   const [selectedMarket, setSelectedMarket] = useState("all");
   const [marketSearch, setMarketSearch] = useState("");
+  const [selectedInstrument, setSelectedInstrument] = useState("BTCUSDT");
+  const [selectedTimeframe, setSelectedTimeframe] = useState("1h");
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -32,6 +63,9 @@ export default function IntelligenceScreen() {
 
   const marketCategories = Array.from(new Set((data?.instruments ?? []).map(item => item.asset_class.toLowerCase()))).sort();
   const marketLabels: Record<string, string> = { forex: "Forex", crypto: "Crypto", commodity: "Commodities", commodities: "Commodities", index: "Indices", indices: "Indices", stock: "Stocks", stocks: "Stocks" };
+  const activeChartInstrument = (data?.instruments ?? []).find(item => item.symbol === selectedInstrument) ?? data?.instruments?.[0] ?? null;
+  const activeChartCandles = activeChartInstrument?.chart_candles?.[selectedTimeframe] ?? [];
+
   const filteredInstruments = (data?.instruments ?? []).filter(item =>
     (selectedMarket === "all" || item.asset_class.toLowerCase() === selectedMarket) &&
     (!marketSearch.trim() || item.symbol.toLowerCase().includes(marketSearch.trim().toLowerCase()) ||
@@ -115,11 +149,30 @@ export default function IntelligenceScreen() {
         <Text style={s.marketHint}>Only registered instruments are shown with their actual feed status. More symbols appear as data providers are connected.</Text>
       </View>
 
+      <View style={s.card}>
+        <View style={s.row}>
+          <Text style={s.cardTitle}>CANDLESTICK CHART · {activeChartInstrument?.symbol ?? "SELECT MARKET"}</Text>
+          <Text style={s.count}>{activeChartCandles.length} BARS</Text>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.marketTabs}>
+          {["1m","5m","15m","1h","4h","1d"].map(tf => (
+            <Pressable key={tf} onPress={() => setSelectedTimeframe(tf)} style={[s.marketTab, selectedTimeframe === tf && s.marketTabActive]}>
+              <Text style={[s.marketTabText, selectedTimeframe === tf && s.marketTabTextActive]}>{tf.toUpperCase()}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        {activeChartInstrument ? <CandlestickChart candles={activeChartCandles} /> : <Text style={s.note}>Select a market below to view its candles.</Text>}
+        <View style={s.chartLegend}>
+          <Text style={s.meta}>BLUE · CLOSE ABOVE OPEN</Text>
+          <Text style={s.meta}>SLATE · CLOSE BELOW OPEN</Text>
+        </View>
+        <Text style={s.note}>Tap any instrument below to load its chart. Only stored, validated OHLC candles are displayed.</Text>
+      </View>
       {busy && !data ? <ActivityIndicator color="#2563EB" style={{ marginTop: 24 }} /> : null}
       {error ? <View style={s.card}><Text style={s.error}>{error}</Text><Text style={s.note}>Pull down to retry. No placeholder prices are shown.</Text></View> : null}
 
       {filteredInstruments.map((instrument) => (
-        <View key={instrument.id} style={s.card}>
+        <Pressable key={instrument.id} onPress={() => setSelectedInstrument(instrument.symbol)} style={[s.card, selectedInstrument === instrument.symbol && s.selectedMarketCard]}>
           <View style={s.row}>
             <Text style={s.symbol}>{instrument.symbol}</Text>
             <Text style={s.asset}>{instrument.asset_class.toUpperCase()}</Text>
@@ -149,7 +202,7 @@ export default function IntelligenceScreen() {
           ) : (
             <Text style={s.note}>Awaiting the first validated market-data candle.</Text>
           )}
-        </View>
+        </Pressable>
       ))}
 
       {!busy && !error && filteredInstruments.length === 0 ? <View style={s.card}><Text style={s.cardTitle}>No matching markets</Text><Text style={s.note}>Try another symbol or choose All markets.</Text></View> : null}
@@ -223,6 +276,12 @@ const s = StyleSheet.create({
   marketTabTextActive: { color: "#1D4ED8" },
   marketSearch: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 5, color: "#0F172A", paddingHorizontal: 11, paddingVertical: 10, fontSize: 12 },
   marketHint: { color: "#64748B", fontSize: 9, lineHeight: 15, marginTop: 8 },
+  selectedMarketCard: { borderColor: "#2563EB", borderWidth: 2 },
+  chartPlot: { height: 164, flexDirection: "row", alignItems: "stretch", paddingHorizontal: 4, paddingTop: 7, gap: 3 },
+  candleColumn: { width: 7, height: 150, position: "relative" },
+  candleWick: { position: "absolute", left: 3, width: 1 },
+  candleBody: { position: "absolute", left: 1, width: 5, borderRadius: 1 },
+  chartLegend: { flexDirection: "row", justifyContent: "space-between", marginTop: 5 },
   card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, padding: 15, marginTop: 10 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   symbol: { color: "#0F172A", fontSize: 17, fontWeight: "800" },
