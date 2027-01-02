@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "npm:@supabase/server@1";
 import { syncOfficialNews } from "../_shared/official-news.ts";
+import { syncBlsEconomicCalendar } from "../_shared/economic-calendar.ts";
 
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json"}});
 const sha256=async(value:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,"0")).join("");};
@@ -151,14 +152,15 @@ Deno.serve(withSupabase({auth:"none"},async(req,ctx)=>{
  if(req.method!=="POST")return reply({error:"Method not allowed."},405);
  try{
   if(!await authorizeCron(req,ctx))return reply({error:"Scheduled ingestion authentication failed."},401);
-  const [market,orderFlow,news,gdelt]=await Promise.allSettled([syncMarketData(ctx),syncOrderFlow(ctx),syncOfficialNews(ctx,null),syncGdeltNews(ctx)]);
+  const [market,orderFlow,news,gdelt,calendar]=await Promise.allSettled([syncMarketData(ctx),syncOrderFlow(ctx),syncOfficialNews(ctx,null),syncGdeltNews(ctx),syncBlsEconomicCalendar(ctx)]);
   let notifications:any={status:"skipped"};
   try{const base=Deno.env.get("SUPABASE_URL")??"";const push=await fetch(base+"/functions/v1/member-notifications",{method:"POST",headers:{"Content-Type":"application/json","apikey":Deno.env.get("SUPABASE_ANON_KEY")??"","x-northbridge-cron-secret":req.headers.get("x-northbridge-cron-secret")??""},body:"{}",signal:AbortSignal.timeout(20000)});notifications=await push.json().catch(()=>({status:"offline"}));if(!push.ok)notifications.status="offline";}catch(e){notifications={status:"offline",error:e instanceof Error?e.message:"Notification dispatch failed."};}
-  const results={market_data:market.status==="fulfilled"?market.value:{status:"offline",error:String(market.reason)},order_flow:orderFlow.status==="fulfilled"?orderFlow.value:{status:"offline",error:String(orderFlow.reason)},news:news.status==="fulfilled"?news.value:{status:"offline",error:String(news.reason)},gdelt:gdelt.status==="fulfilled"?gdelt.value:{status:"offline",error:String(gdelt.reason)},notifications};
-  const failed=[market,orderFlow,news,gdelt].filter(x=>x.status==="rejected").length;
+  const results={market_data:market.status==="fulfilled"?market.value:{status:"offline",error:String(market.reason)},order_flow:orderFlow.status==="fulfilled"?orderFlow.value:{status:"offline",error:String(orderFlow.reason)},news:news.status==="fulfilled"?news.value:{status:"offline",error:String(news.reason)},gdelt:gdelt.status==="fulfilled"?gdelt.value:{status:"offline",error:String(gdelt.reason)},economic_calendar:calendar.status==="fulfilled"?calendar.value:{status:"offline",error:String(calendar.reason)},notifications};
+  const failed=[market,orderFlow,news,gdelt,calendar].filter(x=>x.status==="rejected").length;
   const componentsHealthy=market.status==="fulfilled"&&market.value.status==="healthy"
     &&orderFlow.status==="fulfilled"&&orderFlow.value.every((item:any)=>item.status==="healthy")
-    &&news.status==="fulfilled"&&news.value.status==="healthy"&&gdelt.status==="fulfilled"&&["healthy","deferred"].includes(gdelt.value.status);
+    &&news.status==="fulfilled"&&news.value.status==="healthy"&&gdelt.status==="fulfilled"&&["healthy","deferred"].includes(gdelt.value.status)
+    &&calendar.status==="fulfilled"&&calendar.value.status==="healthy";
   return reply({status:componentsHealthy?"healthy":"degraded",completed_at:new Date().toISOString(),results},failed===3?502:200);
  }catch(error){console.error("scheduled ingestion error",error);return reply({error:"Scheduled ingestion failed."},500);}
 }));
