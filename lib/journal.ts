@@ -3,4 +3,5 @@ export type JournalTrade={id:string;symbol:string;direction:"buy"|"sell";timefra
 export type JournalResponse={trades:JournalTrade[];summary:{total:number;closed:number;open:number;net_pnl:number;win_rate:number|null;average_r:number|null}};
 export const getJournal=()=>getPublicContent<JournalResponse>("member-trade-journal");
 export const createJournalTrade=(input:Record<string,unknown>)=>postPublicContent<{trade:JournalTrade}>("member-trade-journal",{action:"create",...input});
+export const closeJournalTrade=(trade_id:string,exit_price:number)=>postPublicContent<{trade:JournalTrade}>("member-trade-journal",{action:"close",trade_id,exit_price});
 export const deleteJournalTrade=(trade_id:string)=>postPublicContent<{deleted:boolean}>("member-trade-journal",{action:"delete",trade_id});
