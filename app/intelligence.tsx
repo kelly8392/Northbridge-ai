@@ -73,8 +73,9 @@ export default function IntelligenceScreen() {
       (item.quote_asset ?? "").toLowerCase().includes(marketSearch.trim().toLowerCase()))
   );
 
+  const providerMissingCount = (data?.instruments ?? []).filter(item => item.market_status === "provider_not_configured").length;
   const statusTitle = data?.data_status === "available"
-    ? "MARKET DATA AVAILABLE"
+    ? "MARKET DATA AVAILABLE FOR CONNECTED MARKETS"
     : data?.data_status === "awaiting_market_data"
       ? "PROVIDER ENABLED · WAITING FOR CANDLES"
       : "DATA PROVIDER NOT CONFIGURED";
@@ -94,7 +95,7 @@ export default function IntelligenceScreen() {
         <Text style={s.statusTitle}>{statusTitle}</Text>
         <Text style={s.note}>
           {data?.data_status === "available"
-            ? "Latest stored one-hour candles are available. Prices are timestamped and tied to their data source."
+            ? `Stored one-hour candles are available for connected markets. ${providerMissingCount} listed instruments still need a data provider. Every displayed price is tied to its source and timestamp.`
             : data?.data_status === "awaiting_market_data"
               ? "A data source is enabled, but no validated one-hour candles have reached the database yet."
               : "The secure data pipeline is ready. A market-data provider still needs to be configured before live prices can appear."}
