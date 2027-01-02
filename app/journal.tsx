@@ -1,5 +1,6 @@
-import {useCallback,useEffect,useState} from "react";
-import {ActivityIndicator,Alert,Pressable,RefreshControl,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import { useCallback, useEffect, useState} from "react";
+import {ActivityIndicator, Alert, RefreshControl, StyleSheet } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "../lib/theme-ui";
 import {useRouter} from "expo-router";
 import {createJournalTrade,deleteJournalTrade,getJournal,JournalResponse,JournalTrade} from "../lib/journal";
 const initial={symbol:"XAUUSD",direction:"buy",timeframe:"M15",strategy:"",entry_price:"",exit_price:"",stop_loss:"",take_profit:"",quantity:"1",fees:"0",setup_notes:"",execution_notes:"",lesson_learned:""};
