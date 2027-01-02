@@ -1,5 +1,7 @@
 # NORTHBRIDGE AI MARKET ECOSYSTEM — Build Plan
 
+> **Live availability:** This is the delivery plan, not a claim that every checked or described capability is operational. For the audited feature-by-feature status, blockers and evidence rules, see [Feature Availability Register](FEATURE_STATUS.md). That register is the source of truth for AVAILABLE, IN PROGRESS, AWAITING VERIFICATION, BLOCKED, NOT AVAILABLE and REGISTERED ONLY.
+
 This plan distinguishes implemented code from tested, operational services. A screen or endpoint does not count as production-ready until its data source, permissions and failure behaviour are verified.
 
 ## Phase 1 — Shared foundation
