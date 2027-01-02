@@ -40,7 +40,7 @@ Deno.serve(withSupabase({ auth: "none" }, async (req, ctx) => {
 
     const { data: instruments, error: instrumentsError } = await ctx.supabaseAdmin
       .from("market_instruments")
-      .select("id,symbol,asset_class,base_asset,quote_asset")
+      .select("id,symbol,asset_class,base_asset,quote_asset,market_group")
       .eq("is_active", true)
       .order("symbol");
     if (instrumentsError) throw instrumentsError;
