@@ -18,12 +18,14 @@ const scopes = [
   ["education", "Education"],
 ] as const;
 
+type Device = { id: string; device_label: string | null; activated_at: string; last_seen_at: string; revoked_at: string | null };
+type AuditEvent = { id: number; event_type: string; license_id: string | null; details: Record<string, unknown>; created_at: string };
 type Licence = {
   id: string; code_prefix: string; label: string | null; scope: string;
   status: "active" | "suspended" | "revoked"; max_devices: number;
-  expires_at: string | null; created_at: string;
+  expires_at: string | null; created_at: string; devices?: Device[];
 };
-type LicenceResponse = { licenses: Licence[] };
+type LicenceResponse = { licenses: Licence[]; audit_events: AuditEvent[] };
 type IssueResponse = { license: Licence; activation_code: string };
 
 function ActionButton({ title, onPress, muted = false }: { title: string; onPress: () => void; muted?: boolean }) {
@@ -38,7 +40,8 @@ export default function SourceScreen() {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [licenses, setLicenses] = useState<Licence[]>([]);\n  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
+  const [licenses, setLicenses] = useState<Licence[]>([]);
+  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [label, setLabel] = useState("");
   const [scope, setScope] = useState("full_ecosystem");
   const [deviceLimit, setDeviceLimit] = useState("1");
@@ -48,6 +51,7 @@ export default function SourceScreen() {
   const loadLicences = useCallback(async () => {
     const data = await ownerRequest<LicenceResponse>("list-licenses", {});
     setLicenses(data.licenses ?? []);
+    setAuditEvents(data.audit_events ?? []);
     setSignedIn(true);
   }, []);
 
