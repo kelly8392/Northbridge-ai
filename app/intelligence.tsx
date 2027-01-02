@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Linking, ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { getMarketOverview, MarketOverview } from "../lib/market";
 
@@ -12,6 +12,8 @@ export default function IntelligenceScreen() {
   const [data, setData] = useState<MarketOverview | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const [selectedMarket, setSelectedMarket] = useState("all");
+  const [marketSearch, setMarketSearch] = useState("");
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -27,6 +29,15 @@ export default function IntelligenceScreen() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  const marketCategories = Array.from(new Set((data?.instruments ?? []).map(item => item.asset_class.toLowerCase()))).sort();
+  const marketLabels: Record<string, string> = { forex: "Forex", crypto: "Crypto", commodity: "Commodities", commodities: "Commodities", indices: "Indices", stocks: "Stocks" };
+  const filteredInstruments = (data?.instruments ?? []).filter(item =>
+    (selectedMarket === "all" || item.asset_class.toLowerCase() === selectedMarket) &&
+    (!marketSearch.trim() || item.symbol.toLowerCase().includes(marketSearch.trim().toLowerCase()) ||
+      (item.base_asset ?? "").toLowerCase().includes(marketSearch.trim().toLowerCase()) ||
+      (item.quote_asset ?? "").toLowerCase().includes(marketSearch.trim().toLowerCase()))
+  );
 
   const statusTitle = data?.data_status === "available"
     ? "MARKET DATA AVAILABLE"
@@ -85,14 +96,29 @@ export default function IntelligenceScreen() {
         </> : <Text style={s.note}>No Binance BTCUSDT USD-M perpetual sync has been recorded. Run the owner-controlled Order Flow sync with market_type set to perpetual.</Text>}
       </View>
       <View style={s.row}>
-        <Text style={s.section}>CORE WATCHLIST</Text>
-        <Text style={s.count}>{data?.instruments.length ?? 0} INSTRUMENTS</Text>
+        <Text style={s.section}>MARKET EXPLORER</Text>
+        <Text style={s.count}>{filteredInstruments.length} OF {data?.instruments.length ?? 0}</Text>
+      </View>
+      <View style={s.marketPicker}>
+        <Text style={s.pickerLabel}>CHOOSE A MARKET</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.marketTabs}>
+          <Pressable onPress={() => setSelectedMarket("all")} style={[s.marketTab, selectedMarket === "all" && s.marketTabActive]}>
+            <Text style={[s.marketTabText, selectedMarket === "all" && s.marketTabTextActive]}>All markets</Text>
+          </Pressable>
+          {marketCategories.map(category => (
+            <Pressable key={category} onPress={() => setSelectedMarket(category)} style={[s.marketTab, selectedMarket === category && s.marketTabActive]}>
+              <Text style={[s.marketTabText, selectedMarket === category && s.marketTabTextActive]}>{marketLabels[category] ?? category}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <TextInput value={marketSearch} onChangeText={setMarketSearch} placeholder="Search symbol (e.g. BTCUSDT, XAUUSD)" placeholderTextColor="#94A3B8" autoCapitalize="characters" style={s.marketSearch} />
+        <Text style={s.marketHint}>Only registered instruments are shown with their actual feed status. More symbols appear as data providers are connected.</Text>
       </View>
 
       {busy && !data ? <ActivityIndicator color="#2563EB" style={{ marginTop: 24 }} /> : null}
       {error ? <View style={s.card}><Text style={s.error}>{error}</Text><Text style={s.note}>Pull down to retry. No placeholder prices are shown.</Text></View> : null}
 
-      {(data?.instruments ?? []).map((instrument) => (
+      {filteredInstruments.map((instrument) => (
         <View key={instrument.id} style={s.card}>
           <View style={s.row}>
             <Text style={s.symbol}>{instrument.symbol}</Text>
@@ -125,6 +151,8 @@ export default function IntelligenceScreen() {
           )}
         </View>
       ))}
+
+      {!busy && !error && filteredInstruments.length === 0 ? <View style={s.card}><Text style={s.cardTitle}>No matching markets</Text><Text style={s.note}>Try another symbol or choose All markets.</Text></View> : null}
 
       <View style={s.row}>
         <Text style={s.section}>CENTRAL RESEARCH OUTPUTS</Text>
@@ -186,6 +214,15 @@ const s = StyleSheet.create({
   note: { color: "#64748B", fontSize: 11, lineHeight: 18, marginTop: 7 },
   section: { color: "#1E293B", fontSize: 10, fontWeight: "800", letterSpacing: 1.3, marginTop: 25, marginBottom: 4 },
   count: { color: "#64748B", fontSize: 9, marginTop: 19 },
+  marketPicker: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, padding: 12, marginTop: 10 },
+  pickerLabel: { color: "#64748B", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
+  marketTabs: { flexDirection: "row", gap: 7, paddingVertical: 10 },
+  marketTab: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 5, paddingVertical: 8, paddingHorizontal: 12 },
+  marketTabActive: { backgroundColor: "#EFF6FF", borderColor: "#2563EB" },
+  marketTabText: { color: "#475569", fontSize: 10, fontWeight: "700" },
+  marketTabTextActive: { color: "#1D4ED8" },
+  marketSearch: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 5, color: "#0F172A", paddingHorizontal: 11, paddingVertical: 10, fontSize: 12 },
+  marketHint: { color: "#64748B", fontSize: 9, lineHeight: 15, marginTop: 8 },
   card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 6, padding: 15, marginTop: 10 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   symbol: { color: "#0F172A", fontSize: 17, fontWeight: "800" },
